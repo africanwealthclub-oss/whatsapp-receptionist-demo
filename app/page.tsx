@@ -91,7 +91,7 @@ export default function Home() {
         </div>
         <div className="relative">
           <img
-            src="/images/hero-house.jpg"
+            src="https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&w=1260&h=750&dpr=1"
             alt="Modern two-storey sample house"
             className="h-[320px] w-full rounded-3xl object-cover shadow-xl sm:h-[420px]"
           />
