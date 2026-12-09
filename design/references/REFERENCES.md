@@ -364,3 +364,29 @@ exportable tables, CloseCRM's usage bars and status card (no prices),
 Finexy's greeting and follow-up progress — all on the iteration-3
 table-first, one-chart, one-template skeleton, with every number traced
 to the seeded enquiries.
+
+### Iteration 5 — compress, responsive, smaller type, list sidebar (9 Dec 2026, user feedback)
+**Complaint:** Overview overflowed; type too big; sidebar should be a plain list with icons.
+**Root cause found by headless probe (seeded data, 4 widths × 6 tabs):** 10 of 24
+combos overflowed horizontally, up to +538px on phone Follow-ups. The tables
+themselves were contained by their `overflow-x-auto` cards — the page was
+widened by `sr-only` spans inside table header cells: absolutely positioned,
+their containing block is the viewport, so they escape the scroll containers
+and land at the table's far right edge. Second cause: the phone nav was a
+horizontally scrolling strip, and grid children lacked `min-w-0`.
+**Fix:** `sr-only` spans in the four table headers replaced with `aria-label`
+on the empty `<th>`; Overview grid uses `lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]`
+with `min-w-0` children; `overflow-x-clip` on `<main>` as a guard; tables
+`min-w` 760→640px (Recent 720→600px) with lower-priority columns hidden on
+narrow screens (Need <md, Inspection/Service <lg, Summary <lg on Recent);
+phone nav wraps instead of scrolling.
+**Type scale:** page titles 30→20px, KPI values 30→20px, body/buttons
+14→13px, tables 14→12px, table headers 11→10px, card titles 16→13px;
+card padding 20→16px, gaps 16→12px, section spacing 24→16px, sidebar
+224px (was 256px). KPI grid 4-across from `md`.
+**Sidebar:** plain vertical `<ul>` list, one item per line, 14px stroke
+icons (grid / chat / calendar / shield-check / clock / sliders / log-out),
+small plain uppercase section headings, tip "card" flattened to plain text
+under a divider. Desktop list; tablet/phone wraps.
+**Verified:** headless Chromium probe (playwright-core, cached Chromium)
+at 1440/1024/768/390px × 6 tabs, seeded data, expanded rows open.

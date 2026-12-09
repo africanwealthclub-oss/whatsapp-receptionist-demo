@@ -104,6 +104,83 @@ type TabId = "overview" | "conversations" | "bookings" | "audit" | "followups" |
 
 const TABS: { id: TabId; label: string }[] = NAV_GROUPS.flatMap((g) => [...g.items]);
 
+// Small inline icons for the sidebar list (14px, currentColor stroke, no
+// icon library — the project stays dependency-free). One icon per nav item,
+// Log out included.
+function NavSvg({ children }: { children: React.ReactNode }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+const NAV_ICONS: Record<TabId | "logout", React.ReactNode> = {
+  overview: (
+    <NavSvg>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </NavSvg>
+  ),
+  conversations: (
+    <NavSvg>
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </NavSvg>
+  ),
+  bookings: (
+    <NavSvg>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </NavSvg>
+  ),
+  audit: (
+    <NavSvg>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="M9 12l2 2 4-4" />
+    </NavSvg>
+  ),
+  followups: (
+    <NavSvg>
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </NavSvg>
+  ),
+  settings: (
+    <NavSvg>
+      <line x1="4" y1="21" x2="4" y2="14" />
+      <line x1="4" y1="10" x2="4" y2="3" />
+      <line x1="12" y1="21" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12" y2="3" />
+      <line x1="20" y1="21" x2="20" y2="16" />
+      <line x1="20" y1="12" x2="20" y2="3" />
+      <line x1="1" y1="14" x2="7" y2="14" />
+      <line x1="9" y1="8" x2="15" y2="8" />
+      <line x1="17" y1="16" x2="23" y2="16" />
+    </NavSvg>
+  ),
+  logout: (
+    <NavSvg>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </NavSvg>
+  ),
+};
+
 // --- Shared page template (Supabase pattern): every tab uses the same
 // header, the same table scaffolding and the same empty state. ---
 
@@ -117,10 +194,10 @@ function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-display text-3xl font-bold text-navy">{title}</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{description}</p>
+        <h1 className="font-display text-xl font-bold text-navy">{title}</h1>
+        <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{description}</p>
       </div>
       {action}
     </div>
@@ -137,9 +214,9 @@ function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mt-6 rounded-xl border border-dashed border-line bg-white px-6 py-10 text-center">
+    <div className="mt-4 rounded-xl border border-dashed border-line bg-white px-5 py-8 text-center">
       <p className="font-bold text-ink">{title}</p>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{body}</p>
+      <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">{body}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -172,9 +249,9 @@ function AuditPill({ enquiry }: { enquiry: Enquiry }) {
 function AiSummaryBlock({ enquiry }: { enquiry: Enquiry }) {
   return (
     <div className="rounded-lg border-l-4 border-cyan bg-base px-4 py-3">
-      <p className="text-[11px] font-bold tracking-wide text-navy uppercase">AI summary</p>
-      <p className="mt-1 text-sm leading-relaxed text-ink">{conversationSummary(enquiry)}</p>
-      <p className="mt-2 text-sm leading-relaxed text-ink">
+      <p className="text-[10px] font-bold tracking-wide text-navy uppercase">AI summary</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-ink">{conversationSummary(enquiry)}</p>
+      <p className="mt-2 text-[13px] leading-relaxed text-ink">
         <span className="font-bold text-navy">Suggested next action: </span>
         {suggestedNextAction(enquiry)}
       </p>
@@ -198,13 +275,13 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
   };
 
   return (
-    <div className="mx-auto max-w-md rounded-xl border border-line bg-white p-8">
-      <p className="font-display text-2xl font-bold text-navy">Owner inbox — sign in</p>
-      <p className="mt-2 text-sm leading-relaxed text-muted">
+    <div className="mx-auto max-w-md rounded-xl border border-line bg-white p-6">
+      <p className="font-display text-lg font-bold text-navy">Owner inbox — sign in</p>
+      <p className="mt-2 text-[13px] leading-relaxed text-muted">
         Sign in to see the enquiries the receptionist has qualified for Crown Roofing Co.
       </p>
       <form onSubmit={submit}>
-        <label htmlFor="owner-email" className="mt-6 block text-xs font-bold tracking-wide text-muted uppercase">Email</label>
+        <label htmlFor="owner-email" className="mt-4 block text-xs font-bold tracking-wide text-muted uppercase">Email</label>
         <input
           id="owner-email"
           type="email"
@@ -212,7 +289,7 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@crownroofing.co.uk"
           autoComplete="email"
-          className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-navy"
+          className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2 text-[13px] text-ink outline-none placeholder:text-muted focus:border-navy"
         />
         <label htmlFor="owner-password" className="mt-4 block text-xs font-bold tracking-wide text-muted uppercase">Password</label>
         <input
@@ -222,12 +299,12 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Your password"
           autoComplete="current-password"
-          className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-navy"
+          className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2 text-[13px] text-ink outline-none placeholder:text-muted focus:border-navy"
         />
-        {error && <p className="mt-3 text-sm font-semibold text-red-700">{error}</p>}
+        {error && <p className="mt-3 text-[13px] font-semibold text-red-700">{error}</p>}
         <button
           type="submit"
-          className="mt-6 w-full rounded-full bg-navy px-5 py-3 text-sm font-bold text-white transition hover:bg-navy-deep"
+          className="mt-4 w-full rounded-full bg-navy px-4 py-3 text-[13px] font-bold text-white transition hover:bg-navy-deep"
         >
           Sign in to the inbox
         </button>
@@ -262,10 +339,10 @@ function AuditCard({ enquiry }: { enquiry: Enquiry }) {
   const audit = getAudit(enquiry.id);
   const avg = Math.round(((audit.resolution + audit.accuracy + audit.tone + audit.handover) / 4) * 10) / 10;
   return (
-    <article className="rounded-xl border border-line bg-white p-5">
+    <article className="rounded-xl border border-line bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-ink">{enquiry.name} — {enquiry.service}</h3>
+          <h3 className="text-[13px] font-bold text-ink">{enquiry.name} — {enquiry.service}</h3>
           <p className="mt-0.5 text-xs text-muted">Reference {enquiry.reference} · {enquiry.area} · Average {avg}/5</p>
         </div>
         <AuditPill enquiry={enquiry} />
@@ -274,7 +351,7 @@ function AuditCard({ enquiry }: { enquiry: Enquiry }) {
         <AuditBars enquiry={enquiry} />
       </div>
       {audit.status === "held" && (
-        <div className="mt-4 rounded-lg bg-brick/10 px-4 py-3 text-sm leading-relaxed">
+        <div className="mt-4 rounded-lg bg-brick/10 px-4 py-3 text-[13px] leading-relaxed">
           <p className="font-bold text-brick">Held reply — not sent</p>
           <p className="mt-1 text-ink">“{audit.heldReply}”</p>
           <p className="mt-1 text-muted">Why it was held: {audit.flagReason}</p>
@@ -291,17 +368,17 @@ function AuditCard({ enquiry }: { enquiry: Enquiry }) {
 // your place in the list.
 function TableShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-white">
-      <table className="w-full min-w-[760px] border-collapse text-sm">
+    <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-white">
+      <table className="w-full min-w-[640px] border-collapse text-xs">
         {children}
       </table>
     </div>
   );
 }
 
-const TH = "px-4 py-3 text-left text-[11px] font-bold tracking-wide text-muted uppercase whitespace-nowrap";
-const TD = "px-4 py-3.5 align-top";
-const TD_NUM = "px-4 py-3.5 align-top text-right tabular-nums whitespace-nowrap";
+const TH = "px-3 py-2 text-left text-[10px] font-bold tracking-wide text-muted uppercase whitespace-nowrap";
+const TD = "px-3 py-2.5 align-top";
+const TD_NUM = "px-3 py-2.5 align-top text-right tabular-nums whitespace-nowrap";
 
 // --- Iteration 4 (user-sent SaaS references) helpers ---
 
@@ -310,7 +387,7 @@ const TD_NUM = "px-4 py-3.5 align-top text-right tabular-nums whitespace-nowrap"
 function SparkBars({ values, color }: { values: number[]; color: string }) {
   const max = Math.max(...values, 1);
   return (
-    <div className="mt-3 flex h-8 items-end gap-1" aria-hidden="true">
+    <div className="mt-2 flex h-6 items-end gap-1" aria-hidden="true">
       {values.map((v, i) => (
         <span
           key={i}
@@ -347,9 +424,9 @@ function KpiCard({
     <button
       type="button"
       onClick={onOpen}
-      className={`rounded-xl ${tint} p-5 text-left transition hover:-translate-y-0.5 hover:shadow-sm`}
+      className={`rounded-xl ${tint} p-4 text-left transition hover:-translate-y-0.5 hover:shadow-sm`}
     >
-      <p className="font-display text-3xl font-bold text-navy tabular-nums">{value}</p>
+      <p className="font-display text-xl font-bold text-navy tabular-nums">{value}</p>
       <p className="mt-1 text-xs font-bold tracking-wide text-navy/70 uppercase">{label}</p>
       <p className="mt-2 text-xs leading-relaxed text-ink/70">{subline}</p>
       <SparkBars values={bars} color={barColor} />
@@ -364,7 +441,7 @@ function UsageBar({ label, done, total, barColor }: { label: string; done: numbe
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   return (
     <div>
-      <div className="flex items-baseline justify-between text-sm">
+      <div className="flex items-baseline justify-between text-[13px]">
         <span className="font-semibold text-ink">{label}</span>
         <span className="font-bold text-navy tabular-nums">
           {done} / {total} · {pct}%
@@ -415,8 +492,8 @@ function CalendarPanel({ enquiries }: { enquiries: Enquiry[] }) {
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
   return (
-    <div className="rounded-xl border border-line bg-white p-5">
-      <h2 className="text-base font-bold text-ink">{monthName}</h2>
+    <div className="rounded-xl border border-line bg-white p-4">
+      <h2 className="text-[13px] font-bold text-ink">{monthName}</h2>
       <p className="mt-0.5 text-xs text-muted">Inspection days are marked.</p>
       <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-muted">
         {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
@@ -631,30 +708,30 @@ export default function AdminPage() {
   };
 
   return (
-    <main className="min-h-screen bg-canvas">
+    <main className="min-h-screen overflow-x-clip bg-canvas">
       {!entered ? (
         <>
           <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-base font-extrabold text-white">N</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy text-base font-extrabold text-white">N</span>
               <span className="font-display text-xl font-bold text-navy">
                 Nosyra <span className="text-cyan">Receptionist</span>
               </span>
             </Link>
-            <Link href="/" className="text-sm font-semibold text-ink hover:text-navy">← Back to the site</Link>
+            <Link href="/" className="text-[13px] font-semibold text-ink hover:text-navy">← Back to the site</Link>
           </header>
           <div className="px-4 pt-10 pb-16">
             <OwnerSignIn onEnter={() => setEntered(true)} />
             <div className="mx-auto mt-10 max-w-6xl">
-              <h2 className="font-display text-2xl font-bold text-navy">Reply audit — what the owner sees</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+              <h2 className="font-display text-lg font-bold text-navy">Reply audit — what the owner sees</h2>
+              <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">
                 Every reply is checked before it is sent — facts against the business
                 data, tone against the brand voice, promises against what the business
                 can keep. Replies the check is unsure about are held for review instead
                 of being sent. Every conversation is scored on resolution, accuracy,
                 tone and handover.
               </p>
-              <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              <div className="mt-4 grid gap-3 lg:grid-cols-2">
                 {seedEnquiries().map((e) => (
                   <AuditCard key={e.id} enquiry={e} />
                 ))}
@@ -671,11 +748,11 @@ export default function AdminPage() {
               {/* Sidebar — brand chrome only; colour inside the content is state.
                   Grouped sections (Zendenta), owner + Log Out at the bottom
                   (Niond), tip card in the sidebar (hope). */}
-              <aside className="shrink-0 border-b border-line bg-navy-deep text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:flex-col lg:border-b-0">
-                <div className="flex items-center justify-between px-5 py-4 lg:block">
+              <aside className="shrink-0 border-b border-line bg-navy-deep text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-56 lg:flex-col lg:border-b-0">
+                <div className="flex items-center justify-between px-4 py-3 lg:block">
                   <Link href="/" className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan text-base font-extrabold text-navy-deep">N</span>
-                    <span className="font-display text-lg font-bold">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan text-base font-extrabold text-navy-deep">N</span>
+                    <span className="font-display text-base font-bold">
                       Nosyra <span className="text-cyan">Receptionist</span>
                     </span>
                   </Link>
@@ -687,42 +764,56 @@ export default function AdminPage() {
                     Sign out
                   </button>
                 </div>
-                <p className="hidden px-5 pt-1 pb-2 text-xs font-bold tracking-wide text-white/50 uppercase lg:block">
+                <p className="hidden px-4 pt-1 pb-2 text-xs font-bold tracking-wide text-white/50 uppercase lg:block">
                   {settings.businessName} · Owner dashboard
                 </p>
-                <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:mt-2 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
-                  {NAV_GROUPS.map((group) => (
-                    <div key={group.label} className="shrink-0 lg:mb-2">
-                      <p className="hidden px-3.5 pt-2 pb-1 text-[11px] font-bold tracking-wide text-white/40 uppercase lg:block">
-                        {group.label}
-                      </p>
-                      {group.items.map((t) => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => setTab(t.id)}
-                          aria-current={tab === t.id ? "page" : undefined}
-                          className={`shrink-0 rounded-lg px-3.5 py-2.5 text-left text-sm font-semibold transition ${
-                            tab === t.id ? "bg-white/15 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
-                          }`}
+                {/* Sidebar navigation is a plain vertical list: one item
+                    per line, small icon + label, small spacing. Section
+                    labels are plain list headings, not boxes. On phone the
+                    list wraps instead of scrolling sideways. */}
+                <nav aria-label="Dashboard" className="px-3 pb-3 lg:mt-1 lg:px-3 lg:pb-0">
+                  <ul className="flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap lg:gap-0.5">
+                    {NAV_GROUPS.map((group) => (
+                      <Fragment key={group.label}>
+                        <li
+                          aria-hidden="true"
+                          className="hidden px-3 pt-3 pb-1 text-[10px] font-bold tracking-wider text-white/40 uppercase lg:block"
                         >
-                          {t.label}
-                          {t.id === "followups" && followUps.length > 0 && (
-                            <span className="ml-2 rounded-full bg-cyan px-2 py-0.5 text-[11px] font-extrabold text-navy-deep">
-                              {followUps.length}
-                            </span>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  ))}
+                          {group.label}
+                        </li>
+                        {group.items.map((t) => (
+                          <li key={t.id} className="shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setTab(t.id)}
+                              aria-current={tab === t.id ? "page" : undefined}
+                              className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] font-semibold transition ${
+                                tab === t.id ? "bg-white/15 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
+                              }`}
+                            >
+                              <span className={`shrink-0 ${tab === t.id ? "text-cyan" : "text-white/50"}`}>
+                                {NAV_ICONS[t.id]}
+                              </span>
+                              {t.label}
+                              {t.id === "followups" && followUps.length > 0 && (
+                                <span className="ml-2 rounded-full bg-cyan px-2 py-0.5 text-[11px] font-extrabold text-navy-deep">
+                                  {followUps.length}
+                                </span>
+                              )}
+                            </button>
+                          </li>
+                        ))}
+                      </Fragment>
+                    ))}
+                  </ul>
                 </nav>
-                <div className="mt-auto hidden p-5 lg:block">
-                  {/* Tip card (hope's sidebar upgrade card, adapted): how
-                      the receptionist is doing — no prices, no upgrade. */}
-                  <div className="rounded-xl border border-cyan/30 bg-navy p-4">
-                    <p className="text-xs font-bold tracking-wide text-cyan uppercase">How the receptionist is doing</p>
-                    <p className="mt-2 text-sm leading-relaxed text-white/85">
+                <div className="mt-auto hidden p-4 lg:block">
+                  {/* Tip line (hope's sidebar upgrade card, adapted): plain
+                      text under a divider, not a card — the sidebar stays
+                      a clean list. No prices, no upgrade. */}
+                  <div className="border-t border-white/10 px-1 pt-3">
+                    <p className="text-[10px] font-bold tracking-wider text-cyan uppercase">How the receptionist is doing</p>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-white/85">
                       Sarah answered {totalConversations} enquir{totalConversations === 1 ? "y" : "ies"} this week
                       {held.length > 0
                         ? ` — ${held.length} reply is waiting on you.`
@@ -732,26 +823,27 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => setTab("audit")}
-                        className="mt-3 text-xs font-bold text-cyan underline hover:text-white"
+                        className="mt-2 text-xs font-bold text-cyan underline hover:text-white"
                       >
                         Review the held reply →
                       </button>
                     )}
                   </div>
-                  <div className="mt-5 flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan text-sm font-extrabold text-navy-deep">
+                  <div className="mt-4 flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan text-[13px] font-extrabold text-navy-deep">
                       J
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-white">James</p>
+                      <p className="text-[13px] font-bold text-white">James</p>
                       <p className="text-xs text-white/60">Owner · {settings.businessName}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={signOut}
-                    className="mt-4 w-full rounded-full border border-white/40 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
+                    className="mt-4 flex w-full items-center gap-2.5 rounded-md border border-white/25 px-3 py-2 text-[13px] font-bold text-white transition hover:bg-white/10"
                   >
+                    <span className="shrink-0 text-white/60">{NAV_ICONS.logout}</span>
                     Log out
                   </button>
                   <p className="mt-3 text-xs text-white/60">
@@ -761,16 +853,16 @@ export default function AdminPage() {
               </aside>
 
               {/* Content */}
-              <div className="min-w-0 flex-1 bg-base px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+              <div className="min-w-0 flex-1 bg-base px-3 py-4 sm:px-4 lg:px-6 lg:py-5">
                 {tab === "overview" && (
                   <section>
                     {/* Greeting header (hope / Finexy pattern) */}
-                    <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
-                        <h1 className="font-display text-3xl font-bold text-navy">
+                        <h1 className="font-display text-xl font-bold text-navy">
                           {greeting}, James
                         </h1>
-                        <p className="mt-1 text-sm text-muted">
+                        <p className="mt-1 text-[13px] text-muted">
                           {dateLine} · {rangeLabel} · Stay on top of what Sarah answered and what is booked.
                         </p>
                       </div>
@@ -782,12 +874,12 @@ export default function AdminPage() {
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}
                           placeholder="Search name, reference, service…"
-                          className="w-64 max-w-full rounded-full border border-line bg-white px-4 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-navy"
+                          className="w-56 max-w-full rounded-full border border-line bg-white px-4 py-2 text-[13px] text-ink outline-none placeholder:text-muted focus:border-navy"
                         />
                         <button
                           type="button"
                           onClick={loadSeeded}
-                          className="rounded-full border border-navy px-5 py-2.5 text-sm font-bold text-navy transition hover:bg-navy hover:text-white"
+                          className="rounded-full border border-navy px-4 py-2 text-[13px] font-bold text-navy transition hover:bg-navy hover:text-white"
                         >
                           Load enquiries
                         </button>
@@ -796,7 +888,7 @@ export default function AdminPage() {
 
                     {/* Pastel KPI cards (Niond), each with mini bars (hope).
                         Bookings made stays the north star — first, navy tint. */}
-                    <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+                    <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
                       <KpiCard
                         tint="bg-tint-navy"
                         label="Bookings made"
@@ -840,19 +932,22 @@ export default function AdminPage() {
                     </div>
 
                     {/* AI summary as a first-class surface (Attio pattern) */}
-                    <div className="mt-6 rounded-xl border-l-4 border-cyan bg-white px-5 py-4">
-                      <p className="text-[11px] font-bold tracking-wide text-navy uppercase">AI summary — last 7 days</p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-ink">{summaryText}</p>
-                      <p className="mt-2 text-sm leading-relaxed text-ink">
+                    <div className="mt-4 rounded-xl border-l-4 border-cyan bg-white px-4 py-3">
+                      <p className="text-[10px] font-bold tracking-wide text-navy uppercase">AI summary — last 7 days</p>
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-ink">{summaryText}</p>
+                      <p className="mt-2 text-[13px] leading-relaxed text-ink">
                         <span className="font-bold text-navy">Suggested next action: </span>
                         {summaryNextAction}
                       </p>
                     </div>
 
-                    <div className="mt-6 grid gap-4 xl:grid-cols-3">
-                      <div className="space-y-4 xl:col-span-2">
-                        <div className="rounded-xl border border-line bg-white p-5">
-                          <h2 className="text-base font-bold text-ink">Activity — last 7 days</h2>
+                    {/* Middle column + right rail. minmax(0, …) tracks and
+                        min-w-0 children stop the grid forcing the page
+                        wider than the viewport — the old overflow. */}
+                    <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                      <div className="min-w-0 space-y-3">
+                        <div className="rounded-xl border border-line bg-white p-4">
+                          <h2 className="text-[13px] font-bold text-ink">Activity — last 7 days</h2>
                           <p className="mt-1 text-xs text-muted">
                             Day totals add up to the KPIs above: {totalConversations} conversations, {totalBookings} bookings.
                           </p>
@@ -863,8 +958,8 @@ export default function AdminPage() {
 
                         {/* More analysis (Niond pattern): link rows that
                             drill into the tabs, each with its real number. */}
-                        <div className="rounded-xl border border-line bg-white p-5">
-                          <h2 className="text-base font-bold text-ink">More analysis</h2>
+                        <div className="rounded-xl border border-line bg-white p-4">
+                          <h2 className="text-[13px] font-bold text-ink">More analysis</h2>
                           <p className="mt-0.5 text-xs text-muted">There is more to view.</p>
                           <div className="mt-3 divide-y divide-line">
                             <button
@@ -872,8 +967,8 @@ export default function AdminPage() {
                               onClick={() => setTab("bookings")}
                               className="flex w-full items-center justify-between gap-3 py-3 text-left transition hover:text-navy"
                             >
-                              <span className="text-sm font-semibold text-ink">Inspection rate</span>
-                              <span className="text-sm font-bold text-navy tabular-nums">
+                              <span className="text-[13px] font-semibold text-ink">Inspection rate</span>
+                              <span className="text-[13px] font-bold text-navy tabular-nums">
                                 {totalBookings} of {totalConversations} booked
                                 <span className="ml-2 text-muted">›</span>
                               </span>
@@ -883,8 +978,8 @@ export default function AdminPage() {
                               onClick={() => setTab("audit")}
                               className="flex w-full items-center justify-between gap-3 py-3 text-left transition hover:text-navy"
                             >
-                              <span className="text-sm font-semibold text-ink">Replies held for review</span>
-                              <span className="text-sm font-bold text-navy tabular-nums">
+                              <span className="text-[13px] font-semibold text-ink">Replies held for review</span>
+                              <span className="text-[13px] font-bold text-navy tabular-nums">
                                 {held.length} waiting
                                 <span className="ml-2 text-muted">›</span>
                               </span>
@@ -894,8 +989,8 @@ export default function AdminPage() {
                               onClick={() => setTab("followups")}
                               className="flex w-full items-center justify-between gap-3 py-3 text-left transition hover:text-navy"
                             >
-                              <span className="text-sm font-semibold text-ink">Follow-ups waiting</span>
-                              <span className="text-sm font-bold text-navy tabular-nums">
+                              <span className="text-[13px] font-semibold text-ink">Follow-ups waiting</span>
+                              <span className="text-[13px] font-bold text-navy tabular-nums">
                                 {followUps.length} quiet quote{followUps.length === 1 ? "" : "s"}
                                 <span className="ml-2 text-muted">›</span>
                               </span>
@@ -904,10 +999,10 @@ export default function AdminPage() {
                         </div>
 
                         {/* This week (CloseCRM usage bars, adapted — no money) */}
-                        <div className="rounded-xl border border-line bg-white p-5">
-                          <h2 className="text-base font-bold text-ink">This week</h2>
+                        <div className="rounded-xl border border-line bg-white p-4">
+                          <h2 className="text-[13px] font-bold text-ink">This week</h2>
                           <p className="mt-0.5 text-xs text-muted">Shares of the {totalConversations} enquiries this week.</p>
-                          <div className="mt-4 space-y-4">
+                          <div className="mt-4 space-y-3">
                             <UsageBar label="Conversations answered" done={totalConversations} total={totalConversations} barColor="bg-navy" />
                             <UsageBar label="Inspections booked" done={totalBookings} total={totalConversations} barColor="bg-cyan" />
                             <UsageBar label="Replies passed audit" done={passed.length} total={totalConversations} barColor="bg-success" />
@@ -916,12 +1011,12 @@ export default function AdminPage() {
                       </div>
 
                       {/* Right rail (Niond pattern) */}
-                      <div className="space-y-4">
-                        <div className="rounded-xl border border-line bg-white p-5">
-                          <h2 className="text-base font-bold text-ink">Today&apos;s inspections</h2>
+                      <div className="min-w-0 space-y-3">
+                        <div className="rounded-xl border border-line bg-white p-4">
+                          <h2 className="text-[13px] font-bold text-ink">Today&apos;s inspections</h2>
                           <p className="mt-0.5 text-xs text-muted">Booked inspections, soonest first.</p>
                           {bookedSorted.length === 0 ? (
-                            <p className="mt-3 text-sm text-muted">No inspections booked yet.</p>
+                            <p className="mt-3 text-[13px] text-muted">No inspections booked yet.</p>
                           ) : (
                             <ul className="mt-3 space-y-3">
                               {bookedSorted.map((e) => (
@@ -932,7 +1027,7 @@ export default function AdminPage() {
                                     className="flex w-full items-center justify-between gap-3 rounded-lg bg-base px-3.5 py-3 text-left transition hover:bg-tint-cyan"
                                   >
                                     <span>
-                                      <span className="block text-sm font-bold text-ink">{e.name}</span>
+                                      <span className="block text-[13px] font-bold text-ink">{e.name}</span>
                                       <span className="block text-xs text-muted">
                                         {e.service} · {e.area}
                                       </span>
@@ -950,11 +1045,11 @@ export default function AdminPage() {
 
                         <CalendarPanel enquiries={list} />
 
-                        <div className="rounded-xl border border-line bg-white p-5">
-                          <h2 className="text-base font-bold text-ink">Needs attention</h2>
+                        <div className="rounded-xl border border-line bg-white p-4">
+                          <h2 className="text-[13px] font-bold text-ink">Needs attention</h2>
                           {/* Follow-up progress (Finexy limit bar, adapted) */}
                           <div className="mt-3">
-                            <div className="flex items-baseline justify-between text-sm">
+                            <div className="flex items-baseline justify-between text-[13px]">
                               <span className="font-semibold text-ink">Follow-ups waiting</span>
                               <span className="font-bold text-navy tabular-nums">
                                 {followUps.length} of {totalConversations}
@@ -968,9 +1063,9 @@ export default function AdminPage() {
                             </div>
                           </div>
                           {held.length === 0 && followUps.length === 0 ? (
-                            <p className="mt-3 text-sm text-muted">Nothing waiting — no held replies and no quiet quotes.</p>
+                            <p className="mt-3 text-[13px] text-muted">Nothing waiting — no held replies and no quiet quotes.</p>
                           ) : (
-                            <ul className="mt-4 space-y-3 text-sm">
+                            <ul className="mt-4 space-y-3 text-[13px]">
                               {held.map((e) => (
                                 <li key={e.id} className="rounded-lg bg-brick/10 px-3.5 py-3">
                                   <p className="font-bold text-brick">Held reply — {e.name}</p>
@@ -991,50 +1086,50 @@ export default function AdminPage() {
                         </div>
 
                         {/* Owner card (Niond Team Member card, adapted) */}
-                        <div className="rounded-xl border border-line bg-white p-5">
-                          <h2 className="text-base font-bold text-ink">Owner</h2>
+                        <div className="rounded-xl border border-line bg-white p-4">
+                          <h2 className="text-[13px] font-bold text-ink">Owner</h2>
                           <div className="mt-3 flex items-center gap-3">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy text-sm font-extrabold text-white">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy text-[13px] font-extrabold text-white">
                               J
                             </span>
                             <div>
-                              <p className="text-sm font-bold text-ink">James</p>
+                              <p className="text-[13px] font-bold text-ink">James</p>
                               <p className="text-xs text-muted">Owner · {settings.businessName}</p>
                             </div>
                           </div>
-                          <dl className="mt-3 space-y-1.5 text-sm">
-                            <div className="flex justify-between gap-4"><dt className="text-muted">Phone</dt><dd className="font-semibold text-ink">{CONTACT.phone}</dd></div>
-                            <div className="flex justify-between gap-4"><dt className="text-muted">Email</dt><dd className="font-semibold text-ink">{CONTACT.email}</dd></div>
-                            <div className="flex justify-between gap-4"><dt className="text-muted">Based in</dt><dd className="font-semibold text-ink">{CONTACT.city}</dd></div>
+                          <dl className="mt-3 space-y-1.5 text-[13px]">
+                            <div className="flex justify-between gap-3"><dt className="text-muted">Phone</dt><dd className="font-semibold text-ink">{CONTACT.phone}</dd></div>
+                            <div className="flex justify-between gap-3"><dt className="text-muted">Email</dt><dd className="font-semibold text-ink">{CONTACT.email}</dd></div>
+                            <div className="flex justify-between gap-3"><dt className="text-muted">Based in</dt><dd className="font-semibold text-ink">{CONTACT.city}</dd></div>
                           </dl>
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-6">
+                    <div className="mt-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h2 className="text-base font-bold text-ink">Recent activities</h2>
+                        <h2 className="text-[13px] font-bold text-ink">Recent activities</h2>
                         <button
                           type="button"
                           onClick={() => setTab("conversations")}
-                          className="text-sm font-bold text-navy underline"
+                          className="text-[13px] font-bold text-navy underline"
                         >
                           See all →
                         </button>
                       </div>
                       {enquiries === null || filtered.length === 0 ? (
-                        <p className="mt-3 text-sm text-muted">
+                        <p className="mt-3 text-[13px] text-muted">
                           {query.trim()
                             ? `No conversations match “${query.trim()}”.`
                             : "No enquiries yet. Book an inspection in the live chat on the home page, or load the enquiries above."}
                         </p>
                       ) : (
                         <div className="overflow-x-auto rounded-xl border border-line bg-white">
-                          <table className="w-full min-w-[720px] border-collapse text-sm">
+                          <table className="w-full min-w-[600px] border-collapse text-xs">
                             <thead>
                               <tr className="border-b border-line">
                                 <th className={TH}>Customer</th>
-                                <th className={TH}>Summary</th>
+                                <th className={`${TH} hidden lg:table-cell`}>Summary</th>
                                 <th className={TH}>Inspection</th>
                                 <th className={TH}>Audit</th>
                                 <th className={TH}>Status</th>
@@ -1051,7 +1146,7 @@ export default function AdminPage() {
                                     {e.name}
                                     <span className="block text-xs font-normal text-muted">Ref {e.reference} · {e.area}</span>
                                   </td>
-                                  <td className={`${TD} leading-relaxed text-muted`}>{conversationSummary(e)}</td>
+                                  <td className={`${TD} hidden leading-relaxed text-muted lg:table-cell`}>{conversationSummary(e)}</td>
                                   <td className={`${TD} whitespace-nowrap text-muted`}>{e.day} · {e.time}</td>
                                   <td className={TD_NUM}><AuditPill enquiry={e} /></td>
                                   <td className={TD}><StatusPill status={e.status} /></td>
@@ -1073,7 +1168,7 @@ export default function AdminPage() {
                     />
                     {/* Table toolbar (Zendenta pattern): search, date range,
                         Export — the search filters the rows below. */}
-                    <div className="mt-6 flex flex-wrap items-center gap-2">
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
                       <label htmlFor="conv-search" className="sr-only">Search conversations</label>
                       <input
                         id="conv-search"
@@ -1081,7 +1176,7 @@ export default function AdminPage() {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search name, reference, service…"
-                        className="w-64 max-w-full rounded-full border border-line bg-white px-4 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-navy"
+                        className="w-56 max-w-full rounded-full border border-line bg-white px-4 py-2 text-[13px] text-ink outline-none placeholder:text-muted focus:border-navy"
                       />
                       <span className="rounded-full bg-white px-3 py-2 text-xs font-bold text-muted">
                         {rangeLabel}
@@ -1089,7 +1184,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={exportConversations}
-                        className="ml-auto rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                        className="ml-auto rounded-full bg-navy px-4 py-2 text-[13px] font-bold text-white transition hover:bg-navy-deep"
                       >
                         Export CSV
                       </button>
@@ -1107,14 +1202,14 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => setQuery("")}
-                              className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                              className="inline-block rounded-full bg-navy px-4 py-2 text-[13px] font-bold text-white transition hover:bg-navy-deep"
                             >
                               Clear search
                             </button>
                           ) : (
                             <Link
                               href="/#live-example"
-                              className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                              className="inline-block rounded-full bg-navy px-4 py-2 text-[13px] font-bold text-white transition hover:bg-navy-deep"
                             >
                               Open the live chat →
                             </Link>
@@ -1127,11 +1222,11 @@ export default function AdminPage() {
                           <tr className="border-b border-line">
                             <th className={TH}>Customer</th>
                             <th className={TH}>Summary</th>
-                            <th className={TH}>Need</th>
-                            <th className={TH}>Inspection</th>
+                            <th className={`${TH} hidden md:table-cell`}>Need</th>
+                            <th className={`${TH} hidden lg:table-cell`}>Inspection</th>
                             <th className={`${TH} text-right`}>Audit</th>
                             <th className={TH}>Status</th>
-                            <th className={TH}><span className="sr-only">Detail</span></th>
+                            <th className={TH} aria-label="Detail" />
                           </tr>
                         </thead>
                         <tbody>
@@ -1160,8 +1255,8 @@ export default function AdminPage() {
                                     </span>
                                   </td>
                                   <td className={`${TD} leading-relaxed text-muted`}>{conversationSummary(e)}</td>
-                                  <td className={`${TD} whitespace-nowrap text-muted`}>{e.issue}</td>
-                                  <td className={`${TD} whitespace-nowrap text-muted`}>{e.day} · {e.time}</td>
+                                  <td className={`${TD} hidden whitespace-nowrap text-muted md:table-cell`}>{e.issue}</td>
+                                  <td className={`${TD} hidden whitespace-nowrap text-muted lg:table-cell`}>{e.day} · {e.time}</td>
                                   <td className={TD_NUM}>
                                     <span className="font-bold text-ink">{avg}</span>
                                     <span className="text-muted"> / 5</span>
@@ -1185,7 +1280,7 @@ export default function AdminPage() {
                                   <tr className="border-b border-line bg-base/60">
                                     <td colSpan={7} className="px-4 py-4">
                                       <AiSummaryBlock enquiry={e} />
-                                      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-6">
+                                      <dl className="mt-4 grid gap-3 text-[13px] sm:grid-cols-2 lg:grid-cols-3">
                                         <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Need</dt><dd className="mt-0.5 font-semibold text-ink">{e.issue}</dd></div>
                                         <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Urgency</dt><dd className="mt-0.5 font-semibold text-ink">{e.urgency}</dd></div>
                                         <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Roof</dt><dd className="mt-0.5 font-semibold text-ink">{e.roofType}</dd></div>
@@ -1197,7 +1292,7 @@ export default function AdminPage() {
                                         <AuditBars enquiry={e} />
                                       </div>
                                       {audit.status === "held" && (
-                                        <div className="mt-4 rounded-lg bg-brick/10 px-4 py-3 text-sm leading-relaxed">
+                                        <div className="mt-4 rounded-lg bg-brick/10 px-4 py-3 text-[13px] leading-relaxed">
                                           <p className="font-bold text-brick">Held reply — not sent</p>
                                           <p className="mt-1 text-ink">“{audit.heldReply}”</p>
                                           <p className="mt-1 text-muted">Why it was held: {audit.flagReason}</p>
@@ -1242,7 +1337,7 @@ export default function AdminPage() {
                       title="Bookings"
                       description="Inspections the receptionist booked. Every booking carries the reference the calendar returned when the booking was written — no booking exists without one. Select a row to open the conversation."
                     />
-                    <div className="mt-6 flex flex-wrap items-center gap-2">
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
                       <label htmlFor="book-search" className="sr-only">Search bookings</label>
                       <input
                         id="book-search"
@@ -1250,7 +1345,7 @@ export default function AdminPage() {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search name, reference, service…"
-                        className="w-64 max-w-full rounded-full border border-line bg-white px-4 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-navy"
+                        className="w-56 max-w-full rounded-full border border-line bg-white px-4 py-2 text-[13px] text-ink outline-none placeholder:text-muted focus:border-navy"
                       />
                       <span className="rounded-full bg-white px-3 py-2 text-xs font-bold text-muted">
                         {rangeLabel}
@@ -1258,7 +1353,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={exportBookings}
-                        className="ml-auto rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                        className="ml-auto rounded-full bg-navy px-4 py-2 text-[13px] font-bold text-white transition hover:bg-navy-deep"
                       >
                         Export CSV
                       </button>
@@ -1276,14 +1371,14 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => setQuery("")}
-                              className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                              className="inline-block rounded-full bg-navy px-4 py-2 text-[13px] font-bold text-white transition hover:bg-navy-deep"
                             >
                               Clear search
                             </button>
                           ) : (
                             <Link
                               href="/#live-example"
-                              className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                              className="inline-block rounded-full bg-navy px-4 py-2 text-[13px] font-bold text-white transition hover:bg-navy-deep"
                             >
                               Open the live chat →
                             </Link>
@@ -1300,11 +1395,11 @@ export default function AdminPage() {
                             <tr className="border-b border-line">
                               <th className={TH}>Reference</th>
                               <th className={TH}>Customer</th>
-                              <th className={TH}>Service</th>
+                              <th className={`${TH} hidden md:table-cell`}>Service</th>
                               <th className={TH}>Day &amp; time</th>
                               <th className={`${TH} text-right`}>Audit</th>
                               <th className={TH}>Status</th>
-                              <th className={TH}><span className="sr-only">View</span></th>
+                              <th className={TH} aria-label="View" />
                             </tr>
                           </thead>
                           <tbody>
@@ -1322,7 +1417,7 @@ export default function AdminPage() {
                                     {e.name}
                                     <span className="block text-xs font-normal text-muted">{e.area}</span>
                                   </td>
-                                  <td className={`${TD} text-muted`}>{e.service}</td>
+                                  <td className={`${TD} hidden text-muted md:table-cell`}>{e.service}</td>
                                   <td className={`${TD} whitespace-nowrap text-muted`}>
                                     {e.day} · {e.time}
                                     {e.day === "To confirm" && (
@@ -1342,7 +1437,7 @@ export default function AdminPage() {
                             })}
                           </tbody>
                         </TableShell>
-                        <p className="mt-4 text-sm text-muted">
+                        <p className="mt-4 text-[13px] text-muted">
                           {totalBookings} of {totalConversations} enquiries have a confirmed day and time. Michael Okafor&apos;s
                           chimney enquiry is waiting on a price from James before a time can be agreed.
                         </p>
@@ -1357,21 +1452,21 @@ export default function AdminPage() {
                       title="Audit & QA"
                       description="Every reply is checked before it is sent — facts against the business data, tone against the brand voice, promises against what the business can keep. Replies the check is unsure about are held for review instead of being sent. Every conversation is scored on resolution, accuracy, tone and handover (1–5)."
                     />
-                    <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                      <div className="rounded-xl bg-tint-navy p-5">
-                        <p className="font-display text-3xl font-bold text-navy tabular-nums">{avgAudit > 0 ? `${avgAudit} / 5` : "—"}</p>
+                    <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                      <div className="rounded-xl bg-tint-navy p-4">
+                        <p className="font-display text-xl font-bold text-navy tabular-nums">{avgAudit > 0 ? `${avgAudit} / 5` : "—"}</p>
                         <p className="mt-1 text-xs font-bold tracking-wide text-navy/70 uppercase">Average score</p>
                       </div>
-                      <div className="rounded-xl bg-tint-green p-5">
-                        <p className="font-display text-3xl font-bold text-navy tabular-nums">{passed.length}</p>
+                      <div className="rounded-xl bg-tint-green p-4">
+                        <p className="font-display text-xl font-bold text-navy tabular-nums">{passed.length}</p>
                         <p className="mt-1 text-xs font-bold tracking-wide text-navy/70 uppercase">Replies passed</p>
                       </div>
-                      <div className="rounded-xl bg-tint-amber p-5">
-                        <p className="font-display text-3xl font-bold text-navy tabular-nums">{held.length}</p>
+                      <div className="rounded-xl bg-tint-amber p-4">
+                        <p className="font-display text-xl font-bold text-navy tabular-nums">{held.length}</p>
                         <p className="mt-1 text-xs font-bold tracking-wide text-navy/70 uppercase">Held for review</p>
                       </div>
-                      <div className="rounded-xl bg-tint-cyan p-5">
-                        <p className="font-display text-3xl font-bold text-navy tabular-nums">
+                      <div className="rounded-xl bg-tint-cyan p-4">
+                        <p className="font-display text-xl font-bold text-navy tabular-nums">
                           {list.length > 0 ? `${Math.round((passed.length / list.length) * 100)}%` : "—"}
                         </p>
                         <p className="mt-1 text-xs font-bold tracking-wide text-navy/70 uppercase">Pass rate</p>
@@ -1384,7 +1479,7 @@ export default function AdminPage() {
                         action={
                           <Link
                             href="/#live-example"
-                            className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                            className="inline-block rounded-full bg-navy px-4 py-2 text-[13px] font-bold text-white transition hover:bg-navy-deep"
                           >
                             Open the live chat →
                           </Link>
@@ -1401,7 +1496,7 @@ export default function AdminPage() {
                             <th className={`${TH} text-right`}>Handover</th>
                             <th className={`${TH} text-right`}>Average</th>
                             <th className={TH}>Result</th>
-                            <th className={TH}><span className="sr-only">Detail</span></th>
+                            <th className={TH} aria-label="Detail" />
                           </tr>
                         </thead>
                         <tbody>
@@ -1439,7 +1534,7 @@ export default function AdminPage() {
                                 </tr>
                                 {open && audit.status === "held" && (
                                   <tr className="border-b border-line bg-base/60">
-                                    <td colSpan={8} className="px-4 py-4 text-sm leading-relaxed">
+                                    <td colSpan={8} className="px-4 py-4 text-[13px] leading-relaxed">
                                       <p className="font-bold text-brick">Held reply — not sent</p>
                                       <p className="mt-1 text-ink">“{audit.heldReply}”</p>
                                       <p className="mt-1 text-muted">Why it was held: {audit.flagReason}</p>
@@ -1463,8 +1558,8 @@ export default function AdminPage() {
                       description="Quotes that went quiet, chased before they are lost. The receptionist follows up on quotes that have not been booked yet — politely, and only once the owner has had a chance to look."
                     />
                     {/* Follow-up progress (Finexy limit bar, adapted) */}
-                    <div className="mt-6 rounded-xl border border-line bg-white p-5">
-                      <div className="flex items-baseline justify-between text-sm">
+                    <div className="mt-4 rounded-xl border border-line bg-white p-4">
+                      <div className="flex items-baseline justify-between text-[13px]">
                         <span className="font-bold text-ink">Follow-ups waiting</span>
                         <span className="font-bold text-navy tabular-nums">
                           {followUps.length} of {totalConversations} enquiries
@@ -1490,7 +1585,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={() => setTab("conversations")}
-                            className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                            className="inline-block rounded-full bg-navy px-4 py-2 text-[13px] font-bold text-white transition hover:bg-navy-deep"
                           >
                             See conversations →
                           </button>
@@ -1504,7 +1599,7 @@ export default function AdminPage() {
                             <th className={TH}>Next action</th>
                             <th className={TH}>Due</th>
                             <th className={TH}>Status</th>
-                            <th className={TH}><span className="sr-only">Actions</span></th>
+                            <th className={TH} aria-label="Actions" />
                           </tr>
                         </thead>
                         <tbody>
@@ -1558,30 +1653,30 @@ export default function AdminPage() {
                     {/* Receptionist status (CloseCRM plan card, adapted —
                         no prices, no plan tiers): is Sarah answering, and
                         how is she doing this week. */}
-                    <div className="mt-6 max-w-xl rounded-xl border border-line bg-white p-6">
+                    <div className="mt-4 max-w-xl rounded-xl border border-line bg-white p-5">
                       <div className="flex items-center justify-between gap-3">
-                        <h2 className="text-base font-bold text-ink">Receptionist status</h2>
+                        <h2 className="text-[13px] font-bold text-ink">Receptionist status</h2>
                         <span className="inline-flex items-center gap-2 rounded-full bg-success/15 px-3 py-1 text-xs font-bold text-success">
                           <span className="h-2 w-2 rounded-full bg-success" /> Online — answering now
                         </span>
                       </div>
-                      <dl className="mt-4 space-y-2 text-sm">
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Answered this week</dt><dd className="font-semibold text-ink tabular-nums">{totalConversations}</dd></div>
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Inspections booked</dt><dd className="font-semibold text-ink tabular-nums">{totalBookings}</dd></div>
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Replies held for review</dt><dd className="font-semibold text-ink tabular-nums">{held.length}</dd></div>
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Average first reply</dt><dd className="font-semibold text-ink tabular-nums">{avgReply > 0 ? `${avgReply} seconds` : "—"}</dd></div>
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Reply style</dt><dd className="font-semibold text-ink">{settings.replyStyle}</dd></div>
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Areas covered</dt><dd className="font-semibold text-ink">{settings.areas}</dd></div>
+                      <dl className="mt-4 space-y-2 text-[13px]">
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Answered this week</dt><dd className="font-semibold text-ink tabular-nums">{totalConversations}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Inspections booked</dt><dd className="font-semibold text-ink tabular-nums">{totalBookings}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Replies held for review</dt><dd className="font-semibold text-ink tabular-nums">{held.length}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Average first reply</dt><dd className="font-semibold text-ink tabular-nums">{avgReply > 0 ? `${avgReply} seconds` : "—"}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Reply style</dt><dd className="font-semibold text-ink">{settings.replyStyle}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Areas covered</dt><dd className="font-semibold text-ink">{settings.areas}</dd></div>
                       </dl>
                     </div>
-                    <form onSubmit={saveSettings} className="mt-6 max-w-xl rounded-xl border border-line bg-white p-6">
+                    <form onSubmit={saveSettings} className="mt-4 max-w-xl rounded-xl border border-line bg-white p-5">
                       <label htmlFor="set-business" className="block text-xs font-bold tracking-wide text-muted uppercase">Business name</label>
                       <input
                         id="set-business"
                         type="text"
                         value={settings.businessName}
                         onChange={(e) => setSettings({ ...settings, businessName: e.target.value })}
-                        className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink outline-none focus:border-navy"
+                        className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2 text-[13px] text-ink outline-none focus:border-navy"
                       />
                       <label htmlFor="set-areas" className="mt-5 block text-xs font-bold tracking-wide text-muted uppercase">Areas covered</label>
                       <input
@@ -1589,7 +1684,7 @@ export default function AdminPage() {
                         type="text"
                         value={settings.areas}
                         onChange={(e) => setSettings({ ...settings, areas: e.target.value })}
-                        className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink outline-none focus:border-navy"
+                        className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2 text-[13px] text-ink outline-none focus:border-navy"
                       />
                       <p className="mt-1.5 text-xs text-muted">Separate areas with commas.</p>
                       <label htmlFor="set-style" className="mt-5 block text-xs font-bold tracking-wide text-muted uppercase">Reply style</label>
@@ -1599,7 +1694,7 @@ export default function AdminPage() {
                         onChange={(e) =>
                           setSettings({ ...settings, replyStyle: e.target.value as Settings["replyStyle"] })
                         }
-                        className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink outline-none focus:border-navy"
+                        className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2 text-[13px] text-ink outline-none focus:border-navy"
                       >
                         {REPLY_STYLES.map((s) => (
                           <option key={s} value={s}>{s}</option>
@@ -1610,20 +1705,20 @@ export default function AdminPage() {
                       </p>
                       <button
                         type="submit"
-                        className="mt-6 rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                        className="mt-4 rounded-full bg-navy px-4 py-2 text-[13px] font-bold text-white transition hover:bg-navy-deep"
                       >
                         Save settings
                       </button>
-                      {savedNote && <p className="mt-3 text-sm font-semibold text-success">{savedNote}</p>}
+                      {savedNote && <p className="mt-3 text-[13px] font-semibold text-success">{savedNote}</p>}
                     </form>
-                    <div className="mt-6 max-w-xl rounded-xl border border-line bg-white p-6">
-                      <h2 className="text-base font-bold text-ink">Business details</h2>
-                      <dl className="mt-3 space-y-2 text-sm">
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Phone</dt><dd className="font-semibold text-ink">{CONTACT.phone}</dd></div>
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Email</dt><dd className="font-semibold text-ink">{CONTACT.email}</dd></div>
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Based in</dt><dd className="font-semibold text-ink">{CONTACT.city}</dd></div>
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Owner</dt><dd className="font-semibold text-ink">{CONTACT.owner}</dd></div>
-                        <div className="flex justify-between gap-4"><dt className="text-muted">Receptionist</dt><dd className="font-semibold text-ink">{CONTACT.receptionist}</dd></div>
+                    <div className="mt-4 max-w-xl rounded-xl border border-line bg-white p-5">
+                      <h2 className="text-[13px] font-bold text-ink">Business details</h2>
+                      <dl className="mt-3 space-y-2 text-[13px]">
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Phone</dt><dd className="font-semibold text-ink">{CONTACT.phone}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Email</dt><dd className="font-semibold text-ink">{CONTACT.email}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Based in</dt><dd className="font-semibold text-ink">{CONTACT.city}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Owner</dt><dd className="font-semibold text-ink">{CONTACT.owner}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Receptionist</dt><dd className="font-semibold text-ink">{CONTACT.receptionist}</dd></div>
                       </dl>
                     </div>
                   </section>
