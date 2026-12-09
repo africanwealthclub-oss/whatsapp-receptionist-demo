@@ -4,7 +4,7 @@
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
-  "description": "WhatsApp AI receptionist demo \u2014 fictional sample real estate agency PrimeHomes Realty (sample data only).",
+  "description": "Nosyra Receptionist — the live-chat receptionist for your website, shown working for Crown Roofing Co.",
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "20.11.0",
@@ -13,7 +13,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "5.3.3"
   },
-  "name": "whatsapp-receptionist-demo",
+  "name": "nosyra-receptionist",
   "private": true,
   "scripts": {
     "build": "next build",

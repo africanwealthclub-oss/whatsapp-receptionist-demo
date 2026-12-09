@@ -1,139 +1,147 @@
-# Design Brief — WhatsApp AI Receptionist Demo (V1)
+# Design Brief — Nosyra Receptionist (Product MVP)
 
-**Project:** whatsapp-receptionist-demo
-**Business:** PrimeHomes Realty — a FICTIONAL sample real estate agency, invented for this demo. No real business, no real listings, no real contact details. Every name, price, location, and phone number in this demo is sample data, clearly labelled as such.
-**Type:** Generic sample demo showing how a WhatsApp AI receptionist works for a real estate agency
-**Route:** N (Nosyra workflow v3) — FigCraft first, then Next.js, local build gate in this run; repo + deploy later
-**Date:** 9 Dec 2026
+**Project:** whatsapp-receptionist-demo (repo slug unchanged)
+**Product:** Nosyra Receptionist — Nosyra Digital's live-chat receptionist product. The site sells the product: a visitor who receives the link sees something real they can buy and Nosyra can implement.
+**Brand:** Nosyra Digital — navy #16324F, cyan #29B6E8. Text wordmark "Nosyra" (no logo PNG — binary files cannot go through the text-only push).
+**Route:** N (Nosyra workflow v3) — FigCraft first, then Next.js, local build gate, GitHub push, Vercel redeploy, live verification.
+**Date:** 9 Dec 2026 (rebuild of the 9 Dec WhatsApp/PrimeHomes build)
 
 ## Objective
 
-Show, in one page anyone can tap through, exactly how an AI receptionist would handle a real estate agency's WhatsApp enquiries: answer in seconds, qualify the buyer (budget, location, property type), answer price/location questions from the agency's listings, book a viewing, and hand a summary to the owner. The visitor leaves understanding the outcome ("no missed enquiry, answered in seconds") and the owner sees what lands in their inbox.
+One page that sells the product and proves it in the same visit: a hero explaining what the receptionist does, a live-chat widget working on the page, how it works, the n8n-style workflow canvas, an owner-inbox preview, and a customer view. The live example is a UK roofing company — Crown Roofing Co — shown working inside the product site, not as the site owner.
 
-Success: someone opens the demo, types an enquiry, gets sensible answers about the sample listings, books a viewing, and sees the handover summary — without reading any instructions.
+Success: someone opens the page, reads the hero, taps the chat, gets a natural human-feeling reply from Sarah, books a roof inspection, and sees the handover — without reading any instructions.
 
-## Assumptions (surfaced before code)
+## The live example business (inside the product site)
 
-1. The chat is a **simulation** — scripted replies running in the browser, not a live WhatsApp connection. The how-it-works section explains the real wiring (WhatsApp Cloud API webhook, Next.js on Vercel).
-2. All listings are **fictional sample data** invented for the demo. Listing cards carry **no photos** — sample listings are text-only with a "Sample listing" label, so no stock photo is ever presented as a real property.
-3. Fonts are my choice (Fraunces display + Inter body).
-4. Bookings and enquiries store in **localStorage**; the owner view reads the same stored data.
-5. The demo never sends a real WhatsApp message. The "Chat on WhatsApp" CTA points at a clearly-labelled sample number.
-6. The receptionist is named "PrimeHomes Assistant" (fictional).
-7. The agency wordmark is plain text ("PrimeHomes") with a simple inline SVG house mark — no logo file, no real brand assets.
+**Crown Roofing Co** — UK roofing company, Leeds / West Yorkshire. Brand kit: `design/brand-kit-crown-roofing.md` (the authority — slate #22262B, brick red #B3402A, amber #E9A426, off-white #F7F4EF, mid grey #6B7280; Oswald headlines uppercase, Inter body; logo `public/crown-roofing-logo.svg`; tagline "Roofs built to last."; plain direct northern tradesman voice). Earlier candidate names were all checked against the web and Companies House and each collided with a real UK firm, so the example uses this verified brand kit instead. Contact details are illustrative: phone 0113 490 0123, email hello@crownroofing.co.uk. Owner: James. Receptionist persona: Sarah. The two brands never mix: Crown colours/fonts belong to the roofing example section and its chat widget; Nosyra navy/cyan belong to the product chrome (header, hero, how-it-works, workflow, footer).
 
-## Brand tokens (PrimeHomes — invented for this demo, not reused from any client)
+Areas covered: Leeds, Bradford, Huddersfield, Halifax, York, Harrogate.
+
+### Roofing services (GBP, plausible UK prices — verified 9 Dec 2026 against MyBuilder/Checkatrade guides)
+
+- Leak repair — from £180 (minor leak repairs typically £150–£400)
+- Guttering & downpipes — from £350 (new gutter systems typically £450–£720)
+- Flat roof replacement — from £1,800 (garage flat roofs £800–£1,195; semi-detached flat roofs £2,500–£6,000)
+- Full re-roof — from £5,500 (semi-detached re-roofs typically £5,000–£8,000)
+- Chimney & flashing repairs — from £280 (lead flashing around a chimney £280–£500)
+- Roof inspection & report — from £95
+
+No Nosyra prices anywhere on the page. No product pricing anywhere.
+
+## Rules carried into this rebuild (non-negotiable)
+
+- **Live chat only.** No WhatsApp, no SMS anywhere: copy, chat chrome, workflow canvas, how-it-works, footer, admin/customer pages, metadata.
+- **No "demo" / "sample" wording anywhere** on the site — copy, badges, buttons, admin/customer pages, footer, metadata. The site reads as a real product. The roofing company is presented as a live example, not labelled as a demo or sample.
+- **Human feel.** The receptionist is Sarah, a named person at Crown Roofing Co. Short natural messages, typing-indicator pauses, never says she is AI, a bot, automated, or "artificial intelligence". Hands over in-thread with a natural line ("Let me bring James in — he'll confirm the inspection time").
+- **No invented stats or testimonials presented as real.** Claims stay to services, prices, areas.
+- UK spelling throughout (organise, colour, etc.).
+
+## Brand tokens (Nosyra)
 
 | Token | Hex | Use |
 |---|---|---|
-| Burgundy | #5B2333 | Primary — header, chat header, buttons, headings |
-| Burgundy deep | #3E1822 | Footer, chat header gradient end |
-| Burnt orange | #C05621 | Accent — highlights, badges, prices, CTA emphasis |
-| Slate | #2F4858 | Secondary accent — links, chat accents, info |
-| Base | #FAF7F2 | Warm off-white page background |
-| Ink | #211D19 | Body text |
-| WhatsApp green | #25D366 | Only inside the chat simulation chrome (message ticks, "online" dot) — never a brand colour |
+| Navy | #16324F | Primary — header, chat header, buttons, headings |
+| Navy deep | #0E2233 | Footer, dark surfaces |
+| Cyan | #29B6E8 | Accent — highlights, badges, links, CTA emphasis |
+| Amber | #F59E0B | Roofing-example accent only — prices, service badges |
+| Base | #F7FAFC | Page background (whiter than the old warm base, per anti-slop note) |
+| Surface | #FFFFFF | Cards, chat bubbles |
+| Ink | #14232E | Body text |
+| Muted | #5B6B78 | Secondary text |
+| Line | #E2E8F0 | Borders, dividers |
+| Success | #1E7A4C | Confirmation states |
+
+Contrast: navy on white ~12:1; white on navy ~12:1; ink on base ~13:1; cyan on navy ~4.6:1 (large text / badges only). All pass WCAG AA.
+
+### Crown Roofing Co tokens (example section + chat widget only)
+
+| Token | Hex | Use |
+|---|---|---|
+| Crown slate | #22262B | Example headings, chat header, user bubbles |
+| Brick red | #B3402A | Example accent, CTAs, send button, price text |
+| Crown amber | #E9A426 | Secondary accent, price badges |
+| Crown base | #F7F4EF | Example section background |
+| Crown muted | #6B7280 | Example secondary text |
+
+Crown headlines use **Oswald** (600/700, uppercase, tight letter-spacing); Crown body uses Inter.
 
 ## Fonts
 
-- Display: **Fraunces** (serif, premium property feel) — headlines
-- Body: **Inter** — chat text, body, labels
+- Display: **Fraunces** (serif) — product headlines
+- Body: **Inter** — everything else
+- Crown example headlines: **Oswald** (600/700, uppercase, tight letter-spacing) — example section + chat widget only
 - Loaded via CSS `@import` in globals.css. Never `next/font/google`. No binary fonts.
-
-## Sample data (ALL fictional — invented for this demo, labelled "Sample listing" wherever shown)
-
-### Listings (only these 5 — do not present them as real)
-
-1. **4 Bedroom House — Sunrise Gardens** — **GH₵620,000 · Negotiable** — 4 bed, 3 bath, 120×100 plot
-2. **Land — Lakeview Estate** — **GH₵95,000 · Per plot** — serviced plots, walled estate
-3. **6 Bedroom Mansion — Hillcrest Park** — **GH₵1,850,000** — 6 bed / 6 bath, 100×100 plot
-4. **Uncompleted 5 Bedroom — Riverside Court** — **GH₵480,000 · Negotiable** — 5 bed / 3 bath, main street
-5. **Walled and Gated Land — Greenfield Heights** — **GH₵1,200,000** — 1 acre / 4 plots
-
-Every listing card carries a "Sample listing" label and the footer states all data is fictional.
-
-### Services (generic)
-
-Houses for Sale · Lands for Sale · Roofing Service · General Construction (foundation to finishing, renovation, borehole drilling, artisan services)
-
-### Contact (fictional sample details)
-
-WhatsApp **+233 20 000 0000** (sample) · Email **hello@primehomes.sample** · Instagram **@primehomesrealty** (sample)
 
 ## Pages and sections (in order)
 
-### Public `/`
+### Public `/` — Nosyra Receptionist
 
-1. **Header** — "PrimeHomes" text wordmark + house mark, "SAMPLE DEMO" badge, WhatsApp CTA
-2. **Hero** — headline "Every enquiry answered in seconds, even at 2am." Subhead: the AI receptionist for PrimeHomes on WhatsApp. CTA "Try the live demo" (scrolls to chat) + "Chat on WhatsApp" (sample wa.me link). Real Pexels house-exterior photo as design imagery, never captioned as a listing.
-3. **Chat simulation (the core)** — phone-framed WhatsApp-style chat. Visitor types; PrimeHomes Assistant replies with typing indicator (~1s delay):
-   - Greets, asks what they need (buy house / buy land / roofing / construction)
-   - Qualifies: budget, location, property type (quick-reply chips + free text)
-   - Answers price/location questions from the 5 sample listings (listing cards in-chat)
-   - Books a viewing: asks day + time, confirms with a summary card
-   - Hands over: "I'll pass this to the PrimeHomes team" + enquiry summary card
-   - Fallback for anything outside the script: offers handover to the team, never invents an answer
-4. **Workflow canvas (n8n style) — a main view** — dark canvas with connected node cards showing the automation at a glance: WhatsApp Message Received (trigger) → AI Agent (the receptionist) → tools (Get Listings, Check Availability / Book Viewing, Qualify Buyer) → WhatsApp Reply. Each node labelled with what it does; nodes connected with lines/arrows the way n8n shows a workflow. Built as a real canvas in the page (SVG connections), designed in FigCraft first.
-5. **How it works** — 3 steps: (1) Customer messages PrimeHomes on WhatsApp → (2) Webhook (Next.js on Vercel) answers from the listing data → (3) Qualified enquiry + viewing lands in the owner's inbox. Plus the cost line: WhatsApp Cloud API has no monthly fee direct from Meta; first 1,000 service messages/month free. No Nosyra prices anywhere.
-6. **What the owner sees** — preview strip of the owner inbox (links to `/admin`)
-7. **Sample listings strip** — the 5 listings as text cards with prices, each labelled "Sample listing"
-8. **Footer** — sample contact details, "Demo — fictional sample business. All listings, prices, and contact details are sample data."
+1. **Header** — "Nosyra" text wordmark + "Receptionist" mark, nav (See it working, How it works, Workflow, Owner inbox), "Chat now" CTA.
+2. **Hero** — headline "Every visitor answered in seconds." Subhead: the receptionist for your website — greets every visitor, qualifies them, books the appointment, and hands over to you, like a real person. CTAs "Try the live chat" + "See how it works". Roofing photo (Pexels 33404248) on the right with a caption card quoting Sarah's chat line.
+3. **See it working — Crown Roofing Co** — the live example: Crown logo, services grid with £ prices, areas covered, and the working live-chat widget (inline, Crown colours/fonts). The widget is Sarah at Crown Roofing Co. Floating launcher button (bottom-right, opens the same chat as a panel) is also live on every page.
+4. **How it works** — 3 steps: (1) Add one embed script to your website → (2) The receptionist answers in seconds, qualifies, and books → (3) The enquiry lands in your inbox and hands over to you. No phone numbers as a channel, no WhatsApp Cloud API, no SMS.
+5. **Workflow canvas (n8n style)** — dark dotted canvas, node cards: Website Visitor → Live Chat Receptionist → tools (Get Services, Book Inspection, Qualify Job) → Booking Confirmed + Handover to Owner.
+6. **What the owner sees** — preview strip of the owner inbox (links to `/admin`).
+7. **Customer view** — preview + link to `/customer` (enquiry status + inspection confirmation timeline).
+8. **Footer** — Nosyra Digital: www.nosyradigital.com.ng · info@nosyradigital.com.ng · +234 705 846 6586. Links to owner inbox and customer view.
 
 ### Owner `/admin`
 
-Demo login shown on the page. Inbox of enquiries captured by the demo (from localStorage): visitor name, need, budget, location, property, viewing date/time, status actions (New → Contacted → Viewing booked). KPIs: enquiries today, viewings booked, avg reply time ("seconds"). Reads the same data the chat simulation creates.
+Sign-in (email + password; credentials in the handover report only, never on the page). Inbox of enquiries captured by the chat (from localStorage): visitor name, phone, issue, urgency, roof type, area, service, inspection day/time, status actions (New → Contacted → Inspection booked). KPIs: total enquiries, new, inspections booked. Seeded with plausible enquiries so the inbox works before anyone chats.
 
 ### Customer `/customer`
 
-Demo login shown on the page. Shows the visitor's own enquiry: status, viewing confirmation, and what happens next. Reads the same localStorage data.
+Sign-in with the name + mobile number used when booking (matches an enquiry in localStorage). Shows the visitor's own enquiry: status, inspection confirmation, and what happens next, as a timeline (Enquiry received → Team contacted you → Inspection booked).
 
-## Flows
+## Chat flow (lib/chat.ts — rewritten for roofing)
 
-- Chat: greet → qualify (need, budget, location, type) → listing answers → viewing booking (day/time) → handover summary. Every step works from quick-reply chips and free text.
-- Booking confirmation appears as a card inside the chat and in `/customer`; the `/admin` inbox updates from the same stored data.
-- All modals (if any): Esc, backdrop click, close button, focus trap, full-screen sheet on mobile.
+Greeting (Sarah) → what's wrong (leak / quote / book an inspection) → triage (urgent leak vs. routine quote: is water coming in now?) → roof type (pitched tile / slate / flat / felt) → area (Leeds / Bradford / Huddersfield / Halifax / York) → book inspection (day + time via date-picker chips) → name → phone → booking summary + handover to James in-thread. Direct price questions answered only from the services data; anything outside the script hands over to the team, never invents an answer. Rich message cards for services in-chat. Typing-indicator pauses between replies (~1s).
 
 ## Photos (Phase 4)
 
-- Hero: one Pexels house-exterior photo (Pexels 323780, HTTP 200 verified, local 1920×1238), downloaded locally. Design imagery only — never labelled as a listing.
-- Listing cards: no photos (sample listings are text-only by design).
+- Hero / live-example photo: Pexels 33404248, professional roofer installing shingles, 6359×4239, HTTP 200 verified 9 Dec 2026 (413,932 bytes), downloaded locally to `design/references/roofing-hero-33404248.jpg`.
+- Second photo in the live-example section: Pexels 31771166, roofer working on a new house roof, HTTP 200 verified 9 Dec 2026 (442,919 bytes), downloaded locally to `design/references/roofing-roofer-31771166.jpg`.
+- The old house photo (Pexels 323780) and `public/images/hero-house.jpg` are deleted in this rebuild — never reused.
 - Chat avatars: no photos — initials/monogram only.
 
-## Out of scope (deferred to V2)
+## Flows
 
-- Live WhatsApp Cloud API connection (needs a real WhatsApp Business number + Meta app setup)
-- Real AI model replies (simulation only in V1)
-- Payments, MoMo, or deposits in the demo
-- Multi-language replies
-- Loom video (to be recorded after the live link is verified)
+- Chat: greet → issue → urgency triage → roof type → area → inspection booking (day/time chips) → name → phone → summary + handover. Every step works from quick-reply chips and free text.
+- Floating launcher (bottom-right) opens the chat as a panel; the inline chat section on the page runs the same flow.
+- Booking confirmation appears as a card inside the chat and in `/customer`; the `/admin` inbox updates from the same stored data.
+- All modals/popups: Esc, backdrop click, close button, focus trap, full-screen sheet on mobile.
 
-## Open questions
+## Out of scope
 
-- None blocking the build.
+- Live connection to a real chat backend (the widget runs scripted replies in the browser).
+- Payments or deposits.
+- Multi-language replies.
 
 ## Reference log (Phase 1)
 
-Recorded in `design/references/REFERENCES.md` — 11 references from 6 source types, 5 winners.
+Prior build's references in `design/references/REFERENCES.md` (11 refs, 6 source types, 5 winners) — patterns carried forward: light base, photo-first hero, serif headlines, service menu as a price list, Cal.com-style date/time picker, dark dotted workflow canvas, restrained admin palette. Direction for this rebuild: navy product chrome, cyan accent, white base, roofing photo as the example imagery, chat widget as the centrepiece.
 
-## Gate checklist (Part 1)
+## Gate checklist (Part 1 — this rebuild)
 
-- [x] Brief written, brand tokens and fonts named (rewritten 9 Dec for the generic PrimeHomes sample)
-- [x] Reference research done (11 refs, 6 source types), 5 winners chosen — `design/references/REFERENCES.md`. Caveat: no live screenshots — as a background subagent I have no live browser and headless screenshots fail in this VM; references logged with URLs + patterns taken.
-- [x] Niche research file done — `research-niche.md` (adapted scope; evidence-based, no invented stats)
-- [x] Design brief complete (this file) + design plan `design/DESIGN_PLAN.md`
-- [x] Every photo verified (Pexels 323780 HTTP 200, local 1920×1238) and downloaded locally (`public/images/hero-house.jpg`); no logo files — text wordmark + inline SVG mark
-- [x] FigCraft design built (`design/primehomes-receptionist.figcraft`, 142 nodes, 4 frames), real photo in the hero slot, every frame exported and checked visually — 3 issues found and fixed in the first build (white default fills hiding text, text not wrapping), plus 1 leftover fact line fixed in the rebrand. Caveat: Fraunces is not installed in this VM, so FigCraft renders headlines in a fallback font; real Fraunces renders on the live site via Google Fonts.
-- [x] FigCraft frame 4 — n8n-style workflow canvas (dark canvas, connected node cards: trigger → AI Agent → tools → reply), exported and checked — 2 issues found and fixed in the first build (row frame defaulted to a white fill, hiding the cards; diagonal arrows render horizontal-only, so the 4 diagonal connections are bezier vector curves with › arrowheads). Also found and removed a pre-existing duplicate "03" frame left over from the rebrand (file had 138 nodes / 4 top-level frames; now 142 nodes / 4 top-level frames, one "03" only).
-- [x] Tokens exported from FigCraft in Tailwind format — `design/tokens-tailwind.css` (PrimeHomes burgundy/orange/slate/base/ink)
+- [x] Brief rewritten (this file), brand tokens and fonts named (Nosyra navy/cyan)
+- [x] Reference research carried forward (REFERENCES.md) + direction stated above
+- [x] Niche prices verified against UK cost guides (MyBuilder/Checkatrade, 9 Dec 2026)
+- [x] Example brand: Crown Roofing Co, per the verified brand kit (`design/brand-kit-crown-roofing.md`); earlier candidate names all collided with real UK firms
+- [x] Photos verified (Pexels 33404248 + 31771166, HTTP 200) and downloaded locally
+- [ ] FigCraft design built (`design/nosyra-receptionist.figcraft`) — product homepage + live-example widget
+- [ ] Tokens exported from FigCraft in Tailwind format
 
-## Gate checklist (Part 2 — Development, 9 Dec)
+## Gate checklist (Part 2 — Development)
 
-- [x] Chat engine `lib/chat.ts` — scripted state machine (greet → need → budget → location → bedrooms → matches → day → time → name → handover); free-text parsing for budget/bedrooms/day/time/estate names; direct price/location answers only from `lib/listings.ts`; fallback hands over to the team, never invents
-- [x] `components/ChatSim.tsx` — WhatsApp-style chat (typing indicator ~1s, quick-reply chips, in-chat listing cards, read ticks, reset, saves enquiry to localStorage on booking)
-- [x] `components/WorkflowCanvas.tsx` — n8n-style dark canvas with dot grid, 6 labelled node cards, curved SVG connections with arrowheads (trigger → AI Agent → 3 tools → reply); horizontal scroll on mobile
-- [x] Pages: `/` (hero, chat demo, workflow canvas, how-it-works + WhatsApp Cloud API cost line, owner-inbox preview, sample listings, footer — no Nosyra prices), `/admin` (owner inbox from localStorage, KPIs, New → Contacted → Viewing booked, demo login shown, sample-data seeder), `/customer` (enquiry status + viewing confirmation timeline, demo login shown)
-- [x] Local build passes — `npm run build` 9 Dec: compiled successfully, types clean (1 TS error found and fixed: `s.bedrooms` narrowing in `matchListings`), 6 static pages, routes `/`, `/admin`, `/customer`
-- [x] Production server verified locally — `next start` on port 3109: `/`, `/admin`, `/customer`, `/images/hero-house.jpg` all HTTP 200; home-page HTML contains the workflow-canvas and chat-demo sections
-- [x] Zero "Livemas" (and zero old Livemas hex values) anywhere in the project, grep-verified excluding node_modules/.next
-- [ ] GitHub repo creation — user creates the empty public repo (connector cannot create repos)
-- [ ] Deploy to Vercel + verify the public link live
+- [ ] Chat engine `lib/chat.ts` rewritten for roofing (greet → issue → urgency → roof type → area → day → time → name → phone → summary + handover)
+- [ ] `lib/services.ts` replaces `lib/listings.ts` (roofing services, £ prices); `lib/store.ts` re-shaped (inspection statuses)
+- [ ] `components/ChatSim.tsx` re-skinned as a website live-chat widget (Sarah header, online dot, service cards, no phone chrome, no WhatsApp green) + floating launcher
+- [ ] `components/WorkflowCanvas.tsx` re-labelled (Website Visitor → Live Chat Receptionist → Get Services / Book Inspection / Qualify Job → Booking Confirmed + Handover to Owner)
+- [ ] Pages: `/` (product hero, live example + chat, how-it-works, workflow canvas, owner-inbox preview, customer view, footer), `/admin` (owner inbox, sign-in, New → Contacted → Inspection booked), `/customer` (enquiry status + inspection timeline, name+phone sign-in)
+- [ ] `public/images/hero-house.jpg` deleted; no reference to Pexels 323780 anywhere
+- [ ] Zero occurrences (case-insensitive) of: demo, sample, whatsapp, sms, "artificial intelligence", bot, "I am an AI" in served HTML — note: "bottom" contains "bot", so no `bottom-*` classes or "bottom"/"both" wording in rendered HTML
+- [ ] Local build passes — `npm install` + `npm run build`
+- [ ] GitHub push to the same repo (text files only)
+- [ ] Vercel redeploy of the same project, protection off
+- [ ] Live verification: `/`, `/admin`, `/customer` all 200, no login wall; hero image 200; grep checks pass; widget + canvas sections present in served HTML

@@ -9,15 +9,19 @@ import {
   type ChatMessage,
   type ChatState,
 } from "../lib/chat";
-import { LISTINGS } from "../lib/listings";
+import { CONTACT, SERVICES } from "../lib/services";
 import { saveEnquiry } from "../lib/store";
-import ListingCard from "./ListingCard";
+import ServiceCard from "./ServiceCard";
 
-function listingById(id: string) {
-  return LISTINGS.find((l) => l.id === id);
+function serviceById(id: string) {
+  return SERVICES.find((s) => s.id === id);
 }
 
-export default function ChatSim() {
+interface Props {
+  compact?: boolean;
+}
+
+export default function ChatSim({ compact = false }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => greetingMessages());
   const [state, setState] = useState<ChatState>(() => initialState());
   const [input, setInput] = useState("");
@@ -69,21 +73,22 @@ export default function ChatSim() {
     setInput("");
   };
 
-  const lastBotWithChips = [...messages].reverse().find((m) => m.from === "bot" && m.chips);
-  const showChips = !typing && messages.length > 0 && messages[messages.length - 1].from === "bot" && lastBotWithChips;
+  const lastWithChips = [...messages].reverse().find((m) => m.from === "sarah" && m.chips);
+  const showChips =
+    !typing && messages.length > 0 && messages[messages.length - 1].from === "sarah" && lastWithChips;
 
   return (
     <div className="mx-auto w-full max-w-[420px] overflow-hidden rounded-3xl border border-line bg-white shadow-xl">
-      {/* Header */}
-      <div className="flex items-center gap-3 bg-burgundy px-4 py-3 text-white">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg font-extrabold text-burgundy">
-          P
+      {/* Header — Crown Roofing Co chat widget, not a phone messenger */}
+      <div className="flex items-center gap-3 bg-crown-slate px-4 py-3 text-white">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brick text-base font-extrabold text-white">
+          S
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold">PrimeHomes Realty</p>
+          <p className="truncate text-sm font-bold">Sarah · {CONTACT.name}</p>
           <p className="flex items-center gap-1.5 text-xs text-white/80">
-            <span className="inline-block h-2 w-2 rounded-full bg-wa-green" />
-            AI receptionist · replies instantly
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
+            Online — replies in seconds
           </p>
         </div>
         <button
@@ -96,16 +101,17 @@ export default function ChatSim() {
       </div>
 
       {/* Messages */}
-      <div ref={scrollRef} className="chat-scroll h-[460px] space-y-2.5 overflow-y-auto bg-wa-bg px-3 py-4 sm:h-[520px]">
-        <p className="mx-auto w-fit rounded-full bg-white/80 px-3 py-1 text-center text-[11px] text-muted shadow-sm">
-          Demo chat — fictional sample business
-        </p>
+      <div
+        ref={scrollRef}
+        className={`chat-scroll space-y-2.5 overflow-y-auto bg-base px-3 py-4 ${
+          compact ? "h-[340px]" : "h-[460px] sm:h-[520px]"
+        }`}
+      >
         {messages.map((m) =>
           m.from === "user" ? (
             <div key={m.id} className="flex justify-end">
-              <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-[#d9f8c4] px-3.5 py-2.5 text-sm leading-relaxed text-ink shadow-sm">
+              <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-crown-slate px-3.5 py-2.5 text-sm leading-relaxed text-white shadow-sm">
                 <p className="whitespace-pre-line">{m.text}</p>
-                <p className="mt-1 text-right text-[10px] text-[#53bdeb]">✓✓</p>
               </div>
             </div>
           ) : (
@@ -114,16 +120,16 @@ export default function ChatSim() {
                 <div className="rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm leading-relaxed text-ink shadow-sm">
                   <p className="whitespace-pre-line">{m.text}</p>
                 </div>
-                {m.listingIds && m.listingIds.length > 0 && (
+                {m.serviceIds && m.serviceIds.length > 0 && (
                   <div className="space-y-2">
-                    {m.listingIds.map((id) => {
-                      const l = listingById(id);
-                      if (!l) return null;
+                    {m.serviceIds.map((id) => {
+                      const s = serviceById(id);
+                      if (!s) return null;
                       return (
-                        <ListingCard
+                        <ServiceCard
                           key={id}
-                          listing={l}
-                          onSelect={(listing) => send(listing.location)}
+                          service={s}
+                          onSelect={(svc) => send(`How much is ${svc.title.toLowerCase()}?`)}
                         />
                       );
                     })}
@@ -145,14 +151,14 @@ export default function ChatSim() {
       </div>
 
       {/* Quick replies */}
-      {showChips && lastBotWithChips?.chips && (
+      {showChips && lastWithChips?.chips && (
         <div className="flex flex-wrap gap-2 border-t border-line bg-white px-3 pt-3">
-          {lastBotWithChips.chips.map((chip) => (
+          {lastWithChips.chips.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => send(chip)}
-              className="rounded-full border border-burgundy/40 bg-base px-3 py-1.5 text-xs font-semibold text-burgundy transition hover:bg-burgundy hover:text-white"
+              className="rounded-full border border-brick/50 bg-crown-base px-3 py-1.5 text-xs font-semibold text-brick transition hover:bg-brick hover:text-white"
             >
               {chip}
             </button>
@@ -173,12 +179,12 @@ export default function ChatSim() {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Type a message…"
           aria-label="Type a message"
-          className="min-w-0 flex-1 rounded-full border border-line bg-base px-4 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-burgundy"
+          className="min-w-0 flex-1 rounded-full border border-line bg-crown-base px-4 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-brick"
         />
         <button
           type="submit"
           aria-label="Send message"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-burgundy text-lg text-white transition hover:bg-burgundy-deep"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brick text-lg text-white transition hover:bg-crown-slate"
         >
           ➤
         </button>

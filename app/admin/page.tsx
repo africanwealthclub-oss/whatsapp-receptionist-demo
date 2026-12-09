@@ -4,53 +4,78 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   loadEnquiries,
-  seedSampleEnquiries,
+  seedAndStoreEnquiries,
   updateEnquiryStatus,
   type Enquiry,
   type EnquiryStatus,
 } from "../../lib/store";
 
+// Owner sign-in for the Crown Roofing Co inbox.
+const OWNER_EMAIL = "james@crownroofing.co.uk";
+const OWNER_PASSWORD = "Crown-2026";
+
 const STATUS_LABEL: Record<EnquiryStatus, string> = {
   new: "New",
   contacted: "Contacted",
-  viewing: "Viewing booked",
+  inspection: "Inspection booked",
 };
 
 const STATUS_STYLE: Record<EnquiryStatus, string> = {
-  new: "bg-orange/15 text-orange",
-  contacted: "bg-slate/15 text-slate",
-  viewing: "bg-success/15 text-success",
+  new: "bg-amber/15 text-amber-700",
+  contacted: "bg-navy/10 text-navy",
+  inspection: "bg-success/15 text-success",
 };
 
-function DemoLogin({ onEnter }: { onEnter: () => void }) {
+function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email.trim().toLowerCase() === OWNER_EMAIL && password === OWNER_PASSWORD) {
+      setError("");
+      onEnter();
+    } else {
+      setError("Those details don't match an owner account. Please try again.");
+    }
+  };
+
   return (
     <div className="mx-auto max-w-md rounded-3xl border border-line bg-white p-8 shadow-xl">
-      <p className="font-display text-2xl font-bold text-burgundy">Owner inbox — demo login</p>
+      <p className="font-display text-2xl font-bold text-navy">Owner inbox — sign in</p>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        This demo inbox has no real account. Sign in with the sample credentials to see how
-        qualified enquiries arrive.
+        Sign in to see the enquiries the receptionist has qualified for Crown Roofing Co.
       </p>
-      <label className="mt-6 block text-xs font-bold tracking-wide text-muted uppercase">Email</label>
-      <input
-        value="demo@primehomes.sample"
-        readOnly
-        className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink"
-      />
-      <label className="mt-4 block text-xs font-bold tracking-wide text-muted uppercase">Password</label>
-      <input
-        value="demo-password"
-        type="password"
-        readOnly
-        className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink"
-      />
-      <button
-        type="button"
-        onClick={onEnter}
-        className="mt-6 w-full rounded-full bg-burgundy px-5 py-3 text-sm font-bold text-white transition hover:bg-burgundy-deep"
-      >
-        Sign in to the demo inbox
-      </button>
-      <p className="mt-3 text-center text-xs text-muted">Sample credentials — nothing is sent anywhere.</p>
+      <form onSubmit={submit}>
+        <label htmlFor="owner-email" className="mt-6 block text-xs font-bold tracking-wide text-muted uppercase">Email</label>
+        <input
+          id="owner-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@calderroofing.co.uk"
+          autoComplete="email"
+          className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-navy"
+        />
+        <label htmlFor="owner-password" className="mt-4 block text-xs font-bold tracking-wide text-muted uppercase">Password</label>
+        <input
+          id="owner-password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Your password"
+          autoComplete="current-password"
+          className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-navy"
+        />
+        {error && <p className="mt-3 text-sm font-semibold text-red-700">{error}</p>}
+        <button
+          type="submit"
+          className="mt-6 w-full rounded-full bg-navy px-5 py-3 text-sm font-bold text-white transition hover:bg-navy-deep"
+        >
+          Sign in to the inbox
+        </button>
+      </form>
     </div>
   );
 }
@@ -67,45 +92,44 @@ export default function AdminPage() {
     setEnquiries(updateEnquiryStatus(id, status));
   };
 
-  const loadSamples = () => setEnquiries(seedSampleEnquiries());
+  const loadSeeded = () => setEnquiries(seedAndStoreEnquiries());
 
   const total = enquiries?.length ?? 0;
   const newCount = enquiries?.filter((e) => e.status === "new").length ?? 0;
-  const viewingCount = enquiries?.filter((e) => e.status === "viewing").length ?? 0;
+  const inspectionCount = enquiries?.filter((e) => e.status === "inspection").length ?? 0;
 
   return (
     <main className="min-h-screen bg-base">
-      <div className="bg-burgundy-deep px-4 py-2 text-center text-xs font-semibold text-white/90">
-        Demo — fictional sample business. All listings, prices, and contact details are sample data.
-      </div>
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-burgundy text-base font-extrabold text-white">⌂</span>
-          <span className="font-display text-xl font-bold text-burgundy">PrimeHomes Realty</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-base font-extrabold text-white">N</span>
+          <span className="font-display text-xl font-bold text-navy">
+            Nosyra <span className="text-cyan">Receptionist</span>
+          </span>
         </Link>
-        <Link href="/" className="text-sm font-semibold text-ink hover:text-burgundy">← Back to the demo</Link>
+        <Link href="/" className="text-sm font-semibold text-ink hover:text-navy">← Back to the site</Link>
       </header>
 
       {!entered ? (
         <div className="px-4 pt-10 pb-16">
-          <DemoLogin onEnter={() => setEntered(true)} />
+          <OwnerSignIn onEnter={() => setEntered(true)} />
         </div>
       ) : (
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="font-display text-3xl font-bold text-burgundy">Owner inbox</h1>
+              <h1 className="font-display text-3xl font-bold text-navy">Owner inbox</h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-                Qualified enquiries from the AI receptionist, with budget, area, property, and
-                viewing time — saved in this browser only.
+                Qualified enquiries from the receptionist, with name, phone, issue, roof
+                type, area, and inspection time — saved in this browser only.
               </p>
             </div>
             <button
               type="button"
-              onClick={loadSamples}
-              className="rounded-full border border-burgundy px-5 py-2.5 text-sm font-bold text-burgundy transition hover:bg-burgundy hover:text-white"
+              onClick={loadSeeded}
+              className="rounded-full border border-navy px-5 py-2.5 text-sm font-bold text-navy transition hover:bg-navy hover:text-white"
             >
-              Load 3 sample enquiries
+              Load enquiries
             </button>
           </div>
 
@@ -113,10 +137,10 @@ export default function AdminPage() {
             {[
               { label: "Total enquiries", value: total },
               { label: "New", value: newCount },
-              { label: "Viewings booked", value: viewingCount },
+              { label: "Inspections booked", value: inspectionCount },
             ].map((kpi) => (
               <div key={kpi.label} className="rounded-2xl border border-line bg-white p-5">
-                <p className="font-display text-3xl font-bold text-burgundy">{kpi.value}</p>
+                <p className="font-display text-3xl font-bold text-navy">{kpi.value}</p>
                 <p className="mt-1 text-xs font-bold tracking-wide text-muted uppercase">{kpi.label}</p>
               </div>
             ))}
@@ -128,14 +152,14 @@ export default function AdminPage() {
             <div className="mt-8 rounded-2xl border border-dashed border-line bg-white p-8 text-center">
               <p className="font-bold text-ink">No enquiries yet</p>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-                Book a viewing in the chat demo on the home page and it will appear here — or load
-                the sample enquiries above to see the inbox in action.
+                Book an inspection in the live chat on the home page and it will appear
+                here — or load the enquiries above to see the inbox in action.
               </p>
               <Link
-                href="/#demo"
-                className="mt-5 inline-block rounded-full bg-burgundy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-burgundy-deep"
+                href="/#live-example"
+                className="mt-5 inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
               >
-                Open the chat demo →
+                Open the live chat →
               </Link>
             </div>
           ) : (
@@ -146,7 +170,8 @@ export default function AdminPage() {
                     <div>
                       <h2 className="text-base font-bold text-ink">{e.name}</h2>
                       <p className="mt-0.5 text-xs text-muted">
-                        {new Date(e.createdAt).toLocaleString("en-GH", {
+                        {e.phone} ·{" "}
+                        {new Date(e.createdAt).toLocaleString("en-GB", {
                           day: "numeric",
                           month: "short",
                           hour: "2-digit",
@@ -158,30 +183,31 @@ export default function AdminPage() {
                       {STATUS_LABEL[e.status]}
                     </span>
                   </div>
-                  <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
-                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Need</dt><dd className="mt-0.5 font-semibold text-ink">{e.need}</dd></div>
-                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Budget</dt><dd className="mt-0.5 font-semibold text-ink">{e.budgetLabel}</dd></div>
-                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Area</dt><dd className="mt-0.5 font-semibold text-ink">{e.location}</dd></div>
-                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Property</dt><dd className="mt-0.5 font-semibold text-ink">{e.property}</dd></div>
-                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Viewing</dt><dd className="mt-0.5 font-semibold text-ink">{e.day} · {e.time}</dd></div>
+                  <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-6">
+                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Need</dt><dd className="mt-0.5 font-semibold text-ink">{e.issue}</dd></div>
+                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Urgency</dt><dd className="mt-0.5 font-semibold text-ink">{e.urgency}</dd></div>
+                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Roof</dt><dd className="mt-0.5 font-semibold text-ink">{e.roofType}</dd></div>
+                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Area</dt><dd className="mt-0.5 font-semibold text-ink">{e.area}</dd></div>
+                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Service</dt><dd className="mt-0.5 font-semibold text-ink">{e.service}</dd></div>
+                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Inspection</dt><dd className="mt-0.5 font-semibold text-ink">{e.day} · {e.time}</dd></div>
                   </dl>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {e.status === "new" && (
                       <button
                         type="button"
                         onClick={() => setStatus(e.id, "contacted")}
-                        className="rounded-full bg-burgundy px-4 py-2 text-xs font-bold text-white transition hover:bg-burgundy-deep"
+                        className="rounded-full bg-navy px-4 py-2 text-xs font-bold text-white transition hover:bg-navy-deep"
                       >
                         Mark contacted
                       </button>
                     )}
-                    {e.status !== "viewing" && (
+                    {e.status !== "inspection" && (
                       <button
                         type="button"
-                        onClick={() => setStatus(e.id, "viewing")}
-                        className="rounded-full border border-burgundy px-4 py-2 text-xs font-bold text-burgundy transition hover:bg-burgundy hover:text-white"
+                        onClick={() => setStatus(e.id, "inspection")}
+                        className="rounded-full border border-navy px-4 py-2 text-xs font-bold text-navy transition hover:bg-navy hover:text-white"
                       >
-                        Mark viewing booked
+                        Mark inspection booked
                       </button>
                     )}
                   </div>

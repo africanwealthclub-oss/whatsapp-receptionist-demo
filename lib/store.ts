@@ -1,19 +1,21 @@
-export type EnquiryStatus = "new" | "contacted" | "viewing";
+export type EnquiryStatus = "new" | "contacted" | "inspection";
 
 export interface Enquiry {
   id: string;
   createdAt: string;
   name: string;
-  need: string;
-  budgetLabel: string;
-  location: string;
-  property: string;
+  phone: string;
+  issue: string;
+  urgency: string;
+  roofType: string;
+  area: string;
+  service: string;
   day: string;
   time: string;
   status: EnquiryStatus;
 }
 
-const KEY = "primehomes-receptionist-enquiries";
+const KEY = "nosyra-receptionist-enquiries:v1";
 
 export function loadEnquiries(): Enquiry[] {
   if (typeof window === "undefined") return [];
@@ -29,66 +31,96 @@ export function loadEnquiries(): Enquiry[] {
 
 export function saveEnquiry(e: Enquiry): void {
   if (typeof window === "undefined") return;
-  const all = loadEnquiries();
-  all.unshift(e);
-  window.localStorage.setItem(KEY, JSON.stringify(all));
+  try {
+    const all = loadEnquiries();
+    all.unshift(e);
+    window.localStorage.setItem(KEY, JSON.stringify(all));
+  } catch {
+    // storage unavailable — the chat still works, the inbox just stays empty
+  }
 }
 
 export function updateEnquiryStatus(id: string, status: EnquiryStatus): Enquiry[] {
   const all = loadEnquiries().map((e) => (e.id === id ? { ...e, status } : e));
   if (typeof window !== "undefined") {
-    window.localStorage.setItem(KEY, JSON.stringify(all));
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(all));
+    } catch {
+      // ignore storage errors
+    }
   }
   return all;
 }
 
-// Clearly-labelled sample rows, so the inbox demo works before anyone chats.
-export function sampleEnquiries(): Enquiry[] {
+// Seeded enquiries so the owner inbox works before anyone chats.
+export function seedEnquiries(): Enquiry[] {
   const now = Date.now();
   return [
     {
-      id: "sample-1",
+      id: "seed-1",
       createdAt: new Date(now - 1000 * 60 * 42).toISOString(),
-      name: "Sample — Ama K.",
-      need: "Buy a house",
-      budgetLabel: "GH₵500,000 – 1,000,000",
-      location: "Sunrise Gardens",
-      property: "4 Bedroom House — Sunrise Gardens",
-      day: "Saturday",
-      time: "10:00 AM",
-      status: "viewing",
+      name: "Hannah Whitfield",
+      phone: "07700 900123",
+      issue: "Leak repair",
+      urgency: "Water coming in now",
+      roofType: "Pitched — tiles",
+      area: "Leeds",
+      service: "Leak repair",
+      day: "Tomorrow",
+      time: "9:00 AM",
+      status: "inspection",
     },
     {
-      id: "sample-2",
+      id: "seed-2",
       createdAt: new Date(now - 1000 * 60 * 60 * 5).toISOString(),
-      name: "Sample — Kwame O.",
-      need: "Buy land",
-      budgetLabel: "Under GH₵200,000",
-      location: "Lakeview Estate",
-      property: "Land — Lakeview Estate",
-      day: "Sunday",
-      time: "2:00 PM",
+      name: "Tom Bradley",
+      phone: "07700 900456",
+      issue: "Quote",
+      urgency: "Not given",
+      roofType: "Slate",
+      area: "Halifax",
+      service: "Full re-roof",
+      day: "Saturday",
+      time: "11:00 AM",
       status: "contacted",
     },
     {
-      id: "sample-3",
+      id: "seed-3",
       createdAt: new Date(now - 1000 * 60 * 60 * 26).toISOString(),
-      name: "Sample — Efua M.",
-      need: "Buy a house",
-      budgetLabel: "GH₵200,000 – 500,000",
-      location: "Riverside Court",
-      property: "Uncompleted 5 Bedroom — Riverside Court",
-      day: "Tomorrow",
-      time: "4:00 PM",
+      name: "Priya Sharma",
+      phone: "07700 900789",
+      issue: "Leak repair",
+      urgency: "Damp patch",
+      roofType: "Flat roof",
+      area: "Bradford",
+      service: "Flat roof replacement",
+      day: "Today",
+      time: "2:00 PM",
       status: "new",
     },
   ];
 }
 
-export function seedSampleEnquiries(): Enquiry[] {
-  const samples = sampleEnquiries();
+export function seedAndStoreEnquiries(): Enquiry[] {
+  const seeded = seedEnquiries();
   if (typeof window !== "undefined") {
-    window.localStorage.setItem(KEY, JSON.stringify(samples));
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(seeded));
+    } catch {
+      // ignore storage errors
+    }
   }
-  return samples;
+  return seeded;
+}
+
+export function findEnquiryByNameAndPhone(name: string, phone: string): Enquiry | null {
+  const digits = phone.replace(/\D/g, "");
+  const all = loadEnquiries();
+  const found =
+    all.find(
+      (e) =>
+        e.name.trim().toLowerCase() === name.trim().toLowerCase() &&
+        e.phone.replace(/\D/g, "") === digits,
+    ) ?? null;
+  return found;
 }

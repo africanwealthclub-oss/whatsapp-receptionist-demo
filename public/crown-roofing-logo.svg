@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" role="img" aria-label="Crown Roofing Co. logo">
+  <!-- Roof peak mark -->
+  <path d="M180 12 L268 62 L244 62 L180 22 L116 62 L92 62 Z" fill="#B3402A"/>
+  <rect x="168" y="62" width="24" height="10" fill="#B3402A"/>
+  <!-- Wordmark -->
+  <text x="180" y="96" font-family="Oswald, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="6" fill="#22262B" text-anchor="middle">CROWN</text>
+  <text x="180" y="114" font-family="Oswald, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="8" fill="#B3402A" text-anchor="middle">ROOFING CO.</text>
+</svg>

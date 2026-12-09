@@ -1,5 +1,6 @@
 // n8n-style workflow canvas: dark dotted canvas, node cards connected by
-// curved SVG lines with arrowheads — trigger → AI agent → tools → reply.
+// curved SVG lines with arrowheads — visitor → receptionist → tools →
+// booking confirmed + handover to the owner.
 
 interface NodeDef {
   id: string;
@@ -22,49 +23,49 @@ const NODES: NodeDef[] = [
     id: "trigger",
     label: "Trigger",
     x: 20, y: 185, w: 220, h: 150,
-    icon: "W", iconBg: "#25D366",
-    title: "WhatsApp Message Received",
-    sub: "Trigger — a customer messages PrimeHomes on WhatsApp.",
+    icon: "V", iconBg: "#29B6E8",
+    title: "Website Visitor",
+    sub: "Trigger — a visitor opens the live chat on the business website.",
   },
   {
     id: "agent",
-    label: "AI Agent",
+    label: "Receptionist",
     x: 320, y: 185, w: 220, h: 150,
-    icon: "AI", iconBg: "#5B2333",
-    title: "AI Agent — Receptionist",
-    sub: "Understands the enquiry and decides what to do next.",
+    icon: "S", iconBg: "#16324F",
+    title: "Live Chat Receptionist",
+    sub: "Sarah greets the visitor, understands the enquiry and decides what to do next.",
   },
   {
-    id: "listings",
+    id: "services",
     label: "Tool",
     x: 620, y: 20, w: 220, h: 120,
-    icon: "L", iconBg: "#2F4858",
-    title: "Get Listings",
-    sub: "Looks up matching homes and land, with GH₵ prices.",
+    icon: "£", iconBg: "#0E2233",
+    title: "Get Services",
+    sub: "Looks up matching services with £ prices from the business data.",
   },
   {
     id: "booking",
     label: "Tool",
     x: 620, y: 200, w: 220, h: 120,
-    icon: "C", iconBg: "#2F4858",
-    title: "Check Availability / Book Viewing",
-    sub: "Offers days and times, then confirms the viewing.",
+    icon: "C", iconBg: "#0E2233",
+    title: "Book Inspection",
+    sub: "Offers days and times, then confirms the inspection.",
   },
   {
     id: "qualify",
     label: "Tool",
     x: 620, y: 380, w: 220, h: 120,
-    icon: "Q", iconBg: "#2F4858",
-    title: "Qualify Buyer",
-    sub: "Asks budget, location, and property type.",
+    icon: "Q", iconBg: "#0E2233",
+    title: "Qualify Job",
+    sub: "Asks roof type, area, and how urgent the job is.",
   },
   {
     id: "reply",
-    label: "Reply",
+    label: "Confirmed",
     x: 940, y: 185, w: 220, h: 150,
-    icon: "W", iconBg: "#25D366",
-    title: "WhatsApp Reply",
-    sub: "Sends the answer, listing, or booking back in seconds.",
+    icon: "✓", iconBg: "#1E7A4C",
+    title: "Booking Confirmed + Handover to Owner",
+    sub: "The inspection is confirmed and the enquiry lands in the owner's inbox.",
   },
 ];
 
@@ -131,7 +132,7 @@ export default function WorkflowCanvas() {
                 >
                   {n.icon}
                 </span>
-                <span className="text-[15px] leading-tight font-bold text-burgundy">{n.title}</span>
+                <span className="text-[15px] leading-tight font-bold text-navy">{n.title}</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted">{n.sub}</p>
             </div>

@@ -1,20 +1,25 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --color-burgundy: #5b2333;
-  --color-burgundy-deep: #3e1822;
-  --color-orange: #c05621;
-  --color-slate: #2f4858;
-  --color-base: #faf7f2;
-  --color-ink: #211d19;
-  --color-muted: #6b6259;
-  --color-line: #e7dfd3;
-  --color-wa-green: #25d366;
-  --color-wa-bg: #efeae2;
+  --color-navy: #16324f;
+  --color-navy-deep: #0e2233;
+  --color-cyan: #29b6e8;
+  --color-amber: #f59e0b;
+  --color-base: #f7fafc;
+  --color-ink: #14232e;
+  --color-muted: #5b6b78;
+  --color-line: #e2e8f0;
   --color-success: #1e7a4c;
+  /* Crown Roofing Co — example brand only, never product chrome */
+  --color-crown-slate: #22262b;
+  --color-brick: #b3402a;
+  --color-crown-amber: #e9a426;
+  --color-crown-base: #f7f4ef;
+  --color-crown-muted: #6b7280;
   --font-display: "Fraunces", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
+  --font-crown: "Oswald", "Arial Narrow", sans-serif;
 }
 
 html {
@@ -34,13 +39,13 @@ body {
 /* Chat scroll area: thin, quiet scrollbar */
 .chat-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #c9c2b4 transparent;
+  scrollbar-color: #c3ccd4 transparent;
 }
 .chat-scroll::-webkit-scrollbar {
   width: 6px;
 }
 .chat-scroll::-webkit-scrollbar-thumb {
-  background: #c9c2b4;
+  background: #c3ccd4;
   border-radius: 999px;
 }
 
