@@ -6,6 +6,7 @@
 // "I don't have a price" line, never an invented figure.
 
 import { CONTACT, findService } from "./services";
+import { getAudit } from "./audit";
 import type { Enquiry } from "./store";
 
 export interface TranscriptLine {
@@ -109,4 +110,24 @@ export function conversationSummary(e: Enquiry): string {
       ? "Price and time to confirm."
       : `Inspection ${e.day} at ${e.time}.`;
   return `${urgencyPart}${e.service} · ${e.roofType} in ${e.area}. ${timePart} Status: ${SUMMARY_STATUS[e.status]}.`;
+}
+
+// Suggested next action for the owner (Attio-style AI surface): derived
+// only from the enquiry's own fields — its audit status, its booking
+// state, and its status. Never invented detail.
+export function suggestedNextAction(e: Enquiry): string {
+  const audit = getAudit(e.id);
+  if (audit.status === "held") {
+    return "Review the held reply — it quoted a price that is not in the business price list. Nothing has been sent to the customer yet.";
+  }
+  if (e.day === "To confirm" || e.time === "To confirm") {
+    return "Agree the price with the customer, then book an inspection time.";
+  }
+  if (e.status === "inspection") {
+    return "Inspection booked. James confirms the time with the customer.";
+  }
+  if (e.status === "contacted" && e.issue === "Quote") {
+    return `Send the quote summary and confirm ${e.day} at ${e.time}.`;
+  }
+  return "Call the customer to confirm the inspection time.";
 }

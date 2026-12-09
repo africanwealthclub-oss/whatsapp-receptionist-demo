@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import {
   loadEnquiries,
   seedAndStoreEnquiries,
@@ -13,7 +13,7 @@ import {
 import { AUDIT_AXES, auditScoreLabel, getAudit } from "../../lib/audit";
 import { ADMIN_AUTH_KEY } from "../../lib/auth";
 import { AREAS, CONTACT } from "../../lib/services";
-import { conversationSummary } from "../../lib/transcript";
+import { conversationSummary, suggestedNextAction } from "../../lib/transcript";
 import {
   averageAuditScore,
   averageFirstReplySeconds,
@@ -67,6 +67,8 @@ const STATUS_LABEL: Record<EnquiryStatus, string> = {
   inspection: "Inspection booked",
 };
 
+// Colour is reserved for state and meaning only (AdminLTE / Vercel pattern):
+// amber = needs action, navy = in progress, green = booked.
 const STATUS_STYLE: Record<EnquiryStatus, string> = {
   new: "bg-amber/15 text-amber-700",
   contacted: "bg-navy/10 text-navy",
@@ -84,6 +86,84 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
+// --- Shared page template (Supabase pattern): every tab uses the same
+// header, the same table scaffolding and the same empty state. ---
+
+function PageHeader({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="font-display text-3xl font-bold text-navy">{title}</h1>
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{description}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+function EmptyState({
+  title,
+  body,
+  action,
+}: {
+  title: string;
+  body: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="mt-6 rounded-xl border border-dashed border-line bg-white px-6 py-10 text-center">
+      <p className="font-bold text-ink">{title}</p>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{body}</p>
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+function StatusPill({ status }: { status: EnquiryStatus }) {
+  return (
+    <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${STATUS_STYLE[status]}`}>
+      {STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+function AuditPill({ enquiry }: { enquiry: Enquiry }) {
+  const audit = getAudit(enquiry.id);
+  return (
+    <span
+      className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${
+        audit.status === "held" ? "bg-brick/15 text-brick" : "bg-success/15 text-success"
+      }`}
+    >
+      {audit.status === "held" ? "Held for review" : "Passed"}
+    </span>
+  );
+}
+
+// AI summary as a first-class surface (Attio pattern): the summary and the
+// suggested next action as a designed component, with the full data
+// underneath it for the owner to drill into.
+function AiSummaryBlock({ enquiry }: { enquiry: Enquiry }) {
+  return (
+    <div className="rounded-lg border-l-4 border-cyan bg-base px-4 py-3">
+      <p className="text-[11px] font-bold tracking-wide text-navy uppercase">AI summary</p>
+      <p className="mt-1 text-sm leading-relaxed text-ink">{conversationSummary(enquiry)}</p>
+      <p className="mt-2 text-sm leading-relaxed text-ink">
+        <span className="font-bold text-navy">Suggested next action: </span>
+        {suggestedNextAction(enquiry)}
+      </p>
+    </div>
+  );
+}
+
 function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -100,7 +180,7 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
   };
 
   return (
-    <div className="mx-auto max-w-md rounded-3xl border border-line bg-white p-8 shadow-xl">
+    <div className="mx-auto max-w-md rounded-xl border border-line bg-white p-8">
       <p className="font-display text-2xl font-bold text-navy">Owner inbox — sign in</p>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         Sign in to see the enquiries the receptionist has qualified for Crown Roofing Co.
@@ -146,7 +226,7 @@ function AuditBars({ enquiry }: { enquiry: Enquiry }) {
         <div key={axis}>
           <div className="flex items-baseline justify-between text-xs">
             <span className="font-bold tracking-wide text-muted uppercase">{auditScoreLabel(axis)}</span>
-            <span className="font-bold text-ink">{audit[axis]}/5</span>
+            <span className="font-bold text-ink tabular-nums">{audit[axis]}/5</span>
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-line">
             <div
@@ -164,25 +244,19 @@ function AuditCard({ enquiry }: { enquiry: Enquiry }) {
   const audit = getAudit(enquiry.id);
   const avg = Math.round(((audit.resolution + audit.accuracy + audit.tone + audit.handover) / 4) * 10) / 10;
   return (
-    <article className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+    <article className="rounded-xl border border-line bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-ink">{enquiry.name} — {enquiry.service}</h3>
           <p className="mt-0.5 text-xs text-muted">Reference {enquiry.reference} · {enquiry.area} · Average {avg}/5</p>
         </div>
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-bold ${
-            audit.status === "held" ? "bg-brick/15 text-brick" : "bg-success/15 text-success"
-          }`}
-        >
-          {audit.status === "held" ? "Held for review" : "Passed"}
-        </span>
+        <AuditPill enquiry={enquiry} />
       </div>
       <div className="mt-4">
         <AuditBars enquiry={enquiry} />
       </div>
       {audit.status === "held" && (
-        <div className="mt-4 rounded-xl bg-brick/10 px-4 py-3 text-sm leading-relaxed">
+        <div className="mt-4 rounded-lg bg-brick/10 px-4 py-3 text-sm leading-relaxed">
           <p className="font-bold text-brick">Held reply — not sent</p>
           <p className="mt-1 text-ink">“{audit.heldReply}”</p>
           <p className="mt-1 text-muted">Why it was held: {audit.flagReason}</p>
@@ -193,80 +267,23 @@ function AuditCard({ enquiry }: { enquiry: Enquiry }) {
   );
 }
 
-function ConversationCard({
-  enquiry,
-  onStatus,
-}: {
-  enquiry: Enquiry;
-  onStatus: (id: string, status: EnquiryStatus) => void;
-}) {
-  const audit = getAudit(enquiry.id);
+// Stripe pattern: the table is the product. Impeccable column alignment,
+// right-aligned tabular numerals, muted gridlines, and an expandable row
+// (progressive disclosure) that holds the full detail without losing
+// your place in the list.
+function TableShell({ children }: { children: React.ReactNode }) {
   return (
-    <article className="rounded-2xl border border-line bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-base font-bold text-ink">{enquiry.name}</h3>
-          <p className="mt-0.5 text-xs text-muted">
-            {enquiry.phone} · Ref {enquiry.reference} ·{" "}
-            {new Date(enquiry.createdAt).toLocaleString("en-GB", {
-              day: "numeric",
-              month: "short",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${
-              audit.status === "held" ? "bg-brick/15 text-brick" : "bg-success/15 text-success"
-            }`}
-          >
-            {audit.status === "held" ? "Held for review" : "Passed"}
-          </span>
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[enquiry.status]}`}>
-            {STATUS_LABEL[enquiry.status]}
-          </span>
-        </div>
-      </div>
-      <p className="mt-3 rounded-lg bg-base px-3 py-2 text-sm leading-relaxed text-ink">
-        <span className="font-bold text-navy">Summary: </span>
-        {conversationSummary(enquiry)}
-      </p>
-      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-6">
-        <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Need</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.issue}</dd></div>
-        <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Urgency</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.urgency}</dd></div>
-        <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Roof</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.roofType}</dd></div>
-        <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Area</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.area}</dd></div>
-        <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Service</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.service}</dd></div>
-        <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Inspection</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.day} · {enquiry.time}</dd></div>
-      </dl>
-      <div className="mt-4">
-        <AuditBars enquiry={enquiry} />
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {enquiry.status === "new" && (
-          <button
-            type="button"
-            onClick={() => onStatus(enquiry.id, "contacted")}
-            className="rounded-full bg-navy px-4 py-2 text-xs font-bold text-white transition hover:bg-navy-deep"
-          >
-            Mark contacted
-          </button>
-        )}
-        {enquiry.status !== "inspection" && (
-          <button
-            type="button"
-            onClick={() => onStatus(enquiry.id, "inspection")}
-            className="rounded-full border border-navy px-4 py-2 text-xs font-bold text-navy transition hover:bg-navy hover:text-white"
-          >
-            Mark inspection booked
-          </button>
-        )}
-      </div>
-    </article>
+    <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-white">
+      <table className="w-full min-w-[760px] border-collapse text-sm">
+        {children}
+      </table>
+    </div>
   );
 }
+
+const TH = "px-4 py-3 text-left text-[11px] font-bold tracking-wide text-muted uppercase whitespace-nowrap";
+const TD = "px-4 py-3.5 align-top";
+const TD_NUM = "px-4 py-3.5 align-top text-right tabular-nums whitespace-nowrap";
 
 export default function AdminPage() {
   const [entered, setEntered] = useState(false);
@@ -274,6 +291,8 @@ export default function AdminPage() {
   const [tab, setTab] = useState<TabId>("overview");
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [savedNote, setSavedNote] = useState("");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [heldOpenId, setHeldOpenId] = useState<string | null>(null);
 
   useEffect(() => {
     setEnquiries(loadEnquiries());
@@ -310,6 +329,14 @@ export default function AdminPage() {
     }
   };
 
+  // Drill-down that never loses your place (Stripe pattern): from a
+  // booking row straight into the same conversation, expanded, in the
+  // Conversations tab.
+  const openConversation = (id: string) => {
+    setExpandedId(id);
+    setTab("conversations");
+  };
+
   const list = enquiries ?? [];
   const weekly = buildWeekly(list);
   const totalConversations = list.length;
@@ -318,6 +345,27 @@ export default function AdminPage() {
   const avgAudit = averageAuditScore(list);
   const held = list.filter((e) => getAudit(e.id).status === "held");
   const followUps = followUpQueue(list);
+
+  // Overview AI summary — composed only from the numbers above, so it can
+  // never disagree with the KPIs, the chart, or the lists.
+  const summaryNextAction =
+    held.length > 0
+      ? "Review the held reply first — it is the only reply waiting on you."
+      : followUps.length > 0
+        ? `Chase the quiet quote — ${followUps[0].enquiry.name} is still waiting.`
+        : "Nothing waiting — every enquiry is booked or answered.";
+  const summaryText =
+    list.length === 0
+      ? "No conversations yet. When the receptionist answers an enquiry, the summary will appear here."
+      : `${totalConversations} conversation${totalConversations === 1 ? "" : "s"} answered in the last 7 days, ` +
+        `${totalBookings} inspection${totalBookings === 1 ? "" : "s"} booked, average first reply ${avgReply} seconds, ` +
+        `average audit score ${avgAudit} out of 5. ` +
+        (held.length > 0
+          ? `${held.length} reply held for review (${held.map((e) => e.name).join(", ")}). `
+          : "No replies held. ") +
+        (followUps.length > 0
+          ? `${followUps.length} follow-up${followUps.length === 1 ? "" : "s"} waiting.`
+          : "No follow-ups waiting.");
 
   return (
     <main className="min-h-screen bg-base">
@@ -353,7 +401,7 @@ export default function AdminPage() {
         </>
       ) : (
         <div className="lg:flex">
-          {/* Sidebar */}
+          {/* Sidebar — brand chrome only; colour inside the content is state. */}
           <aside className="shrink-0 border-b border-line bg-navy-deep text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:flex-col lg:border-b-0">
             <div className="flex items-center justify-between px-5 py-4 lg:block">
               <Link href="/" className="flex items-center gap-2.5">
@@ -414,26 +462,26 @@ export default function AdminPage() {
           <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {tab === "overview" && (
               <section>
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <h1 className="font-display text-3xl font-bold text-navy">Overview</h1>
-                    <p className="mt-1 text-sm text-muted">
-                      {settings.businessName} · Last 7 days · Enquiries are saved in this browser only.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={loadSeeded}
-                    className="rounded-full border border-navy px-5 py-2.5 text-sm font-bold text-navy transition hover:bg-navy hover:text-white"
-                  >
-                    Load enquiries
-                  </button>
-                </div>
+                <PageHeader
+                  title="Overview"
+                  description={`${settings.businessName} · Last 7 days · Enquiries are saved in this browser only.`}
+                  action={
+                    <button
+                      type="button"
+                      onClick={loadSeeded}
+                      className="rounded-full border border-navy px-5 py-2.5 text-sm font-bold text-navy transition hover:bg-navy hover:text-white"
+                    >
+                      Load enquiries
+                    </button>
+                  }
+                />
 
+                {/* KPI hierarchy (AdminLTE): one primary number top-left in the
+                    largest type — Bookings made — secondary KPIs sized down
+                    from it. Four KPIs, no more. */}
                 <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
-                  {/* North-star number (Stripe pattern): bookings made, front and centre */}
-                  <div className="col-span-2 rounded-2xl bg-navy p-5 text-white shadow-md sm:col-span-1 xl:col-span-1">
-                    <p className="font-display text-4xl font-bold tabular-nums">{totalBookings}</p>
+                  <div className="col-span-2 rounded-xl bg-navy p-5 text-white sm:col-span-1 xl:col-span-1">
+                    <p className="font-display text-5xl font-bold tabular-nums">{totalBookings}</p>
                     <p className="mt-1 text-xs font-bold tracking-wide text-cyan uppercase">Bookings made</p>
                     <p className="mt-2 text-xs leading-relaxed text-white/75">
                       {totalBookings} of {totalConversations} enquiries have a confirmed day and time.
@@ -449,14 +497,14 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => setTab("conversations")}
-                    className="rounded-2xl border border-line bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                    className="rounded-xl border border-line bg-white p-5 text-left transition hover:border-navy/40"
                   >
                     <p className="font-display text-3xl font-bold text-navy tabular-nums">{totalConversations}</p>
                     <p className="mt-1 text-xs font-bold tracking-wide text-muted uppercase">Conversations answered</p>
                     <p className="mt-2 text-xs text-muted">Every enquiry Sarah handled, last 7 days.</p>
                     <p className="mt-3 text-xs font-bold text-navy">See conversations →</p>
                   </button>
-                  <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+                  <div className="rounded-xl border border-line bg-white p-5">
                     <p className="font-display text-3xl font-bold text-navy tabular-nums">
                       {avgReply > 0 ? `${avgReply} sec` : "—"}
                     </p>
@@ -466,7 +514,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => setTab("audit")}
-                    className="rounded-2xl border border-line bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                    className="rounded-xl border border-line bg-white p-5 text-left transition hover:border-navy/40"
                   >
                     <p className="font-display text-3xl font-bold text-navy tabular-nums">
                       {avgAudit > 0 ? `${avgAudit} / 5` : "—"}
@@ -477,8 +525,20 @@ export default function AdminPage() {
                   </button>
                 </div>
 
+                {/* AI summary as a first-class surface (Attio pattern): the
+                    summary and the suggested next action as a designed
+                    component, with the data underneath it to drill into. */}
+                <div className="mt-6 rounded-xl border-l-4 border-cyan bg-white px-5 py-4">
+                  <p className="text-[11px] font-bold tracking-wide text-navy uppercase">AI summary — last 7 days</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink">{summaryText}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-ink">
+                    <span className="font-bold text-navy">Suggested next action: </span>
+                    {summaryNextAction}
+                  </p>
+                </div>
+
                 <div className="mt-6 grid gap-4 xl:grid-cols-3">
-                  <div className="rounded-2xl border border-line bg-white p-5 xl:col-span-2">
+                  <div className="rounded-xl border border-line bg-white p-5 xl:col-span-2">
                     <h2 className="text-base font-bold text-ink">Activity — last 7 days</h2>
                     <p className="mt-1 text-xs text-muted">
                       Day totals add up to the KPIs above: {totalConversations} conversations, {totalBookings} bookings.
@@ -487,14 +547,14 @@ export default function AdminPage() {
                       <WeeklyChart days={weekly} />
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-line bg-white p-5">
+                  <div className="rounded-xl border border-line bg-white p-5">
                     <h2 className="text-base font-bold text-ink">Needs attention</h2>
                     {held.length === 0 && followUps.length === 0 ? (
                       <p className="mt-2 text-sm text-muted">Nothing waiting — no held replies and no quiet quotes.</p>
                     ) : (
                       <ul className="mt-3 space-y-3 text-sm">
                         {held.map((e) => (
-                          <li key={e.id} className="rounded-xl bg-brick/10 px-3.5 py-3">
+                          <li key={e.id} className="rounded-lg bg-brick/10 px-3.5 py-3">
                             <p className="font-bold text-brick">Held reply — {e.name}</p>
                             <p className="mt-1 leading-relaxed text-muted">
                               {getAudit(e.id).flagReason} Review it in the Audit &amp; QA tab.
@@ -502,7 +562,7 @@ export default function AdminPage() {
                           </li>
                         ))}
                         {followUps.map((f) => (
-                          <li key={f.enquiry.id} className="rounded-xl bg-base px-3.5 py-3">
+                          <li key={f.enquiry.id} className="rounded-lg bg-base px-3.5 py-3">
                             <p className="font-bold text-ink">Follow up — {f.enquiry.name}</p>
                             <p className="mt-1 leading-relaxed text-muted">{f.action}</p>
                             <p className="mt-1 text-xs font-bold text-navy">Due: {f.due}</p>
@@ -513,7 +573,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="mt-6 rounded-2xl border border-line bg-white p-5">
+                <div className="mt-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="text-base font-bold text-ink">Latest conversations</h2>
                     <button
@@ -529,21 +589,36 @@ export default function AdminPage() {
                       No enquiries yet. Book an inspection in the live chat on the home page, or load the enquiries above.
                     </p>
                   ) : (
-                    <div className="mt-4 space-y-3">
-                      {list.slice(0, 3).map((e) => (
-                        <div key={e.id} className="rounded-xl bg-base px-4 py-3 text-sm transition hover:bg-line/40">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-bold text-ink">{e.name} · {e.service} · {e.area}</span>
-                            <span className="text-muted">
-                              {e.day} · {e.time} · Ref {e.reference}
-                              <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[e.status]}`}>
-                                {STATUS_LABEL[e.status]}
-                              </span>
-                            </span>
-                          </div>
-                          <p className="mt-1 leading-relaxed text-muted">{conversationSummary(e)}</p>
-                        </div>
-                      ))}
+                    <div className="overflow-x-auto rounded-xl border border-line bg-white">
+                      <table className="w-full min-w-[720px] border-collapse text-sm">
+                        <thead>
+                          <tr className="border-b border-line">
+                            <th className={TH}>Customer</th>
+                            <th className={TH}>Summary</th>
+                            <th className={TH}>Inspection</th>
+                            <th className={TH}>Audit</th>
+                            <th className={TH}>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {list.slice(0, 3).map((e) => (
+                            <tr
+                              key={e.id}
+                              onClick={() => openConversation(e.id)}
+                              className="cursor-pointer border-b border-line transition last:border-0 hover:bg-base"
+                            >
+                              <td className={`${TD} font-semibold text-ink whitespace-nowrap`}>
+                                {e.name}
+                                <span className="block text-xs font-normal text-muted">Ref {e.reference} · {e.area}</span>
+                              </td>
+                              <td className={`${TD} leading-relaxed text-muted`}>{conversationSummary(e)}</td>
+                              <td className={`${TD} whitespace-nowrap text-muted`}>{e.day} · {e.time}</td>
+                              <td className={TD_NUM}><AuditPill enquiry={e} /></td>
+                              <td className={TD}><StatusPill status={e.status} /></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   )}
                 </div>
@@ -552,184 +627,396 @@ export default function AdminPage() {
 
             {tab === "conversations" && (
               <section>
-                <h1 className="font-display text-3xl font-bold text-navy">Conversations</h1>
-                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-                  Every enquiry the receptionist qualified, with the visitor&apos;s details and the
-                  reply-audit scores for that conversation.
-                </p>
+                <PageHeader
+                  title="Conversations"
+                  description="Every enquiry the receptionist qualified, with the visitor's details and the reply-audit scores for that conversation. Select a row to see the full detail."
+                />
                 {enquiries === null || list.length === 0 ? (
-                  <div className="mt-6 rounded-2xl border border-dashed border-line bg-white p-8 text-center">
-                    <p className="font-bold text-ink">No enquiries yet</p>
-                    <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-                      Book an inspection in the live chat on the home page and it will appear
-                      here — or load the enquiries from the Overview tab.
-                    </p>
-                    <Link
-                      href="/#live-example"
-                      className="mt-5 inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
-                    >
-                      Open the live chat →
-                    </Link>
-                  </div>
+                  <EmptyState
+                    title="No enquiries yet"
+                    body="When the receptionist answers an enquiry, it will appear here with its summary, audit scores and next action. Book an inspection in the live chat on the home page, or load the enquiries from the Overview tab."
+                    action={
+                      <Link
+                        href="/#live-example"
+                        className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                      >
+                        Open the live chat →
+                      </Link>
+                    }
+                  />
                 ) : (
-                  <div className="mt-6 space-y-4">
-                    {list.map((e) => (
-                      <ConversationCard key={e.id} enquiry={e} onStatus={setStatus} />
-                    ))}
-                  </div>
+                  <TableShell>
+                    <thead>
+                      <tr className="border-b border-line">
+                        <th className={TH}>Customer</th>
+                        <th className={TH}>Summary</th>
+                        <th className={TH}>Need</th>
+                        <th className={TH}>Inspection</th>
+                        <th className={`${TH} text-right`}>Audit</th>
+                        <th className={TH}>Status</th>
+                        <th className={TH}><span className="sr-only">Detail</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {list.map((e) => {
+                        const audit = getAudit(e.id);
+                        const avg = Math.round(((audit.resolution + audit.accuracy + audit.tone + audit.handover) / 4) * 10) / 10;
+                        const open = expandedId === e.id;
+                        return (
+                          <Fragment key={e.id}>
+                            <tr
+                              onClick={() => setExpandedId(open ? null : e.id)}
+                              className="cursor-pointer border-b border-line transition hover:bg-base"
+                            >
+                              <td className={`${TD} font-semibold text-ink`}>
+                                {e.name}
+                                <span className="block text-xs font-normal text-muted">
+                                  {e.phone} · Ref {e.reference}
+                                </span>
+                                <span className="block text-xs font-normal text-muted">
+                                  {new Date(e.createdAt).toLocaleString("en-GB", {
+                                    day: "numeric",
+                                    month: "short",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </span>
+                              </td>
+                              <td className={`${TD} leading-relaxed text-muted`}>{conversationSummary(e)}</td>
+                              <td className={`${TD} whitespace-nowrap text-muted`}>{e.issue}</td>
+                              <td className={`${TD} whitespace-nowrap text-muted`}>{e.day} · {e.time}</td>
+                              <td className={TD_NUM}>
+                                <span className="font-bold text-ink">{avg}</span>
+                                <span className="text-muted"> / 5</span>
+                              </td>
+                              <td className={TD}><StatusPill status={e.status} /></td>
+                              <td className={`${TD} text-right`}>
+                                <button
+                                  type="button"
+                                  onClick={(ev) => {
+                                    ev.stopPropagation();
+                                    setExpandedId(open ? null : e.id);
+                                  }}
+                                  aria-expanded={open}
+                                  className="text-xs font-bold whitespace-nowrap text-navy underline"
+                                >
+                                  {open ? "Hide ↑" : "Details ↓"}
+                                </button>
+                              </td>
+                            </tr>
+                            {open && (
+                              <tr className="border-b border-line bg-base/60">
+                                <td colSpan={7} className="px-4 py-4">
+                                  <AiSummaryBlock enquiry={e} />
+                                  <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-6">
+                                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Need</dt><dd className="mt-0.5 font-semibold text-ink">{e.issue}</dd></div>
+                                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Urgency</dt><dd className="mt-0.5 font-semibold text-ink">{e.urgency}</dd></div>
+                                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Roof</dt><dd className="mt-0.5 font-semibold text-ink">{e.roofType}</dd></div>
+                                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Area</dt><dd className="mt-0.5 font-semibold text-ink">{e.area}</dd></div>
+                                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Service</dt><dd className="mt-0.5 font-semibold text-ink">{e.service}</dd></div>
+                                    <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Inspection</dt><dd className="mt-0.5 font-semibold text-ink">{e.day} · {e.time}</dd></div>
+                                  </dl>
+                                  <div className="mt-4">
+                                    <AuditBars enquiry={e} />
+                                  </div>
+                                  {audit.status === "held" && (
+                                    <div className="mt-4 rounded-lg bg-brick/10 px-4 py-3 text-sm leading-relaxed">
+                                      <p className="font-bold text-brick">Held reply — not sent</p>
+                                      <p className="mt-1 text-ink">“{audit.heldReply}”</p>
+                                      <p className="mt-1 text-muted">Why it was held: {audit.flagReason}</p>
+                                      <p className="mt-1 text-muted">What was sent instead: “{audit.sentReply}”</p>
+                                    </div>
+                                  )}
+                                  <div className="mt-4 flex flex-wrap gap-2">
+                                    {e.status === "new" && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setStatus(e.id, "contacted")}
+                                        className="rounded-full bg-navy px-4 py-2 text-xs font-bold text-white transition hover:bg-navy-deep"
+                                      >
+                                        Mark contacted
+                                      </button>
+                                    )}
+                                    {e.status !== "inspection" && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setStatus(e.id, "inspection")}
+                                        className="rounded-full border border-navy px-4 py-2 text-xs font-bold text-navy transition hover:bg-navy hover:text-white"
+                                      >
+                                        Mark inspection booked
+                                      </button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </TableShell>
                 )}
               </section>
             )}
 
             {tab === "bookings" && (
               <section>
-                <h1 className="font-display text-3xl font-bold text-navy">Bookings</h1>
-                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-                  Inspections the receptionist booked. Every booking carries the reference the
-                  calendar returned when the booking was written — no booking exists without one.
-                </p>
+                <PageHeader
+                  title="Bookings"
+                  description="Inspections the receptionist booked. Every booking carries the reference the calendar returned when the booking was written — no booking exists without one. Select a row to open the conversation."
+                />
                 {list.length === 0 ? (
-                  <p className="mt-6 text-sm text-muted">No bookings yet. Load the enquiries from the Overview tab.</p>
-                ) : (
-                  <div className="mt-6 overflow-hidden rounded-2xl border border-line bg-white">
-                    <div className="hidden grid-cols-5 gap-2 border-b border-line bg-base px-5 py-3 text-xs font-bold tracking-wide text-muted uppercase md:grid">
-                      <span>Reference</span><span>Customer</span><span>Service</span><span>Day &amp; time</span><span>Status</span>
-                    </div>
-                    {list.map((e) => (
-                      <div
-                        key={e.id}
-                        className="grid grid-cols-1 gap-1 border-b border-line px-5 py-4 text-sm transition last:border-0 hover:bg-base md:grid-cols-5 md:gap-2 md:items-center"
+                  <EmptyState
+                    title="No bookings yet"
+                    body="When the receptionist books an inspection, it will appear here with its calendar reference, day and time. Book one in the live chat on the home page, or load the enquiries from the Overview tab."
+                    action={
+                      <Link
+                        href="/#live-example"
+                        className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
                       >
-                        <span className="font-bold text-navy tabular-nums">{e.reference}</span>
-                        <span className="font-semibold text-ink">{e.name} · {e.area}</span>
-                        <span className="text-muted">{e.service}</span>
-                        <span className="text-muted">{e.day} · {e.time}</span>
-                        <span>
-                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${STATUS_STYLE[e.status]}`}>
-                            {STATUS_LABEL[e.status]}
-                          </span>
-                          {e.day === "To confirm" && (
-                            <span className="ml-2 text-xs font-bold text-brick">Time to confirm</span>
-                          )}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                        Open the live chat →
+                      </Link>
+                    }
+                  />
+                ) : (
+                  <>
+                    <TableShell>
+                      <thead>
+                        <tr className="border-b border-line">
+                          <th className={TH}>Reference</th>
+                          <th className={TH}>Customer</th>
+                          <th className={TH}>Service</th>
+                          <th className={TH}>Day &amp; time</th>
+                          <th className={`${TH} text-right`}>Audit</th>
+                          <th className={TH}>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {list.map((e) => {
+                          const audit = getAudit(e.id);
+                          const avg = Math.round(((audit.resolution + audit.accuracy + audit.tone + audit.handover) / 4) * 10) / 10;
+                          return (
+                            <tr
+                              key={e.id}
+                              onClick={() => openConversation(e.id)}
+                              className="cursor-pointer border-b border-line transition last:border-0 hover:bg-base"
+                            >
+                              <td className={`${TD} font-bold whitespace-nowrap text-navy tabular-nums`}>{e.reference}</td>
+                              <td className={`${TD} font-semibold text-ink whitespace-nowrap`}>
+                                {e.name}
+                                <span className="block text-xs font-normal text-muted">{e.area}</span>
+                              </td>
+                              <td className={`${TD} text-muted`}>{e.service}</td>
+                              <td className={`${TD} whitespace-nowrap text-muted`}>
+                                {e.day} · {e.time}
+                                {e.day === "To confirm" && (
+                                  <span className="block text-xs font-bold text-brick">Time to confirm</span>
+                                )}
+                              </td>
+                              <td className={TD_NUM}>
+                                <span className="font-bold text-ink">{avg}</span>
+                                <span className="text-muted"> / 5</span>
+                              </td>
+                              <td className={TD}><StatusPill status={e.status} /></td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </TableShell>
+                    <p className="mt-4 text-sm text-muted">
+                      {totalBookings} of {totalConversations} enquiries have a confirmed day and time. Michael Okafor&apos;s
+                      chimney enquiry is waiting on a price from James before a time can be agreed.
+                    </p>
+                  </>
                 )}
-                <p className="mt-4 text-sm text-muted">
-                  {totalBookings} of {totalConversations} enquiries have a confirmed day and time. Michael Okafor&apos;s
-                  chimney enquiry is waiting on a price from James before a time can be agreed.
-                </p>
               </section>
             )}
 
             {tab === "audit" && (
               <section>
-                <h1 className="font-display text-3xl font-bold text-navy">Audit &amp; QA</h1>
-                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-                  Every reply is checked before it is sent — facts against the business data,
-                  tone against the brand voice, promises against what the business can keep.
-                  Replies the check is unsure about are held for review instead of being sent.
-                  Every conversation is scored on resolution, accuracy, tone and handover (1–5).
-                </p>
+                <PageHeader
+                  title="Audit & QA"
+                  description="Every reply is checked before it is sent — facts against the business data, tone against the brand voice, promises against what the business can keep. Replies the check is unsure about are held for review instead of being sent. Every conversation is scored on resolution, accuracy, tone and handover (1–5)."
+                />
                 <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                  <div className="rounded-2xl border border-line bg-white p-5">
+                  <div className="rounded-xl border border-line bg-white p-5">
                     <p className="font-display text-3xl font-bold text-navy tabular-nums">{avgAudit > 0 ? `${avgAudit} / 5` : "—"}</p>
                     <p className="mt-1 text-xs font-bold tracking-wide text-muted uppercase">Average score</p>
                   </div>
-                  <div className="rounded-2xl border border-line bg-white p-5">
+                  <div className="rounded-xl border border-line bg-white p-5">
                     <p className="font-display text-3xl font-bold text-navy tabular-nums">{list.length - held.length}</p>
                     <p className="mt-1 text-xs font-bold tracking-wide text-muted uppercase">Replies passed</p>
                   </div>
-                  <div className="rounded-2xl border border-line bg-white p-5">
+                  <div className="rounded-xl border border-line bg-white p-5">
                     <p className="font-display text-3xl font-bold text-navy tabular-nums">{held.length}</p>
                     <p className="mt-1 text-xs font-bold tracking-wide text-muted uppercase">Held for review</p>
                   </div>
-                  <div className="rounded-2xl border border-line bg-white p-5">
+                  <div className="rounded-xl border border-line bg-white p-5">
                     <p className="font-display text-3xl font-bold text-navy tabular-nums">
                       {list.length > 0 ? `${Math.round(((list.length - held.length) / list.length) * 100)}%` : "—"}
                     </p>
                     <p className="mt-1 text-xs font-bold tracking-wide text-muted uppercase">Pass rate</p>
                   </div>
                 </div>
-                <div className="mt-6 grid gap-4 lg:grid-cols-2">
-                  {list.map((e) => (
-                    <AuditCard key={e.id} enquiry={e} />
-                  ))}
-                </div>
+                {list.length === 0 ? (
+                  <EmptyState
+                    title="No conversations to audit yet"
+                    body="When the receptionist answers an enquiry, every reply is scored here on resolution, accuracy, tone and handover — and any reply the check is unsure about is held for review instead of being sent."
+                    action={
+                      <Link
+                        href="/#live-example"
+                        className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                      >
+                        Open the live chat →
+                      </Link>
+                    }
+                  />
+                ) : (
+                  <TableShell>
+                    <thead>
+                      <tr className="border-b border-line">
+                        <th className={TH}>Conversation</th>
+                        <th className={`${TH} text-right`}>Resolution</th>
+                        <th className={`${TH} text-right`}>Accuracy</th>
+                        <th className={`${TH} text-right`}>Tone</th>
+                        <th className={`${TH} text-right`}>Handover</th>
+                        <th className={`${TH} text-right`}>Average</th>
+                        <th className={TH}>Result</th>
+                        <th className={TH}><span className="sr-only">Detail</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {list.map((e) => {
+                        const audit = getAudit(e.id);
+                        const avg = Math.round(((audit.resolution + audit.accuracy + audit.tone + audit.handover) / 4) * 10) / 10;
+                        const open = heldOpenId === e.id;
+                        return (
+                          <Fragment key={e.id}>
+                            <tr className="border-b border-line transition hover:bg-base">
+                              <td className={`${TD} font-semibold text-ink`}>
+                                {e.name} — {e.service}
+                                <span className="block text-xs font-normal text-muted">Reference {e.reference} · {e.area}</span>
+                              </td>
+                              <td className={`${TD_NUM} ${audit.resolution < 4 ? "font-bold text-brick" : ""}`}>{audit.resolution}/5</td>
+                              <td className={`${TD_NUM} ${audit.accuracy < 4 ? "font-bold text-brick" : ""}`}>{audit.accuracy}/5</td>
+                              <td className={`${TD_NUM} ${audit.tone < 4 ? "font-bold text-brick" : ""}`}>{audit.tone}/5</td>
+                              <td className={`${TD_NUM} ${audit.handover < 4 ? "font-bold text-brick" : ""}`}>{audit.handover}/5</td>
+                              <td className={`${TD_NUM} font-bold text-ink`}>{avg}/5</td>
+                              <td className={TD}><AuditPill enquiry={e} /></td>
+                              <td className={TD}>
+                                {audit.status === "held" ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setHeldOpenId(open ? null : e.id)}
+                                    aria-expanded={open}
+                                    className="text-xs font-bold whitespace-nowrap text-brick underline"
+                                  >
+                                    {open ? "Hide ↑" : "Why held? ↓"}
+                                  </button>
+                                ) : (
+                                  <span className="text-xs text-muted">—</span>
+                                )}
+                              </td>
+                            </tr>
+                            {open && audit.status === "held" && (
+                              <tr className="border-b border-line bg-base/60">
+                                <td colSpan={8} className="px-4 py-4 text-sm leading-relaxed">
+                                  <p className="font-bold text-brick">Held reply — not sent</p>
+                                  <p className="mt-1 text-ink">“{audit.heldReply}”</p>
+                                  <p className="mt-1 text-muted">Why it was held: {audit.flagReason}</p>
+                                  <p className="mt-1 text-muted">What was sent instead: “{audit.sentReply}”</p>
+                                </td>
+                              </tr>
+                            )}
+                          </Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </TableShell>
+                )}
               </section>
             )}
 
             {tab === "followups" && (
               <section>
-                <h1 className="font-display text-3xl font-bold text-navy">Follow-ups</h1>
-                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-                  Quotes that went quiet, chased before they are lost. The receptionist
-                  follows up on quotes that have not been booked yet — politely, and only
-                  once the owner has had a chance to look.
-                </p>
+                <PageHeader
+                  title="Follow-ups"
+                  description="Quotes that went quiet, chased before they are lost. The receptionist follows up on quotes that have not been booked yet — politely, and only once the owner has had a chance to look."
+                />
                 {followUps.length === 0 ? (
-                  <div className="mt-6 rounded-2xl border border-dashed border-line bg-white p-8 text-center">
-                    <p className="font-bold text-ink">Follow-up queue is clear</p>
-                    <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
-                      No quiet quotes right now. When a quote goes unanswered, it will appear here.
-                    </p>
-                  </div>
+                  <EmptyState
+                    title="Follow-up queue is clear"
+                    body="No quiet quotes right now. When a quote goes unanswered, it will appear here with the next action and its due time — so nothing is chased too early or forgotten."
+                    action={
+                      <button
+                        type="button"
+                        onClick={() => setTab("conversations")}
+                        className="inline-block rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-deep"
+                      >
+                        See conversations →
+                      </button>
+                    }
+                  />
                 ) : (
-                  <div className="mt-6 space-y-4">
-                    {followUps.map((f) => (
-                      <article key={f.enquiry.id} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <h2 className="text-base font-bold text-ink">{f.enquiry.name} — {f.enquiry.service}</h2>
-                            <p className="mt-0.5 text-xs text-muted">
+                  <TableShell>
+                    <thead>
+                      <tr className="border-b border-line">
+                        <th className={TH}>Customer</th>
+                        <th className={TH}>Next action</th>
+                        <th className={TH}>Due</th>
+                        <th className={TH}>Status</th>
+                        <th className={TH}><span className="sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {followUps.map((f) => (
+                        <tr key={f.enquiry.id} className="border-b border-line transition last:border-0 hover:bg-base">
+                          <td className={`${TD} font-semibold text-ink whitespace-nowrap`}>
+                            {f.enquiry.name} — {f.enquiry.service}
+                            <span className="block text-xs font-normal text-muted">
                               {f.enquiry.phone} · Ref {f.enquiry.reference} · {f.enquiry.area}
-                            </p>
-                          </div>
-                          <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[f.enquiry.status]}`}>
-                            {STATUS_LABEL[f.enquiry.status]}
-                          </span>
-                        </div>
-                        <p className="mt-3 text-sm leading-relaxed text-ink">
-                          <span className="font-bold">Next action: </span>{f.action}
-                        </p>
-                        <p className="mt-1 text-sm text-muted">
-                          <span className="font-bold text-navy">Due: </span>{f.due}
-                        </p>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {f.enquiry.status === "new" && (
-                            <button
-                              type="button"
-                              onClick={() => setStatus(f.enquiry.id, "contacted")}
-                              className="rounded-full bg-navy px-4 py-2 text-xs font-bold text-white transition hover:bg-navy-deep"
-                            >
-                              Mark contacted
-                            </button>
-                          )}
-                          {f.enquiry.status !== "inspection" && (
-                            <button
-                              type="button"
-                              onClick={() => setStatus(f.enquiry.id, "inspection")}
-                              className="rounded-full border border-navy px-4 py-2 text-xs font-bold text-navy transition hover:bg-navy hover:text-white"
-                            >
-                              Mark inspection booked
-                            </button>
-                          )}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
+                            </span>
+                          </td>
+                          <td className={`${TD} leading-relaxed text-muted`}>{f.action}</td>
+                          <td className={`${TD} whitespace-nowrap font-semibold text-navy`}>{f.due}</td>
+                          <td className={TD}><StatusPill status={f.enquiry.status} /></td>
+                          <td className={TD}>
+                            <span className="flex flex-wrap gap-2">
+                              {f.enquiry.status === "new" && (
+                                <button
+                                  type="button"
+                                  onClick={() => setStatus(f.enquiry.id, "contacted")}
+                                  className="rounded-full bg-navy px-4 py-2 text-xs font-bold whitespace-nowrap text-white transition hover:bg-navy-deep"
+                                >
+                                  Mark contacted
+                                </button>
+                              )}
+                              {f.enquiry.status !== "inspection" && (
+                                <button
+                                  type="button"
+                                  onClick={() => setStatus(f.enquiry.id, "inspection")}
+                                  className="rounded-full border border-navy px-4 py-2 text-xs font-bold whitespace-nowrap text-navy transition hover:bg-navy hover:text-white"
+                                >
+                                  Mark inspection booked
+                                </button>
+                              )}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </TableShell>
                 )}
               </section>
             )}
 
             {tab === "settings" && (
               <section>
-                <h1 className="font-display text-3xl font-bold text-navy">Settings</h1>
-                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-                  How the receptionist presents the business. Saved in this browser only.
-                </p>
-                <form onSubmit={saveSettings} className="mt-6 max-w-xl rounded-2xl border border-line bg-white p-6 shadow-sm">
+                <PageHeader
+                  title="Settings"
+                  description="How the receptionist presents the business. Saved in this browser only."
+                />
+                <form onSubmit={saveSettings} className="mt-6 max-w-xl rounded-xl border border-line bg-white p-6">
                   <label htmlFor="set-business" className="block text-xs font-bold tracking-wide text-muted uppercase">Business name</label>
                   <input
                     id="set-business"
@@ -771,7 +1058,7 @@ export default function AdminPage() {
                   </button>
                   {savedNote && <p className="mt-3 text-sm font-semibold text-success">{savedNote}</p>}
                 </form>
-                <div className="mt-6 max-w-xl rounded-2xl border border-line bg-white p-6">
+                <div className="mt-6 max-w-xl rounded-xl border border-line bg-white p-6">
                   <h2 className="text-base font-bold text-ink">Business details</h2>
                   <dl className="mt-3 space-y-2 text-sm">
                     <div className="flex justify-between gap-4"><dt className="text-muted">Phone</dt><dd className="font-semibold text-ink">{CONTACT.phone}</dd></div>

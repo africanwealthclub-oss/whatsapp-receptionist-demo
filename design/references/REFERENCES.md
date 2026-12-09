@@ -163,3 +163,109 @@ triage summaries; n8n-style visible workflow with Baton's show-your-work
 walkthrough; the live chat (380px, in-window pickers, structured service
 cards) as the hero centrepiece — Nosyra navy/cyan product chrome, Crown
 slate/brick/amber kept strictly inside the roofing example.
+
+---
+
+## Iteration 3 — AdminLTE SaaS dashboard reference (9 Dec 2026, /admin rebuild)
+
+Source: https://adminlte.io/blog/saas-dashboard-design-examples/ — "10 Best
+SaaS Dashboard Design Examples & Trends (2026)" (AdminLTE). Patterns taken
+only — no images, copy, logos, or layouts copied wholesale.
+
+### Winners (9) — applied to /admin
+
+#### W1 — Stripe — tables are the product ★ WINNER
+**Pattern:** the dashboard treats tables as the primary interface —
+impeccable column alignment, right-aligned numerals, tabular figures, muted
+gridlines, drill-downs that never lose your place. One hero metric
+visualized; everything else numeric.
+**Applied:** Conversations, Bookings, Audit & QA and Follow-ups are now real
+`<table>`s (not card stacks) with a shared `TableShell`, uppercase
+micro-label headers, right-aligned tabular-numeral score columns, muted
+`border-line` gridlines. Booking rows drill down into the same conversation
+expanded in the Conversations tab — the drill-down never loses your place.
+**Avoid:** inventing a revenue figure — the hero metric stays bookings made.
+
+#### W2 — Attio — AI summaries as a first-class surface ★ WINNER
+**Pattern:** "Ask Attio" sits inside the record view — the dashboard
+explains the data and proposes the next action. AI output is a designed
+component, not a bolted-on chat bubble.
+**Applied:** an `AiSummaryBlock` (cyan left border, "AI summary" eyebrow)
+inside every expanded conversation row — the one-line summary plus a
+suggested next action (`lib/transcript.ts: suggestedNextAction`, derived
+only from the enquiry's audit status, booking state and status — never
+invented). An overview-level "AI summary — last 7 days" panel composes the
+same numbers as the KPIs, so it can never disagree with them.
+**Avoid:** AI-written summaries that add facts — ours is a template over
+stored fields, same as the Intercom triage line in iteration 2.
+
+#### W3 — Linear — quiet chrome, high density ★ WINNER
+**Pattern:** borders, shadows and decoration keep shrinking; hierarchy comes
+from type weight and spacing; colour is reserved for state and meaning.
+**Applied:** cards went from `rounded-2xl … shadow-sm` to `rounded-xl`
+hairline borders with no shadow; hierarchy now comes from the Fraunces
+display headings, the 5xl north-star number and spacing. Colour in the
+content is state only (amber = needs action, navy = in progress, green =
+booked/passed, brick = held).
+**Avoid:** Linear's dark-everything chrome — the dashboard stays light with
+Nosyra navy as the sidebar/brand chrome.
+
+#### W4 — Plausible — chart restraint ★ WINNER
+**Pattern:** one page, one chart, a handful of ranked lists, zero
+configuration burden. One meaningful trend chart beats five decorative ones.
+**Applied:** exactly one chart kept — the 7-day conversations/bookings SVG
+chart on Overview. No new chart was added in this iteration.
+**Avoid:** chart junk — no gauges, no gradient fills, no extra widgets.
+
+#### W5 — KPI hierarchy (AdminLTE principles) ★ WINNER
+**Pattern:** decide the one number a user must see, give it the top-left
+position and the largest type, size everything else down from it. Cap the
+KPI count.
+**Applied:** "Bookings made" is now `text-5xl` top-left in the navy
+north-star card; the three secondary KPIs stay `text-3xl`. Four KPIs total,
+unchanged — no new KPI was invented.
+**Avoid:** highlighting everything — only the north star is large.
+
+#### W6 — Progressive disclosure (AdminLTE principles) ★ WINNER
+**Pattern:** show the minimum needed for the next decision — summary first,
+drill-down on demand.
+**Applied:** conversation rows show the triage line only; the full detail
+(fields, audit bars, held reply, status actions) opens in an expanded row
+on click. Audit rows show scores only; the held-reply detail opens on
+"Why held?". Bookings rows drill into the conversation.
+**Avoid:** burying the primary status — status pills and audit results stay
+visible on every row without expanding.
+
+#### W7 — Design the empty state (AdminLTE principles) ★ WINNER
+**Pattern:** new accounts see zeros. The best dashboards treat the empty
+state as onboarding: what will appear here, one clear action.
+**Applied:** one shared `EmptyState` component (title, what will appear,
+one clear action) now serves Conversations, Bookings, Audit & QA and
+Follow-ups. The Follow-ups empty state now explains what will appear and
+offers "See conversations →" instead of bare text.
+**Avoid:** blank space or a bare "No bookings yet" line.
+
+#### W8 — Supabase — structural consistency ★ WINNER
+**Pattern:** one page template, many tools — consistent page scaffolding
+(header, tabs, table) means a user who learns one section has learned them
+all.
+**Applied:** one shared `PageHeader` (title, one-line description, primary
+action on the right) and one `TableShell` now serve all six tabs (Overview,
+Conversations, Bookings, Audit & QA, Follow-ups, Settings).
+**Avoid:** per-tab bespoke headers and layouts.
+
+#### W9 — Mercury — visual calm builds trust ★ WINNER
+**Pattern:** editorial typography, disciplined colour, balance/transaction
+views that read like a well-set financial statement. Visual calm builds
+trust.
+**Applied:** Fraunces editorial display headings across all tab headers,
+disciplined colour (navy/cyan chrome, state colours only in data), calm
+confident voice in the tab descriptions ("Quotes that went quiet, chased
+before they are lost").
+**Avoid:** decorative colour in data — brand colour stays in the chrome.
+
+### Chosen direction (iteration 3, 2 lines)
+Stripe table-first dashboard with an Attio AI-summary surface on every
+record; Linear quiet chrome, Plausible chart restraint and a Mercury-calm
+editorial voice — one shared page template across all six tabs, one hero
+number top-left, everything else numeric and tabular.
