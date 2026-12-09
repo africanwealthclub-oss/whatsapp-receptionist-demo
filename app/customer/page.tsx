@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { findEnquiryByNameAndPhone, loadEnquiries, type Enquiry } from "../../lib/store";
 import { CONTACT, findService } from "../../lib/services";
 import { transcriptFor } from "../../lib/transcript";
@@ -37,6 +37,10 @@ export default function CustomerPage() {
   const [error, setError] = useState("");
   const [enquiry, setEnquiry] = useState<Enquiry | null | undefined>(undefined);
 
+  useEffect(() => {
+    document.title = "Crown Roofing Receptionist — My enquiry";
+  }, []);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const found = findEnquiryByNameAndPhone(name, phone);
@@ -62,10 +66,10 @@ export default function CustomerPage() {
     <main className="min-h-screen bg-base">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-base font-extrabold text-white">N</span>
-          <span className="font-display text-xl font-bold text-navy">
-            Nosyra <span className="text-cyan">Receptionist</span>
+          <span className="flex h-9 shrink-0 items-center rounded-md">
+            <img src="/crown-roofing-logo.svg" alt="Crown Roofing Co." className="h-7 w-auto" />
           </span>
+          <span className="font-crown text-base font-bold text-brick">Receptionist</span>
         </Link>
         <Link href="/" className="text-sm font-semibold text-ink hover:text-navy">← Back to the site</Link>
       </header>

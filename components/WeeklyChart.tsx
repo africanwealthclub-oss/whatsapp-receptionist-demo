@@ -6,14 +6,14 @@
 import { BarChart } from "@tremor/react";
 import type { WeeklyDay } from "../lib/weekly";
 
-export default function WeeklyChart({ days }: { days: WeeklyDay[] }) {
+export default function WeeklyChart({ days, className = "h-36 sm:h-44" }: { days: WeeklyDay[]; className?: string }) {
   const data = days.map((d) => ({
     day: d.label,
     "Conversations answered": d.conversations,
     "Bookings made": d.bookings,
   }));
   return (
-    <div>
+    <div className="flex min-h-0 w-full flex-1 flex-col">
       <BarChart
         data={data}
         index="day"
@@ -22,9 +22,9 @@ export default function WeeklyChart({ days }: { days: WeeklyDay[] }) {
         yAxisWidth={24}
         showLegend={false}
         showAnimation={false}
-        className="h-36 sm:h-44"
+        className={className}
       />
-      <div className="mt-2 flex flex-wrap items-center gap-4 text-xs font-semibold text-muted">
+      <div className="mt-2 flex shrink-0 flex-wrap items-center gap-4 text-xs font-semibold text-muted">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm bg-crown-slate" /> Conversations answered
         </span>
