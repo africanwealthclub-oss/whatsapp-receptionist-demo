@@ -26,6 +26,35 @@ html {
   scroll-behavior: smooth;
 }
 
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* Tightened type scale: headings sit closer, hierarchy reads faster */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+h1 {
+  letter-spacing: -0.02em;
+}
+
+/* Visible keyboard focus everywhere, one consistent ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-cyan);
+  color: var(--color-navy-deep);
+}
+
 body {
   background: var(--color-base);
   color: var(--color-ink);

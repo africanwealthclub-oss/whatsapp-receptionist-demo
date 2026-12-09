@@ -20,7 +20,7 @@ export default function FloatingChat() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex h-full flex-col items-end justify-end p-4 sm:p-5">
       {open && (
-        <div className="pointer-events-auto mb-3 w-full max-w-[400px]">
+        <div className="pointer-events-auto mb-3 w-full max-w-[380px]">
           <div className="relative">
             <button
               type="button"

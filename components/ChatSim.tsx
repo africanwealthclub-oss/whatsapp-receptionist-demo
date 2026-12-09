@@ -78,7 +78,7 @@ export default function ChatSim({ compact = false }: Props) {
     !typing && messages.length > 0 && messages[messages.length - 1].from === "sarah" && lastWithChips;
 
   return (
-    <div className="mx-auto w-full max-w-[420px] overflow-hidden rounded-3xl border border-line bg-white shadow-xl">
+    <div className="mx-auto w-full max-w-[380px] overflow-hidden rounded-3xl border border-line bg-white shadow-xl ring-1 ring-black/5">
       {/* Header — Crown Roofing Co chat widget, not a phone messenger */}
       <div className="flex items-center gap-3 bg-crown-slate px-4 py-3 text-white">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brick text-base font-extrabold text-white">

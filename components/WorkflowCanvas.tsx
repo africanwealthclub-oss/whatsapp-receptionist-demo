@@ -47,7 +47,7 @@ const LANES: LaneDef[] = [
     num: "Lane 2",
     name: "The Brain",
     purpose: "Strict rules, not guesswork",
-    accent: "#7FB3D5",
+    accent: "#16324F",
     nodes: [
       {
         icon: "S", iconBg: "#16324F",
@@ -71,20 +71,20 @@ const LANES: LaneDef[] = [
     num: "Lane 3",
     name: "Gates",
     purpose: "Decided by the system, not the agent",
-    accent: "#E9A426",
+    accent: "#2E86AB",
     nodes: [
       {
-        icon: "✓", iconBg: "#B7791F",
+        icon: "✓", iconBg: "#2E86AB",
         title: "Pre-action authorisation",
         sub: "Nothing is booked or quoted until the gate allows it.",
       },
       {
-        icon: "✎", iconBg: "#B7791F",
+        icon: "✎", iconBg: "#2E86AB",
         title: "Customer confirms in writing",
         sub: "Sarah proposes a day and time; the customer replies to confirm.",
       },
       {
-        icon: "C", iconBg: "#B7791F",
+        icon: "C", iconBg: "#2E86AB",
         title: "Calendar write + reference",
         sub: "No booking exists until the calendar writes it — the confirmation quotes the reference it returns.",
       },
@@ -95,20 +95,20 @@ const LANES: LaneDef[] = [
     num: "Lane 4",
     name: "Reply Audit",
     purpose: "Checked before it is sent",
-    accent: "#B3402A",
+    accent: "#0F766E",
     nodes: [
       {
-        icon: "✓", iconBg: "#B3402A",
+        icon: "✓", iconBg: "#0F766E",
         title: "Guardrail check",
         sub: "Every reply is checked before it reaches the customer: facts, tone, promises.",
       },
       {
-        icon: "⏸", iconBg: "#B3402A",
+        icon: "⏸", iconBg: "#0F766E",
         title: "Held for human review",
         sub: "Low-confidence or flagged replies are held — never sent — until James approves them.",
       },
       {
-        icon: "★", iconBg: "#B3402A",
+        icon: "★", iconBg: "#0F766E",
         title: "Every conversation scored",
         sub: "Resolution, accuracy, tone and handover — scored against a written rubric.",
       },
@@ -119,20 +119,20 @@ const LANES: LaneDef[] = [
     num: "Lane 5",
     name: "Handover & Follow-up",
     purpose: "You stay in control",
-    accent: "#1E7A4C",
+    accent: "#155E75",
     nodes: [
       {
-        icon: "⇄", iconBg: "#1E7A4C",
+        icon: "⇄", iconBg: "#155E75",
         title: "Human takeover in-thread",
         sub: "You or the customer can take over at any point — the full conversation comes with it.",
       },
       {
-        icon: "!", iconBg: "#1E7A4C",
+        icon: "!", iconBg: "#155E75",
         title: "Owner alerts",
         sub: "Emergencies and new bookings alert the owner straight away.",
       },
       {
-        icon: "↻", iconBg: "#1E7A4C",
+        icon: "↻", iconBg: "#155E75",
         title: "Follow-up chases quiet quotes",
         sub: "Quotes that go quiet get a polite follow-up, so no job is lost.",
       },
@@ -177,15 +177,15 @@ export default function WorkflowCanvas() {
                 markerHeight="7"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C" />
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8" />
               </marker>
             </defs>
             {LANES.map((lane, li) => {
               const cy = LANE_TOP + li * (LANE_H + LANE_GAP) + 12 + NODE_H / 2;
               return (
                 <g key={lane.id}>
-                  <path d={`M ${NODE_X[0] + NODE_W} ${cy} L ${NODE_X[1]} ${cy}`} stroke="#8A919C" strokeWidth="2" markerEnd="url(#wf-arrow)" />
-                  <path d={`M ${NODE_X[1] + NODE_W} ${cy} L ${NODE_X[2]} ${cy}`} stroke="#8A919C" strokeWidth="2" markerEnd="url(#wf-arrow)" />
+                  <path d={`M ${NODE_X[0] + NODE_W} ${cy} L ${NODE_X[1]} ${cy}`} stroke="#94A3B8" strokeWidth="2" markerEnd="url(#wf-arrow)" />
+                  <path d={`M ${NODE_X[1] + NODE_W} ${cy} L ${NODE_X[2]} ${cy}`} stroke="#94A3B8" strokeWidth="2" markerEnd="url(#wf-arrow)" />
                 </g>
               );
             })}
@@ -216,7 +216,7 @@ export default function WorkflowCanvas() {
                 {lane.nodes.map((n, ni) => (
                   <div
                     key={n.title}
-                    className="absolute rounded-xl border border-line bg-white p-3 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
+                    className="absolute rounded-xl border border-line bg-white p-3 shadow-md ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-xl"
                     style={{ left: NODE_X[ni], top: top + 12, width: NODE_W, height: NODE_H }}
                     title={n.sub}
                   >

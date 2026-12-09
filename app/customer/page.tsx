@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { findEnquiryByNameAndPhone, loadEnquiries, type Enquiry } from "../../lib/store";
+import { CONTACT, findService } from "../../lib/services";
+import { transcriptFor } from "../../lib/transcript";
 
 const TIMELINE = [
   { key: "received", label: "Enquiry received", text: "Sarah sent your details to the Crown Roofing Co team." },
@@ -14,6 +16,19 @@ function stepReached(status: Enquiry["status"], step: string): boolean {
   if (step === "received") return true;
   if (step === "contacted") return status === "contacted" || status === "inspection";
   return status === "inspection";
+}
+
+function nextStepText(e: Enquiry): string {
+  if (e.status === "inspection") {
+    return "Your inspection is confirmed. James will call if the time needs to change — for example if the weather turns. You don't need to do anything else.";
+  }
+  if (e.status === "contacted") {
+    return "James has your details and will confirm your inspection time shortly. If you need to change anything, call the team on the number below.";
+  }
+  if (e.service.includes("price to confirm")) {
+    return "James is confirming the exact price for your job. Once he has it, the team will call you to agree an inspection time.";
+  }
+  return "James will call you shortly to confirm your inspection time. If you need to change anything, call the team on the number below.";
 }
 
 export default function CustomerPage() {
@@ -39,6 +54,9 @@ export default function CustomerPage() {
     const all = loadEnquiries();
     setEnquiry(all.length > 0 ? all[0] : null);
   };
+
+  const service = enquiry ? findService(enquiry.service) : null;
+  const transcript = enquiry ? transcriptFor(enquiry) : [];
 
   return (
     <main className="min-h-screen bg-base">
@@ -125,6 +143,7 @@ export default function CustomerPage() {
             </div>
           ) : (
             <>
+              {/* Booking details */}
               <div className="mt-6 rounded-2xl border border-line bg-white p-6 shadow-sm">
                 <p className="text-xs font-bold tracking-wide text-muted uppercase">Inspection confirmation</p>
                 <p className="font-display mt-2 text-xl font-bold text-navy">{enquiry.service} — {enquiry.roofType} roof, {enquiry.area}</p>
@@ -134,12 +153,23 @@ export default function CustomerPage() {
                 <p className="mt-3 text-sm text-ink">
                   Booked by <span className="font-bold">{enquiry.name}</span> · {enquiry.phone}
                 </p>
+                <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4 text-sm sm:grid-cols-3">
+                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Need</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.issue}</dd></div>
+                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Urgency</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.urgency}</dd></div>
+                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Roof type</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.roofType}</dd></div>
+                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Area</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.area}</dd></div>
+                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Service</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.service}</dd></div>
+                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Reference</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.reference}</dd></div>
+                </dl>
                 <p className="mt-4 rounded-xl bg-base px-4 py-3 text-sm leading-relaxed text-muted">
                   James from Crown Roofing Co will confirm the inspection time. If the
                   weather turns, the team will call to rearrange.
                 </p>
               </div>
-              <ol className="mt-6 space-y-4">
+
+              {/* Timeline */}
+              <h2 className="mt-8 text-lg font-bold text-navy">Where things stand</h2>
+              <ol className="mt-4 space-y-4">
                 {TIMELINE.map((step) => {
                   const done = stepReached(enquiry.status, step.key);
                   return (
@@ -159,6 +189,85 @@ export default function CustomerPage() {
                   );
                 })}
               </ol>
+
+              {/* What happens next */}
+              <div className="mt-8 rounded-2xl border border-line bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-bold text-navy">What happens next</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{nextStepText(enquiry)}</p>
+                <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted">
+                  <li>James confirms the inspection time and calls you if anything changes.</li>
+                  <li>The team visits, looks at the roof, and talks you through what they find.</li>
+                  <li>You get the exact price for the work — confirmed by James, never guessed.</li>
+                </ol>
+              </div>
+
+              {/* Service details */}
+              <div className="mt-8 rounded-2xl border border-line bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-bold text-navy">Your service</h2>
+                {service ? (
+                  <>
+                    <div className="mt-3 flex items-baseline justify-between gap-2">
+                      <p className="font-bold text-ink">{service.title}</p>
+                      <span className="shrink-0 rounded-full bg-crown-amber/25 px-2.5 py-1 text-xs font-extrabold text-crown-slate">
+                        {service.priceLabel}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{service.text}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                      Prices are from the business price list — the exact figure depends on the
+                      roof, so the inspection is how it gets confirmed.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mt-3 font-bold text-ink">{enquiry.service}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                      This work has no price in the business price list, so Sarah did not guess
+                      one. James will confirm the exact figure with you — that is why your
+                      inspection day and time are still to confirm.
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {/* Message history */}
+              <div className="mt-8 rounded-2xl border border-line bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-bold text-navy">Your messages with Sarah</h2>
+                <p className="mt-1 text-sm text-muted">
+                  The conversation that booked your enquiry, as it happened in the live chat.
+                </p>
+                <div className="mt-4 space-y-2.5">
+                  {transcript.map((line, i) =>
+                    line.from === "customer" ? (
+                      <div key={i} className="flex justify-end">
+                        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-crown-slate px-3.5 py-2.5 text-sm leading-relaxed text-white">
+                          <p className="whitespace-pre-line">{line.text}</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div key={i} className="flex justify-start">
+                        <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-base px-3.5 py-2.5 text-sm leading-relaxed text-ink">
+                          <p className="text-[11px] font-bold tracking-wide text-muted uppercase">Sarah</p>
+                          <p className="mt-0.5 whitespace-pre-line">{line.text}</p>
+                        </div>
+                      </div>
+                    ),
+                  )}
+                </div>
+              </div>
+
+              {/* Contact card */}
+              <div className="mt-8 rounded-2xl bg-navy-deep p-6 text-white">
+                <h2 className="text-lg font-bold">Contact {CONTACT.name}</h2>
+                <p className="mt-1 text-sm text-white/75">{CONTACT.tagline} {CONTACT.city}.</p>
+                <dl className="mt-4 space-y-2 text-sm">
+                  <div className="flex justify-between gap-4"><dt className="text-white/60">Phone</dt><dd className="font-semibold">{CONTACT.phone}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-white/60">Email</dt><dd className="font-semibold">{CONTACT.email}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-white/60">Owner</dt><dd className="font-semibold">{CONTACT.owner} — he confirms every inspection</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-white/60">Receptionist</dt><dd className="font-semibold">{CONTACT.receptionist} — she answers the live chat</dd></div>
+                </dl>
+              </div>
+
               <button
                 type="button"
                 onClick={() => setEnquiry(undefined)}

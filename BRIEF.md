@@ -164,3 +164,94 @@ Prior build's references in `design/references/REFERENCES.md` (11 refs, 6 source
 - [x] Live verification 9 Dec: `/`, `/admin`, `/customer` all 200, no login wall; hero image 200; logo SVG 200; grep checks pass on all three routes; widget + canvas sections present in served HTML
 - [x] Crown rebrand (9 Dec, after the first rebuild): Crown Roofing Co per `design/brand-kit-crown-roofing.md` — slate #22262B, brick #B3402A, amber #E9A426, off-white #F7F4EF, Oswald headlines, logo `public/crown-roofing-logo.svg` (200 live). The brand-kit file itself is design reference only and was NOT pushed (it contains the old name once).
 - [x] Workflow redesign (9 Dec): five-lane canvas (`components/WorkflowCanvas.tsx`), confirmation gate + calendar booking reference in `lib/chat.ts`, unknown-price strictness moment (chimney), reply audit (`lib/audit.ts`) with scores + held reply in `/admin`, tools named on the page (n8n, calendar, LLM-judge audit) — built, smoke-tested in Node (17 checks), pushed (commit `1cb0b62f`), auto-deployed READY (`dpl_4CTyDKzxmXi9UA7weqqdbfHmwysR`), live-verified 9 Dec: all three routes 200, hero + logo 200, zero banned terms on all routes, lanes + audit view + tools band present in served HTML
+
+---
+
+## Iteration 2 (9 Dec 2026 — user: "still not well detailed")
+
+### Task 1 — Demo login (user asked for this by name)
+- Homepage "Demo login" card (`#demo-login`, nav link too) shows the owner
+  credentials (james@crownroofing.co.uk / Crown-2026) and a one-click
+  "Sign in as James (owner)" button (`components/DemoLogin.tsx`): sets a
+  sessionStorage flag (`lib/auth.ts: ADMIN_AUTH_KEY`) and opens /admin, which
+  auto-enters when the flag is present. Sign-out in the dashboard sidebar
+  clears the flag. The normal /admin email+password form and the /customer
+  name+mobile form still work. This card is the ONE element exempt from the
+  no-demo-wording rule. `SIGNIN.md` updated to match.
+
+### Task 2 — Modern SaaS dashboard (/admin rebuild)
+- Left sidebar (Overview, Conversations, Bookings, Audit & QA, Follow-ups,
+  Settings) with working tab switching; mobile falls back to a top nav.
+- KPIs computed from the same enquiries the inbox shows (`lib/weekly.ts`):
+  conversations answered, bookings made (confirmed day+time: 3 of 4),
+  avg first reply 19 sec (deterministic per-enquiry times in lib/weekly.ts:
+  14/21/16/23s), average audit score 4.5/5. The 7-day SVG chart
+  (`components/WeeklyChart.tsx`) buckets the same enquiries by creation day,
+  so its totals sum exactly to the KPI totals (4 conversations, 3 bookings).
+- North-star KPI (Stripe pattern): "Bookings made" is the dark-navy lead
+  card with a "See bookings →" drill-down; the other KPI cards drill into
+  their tabs the same way.
+- Conversation list with per-conversation audit bars and status; one-line
+  Intercom-style summary on every conversation row, derived only from the
+  enquiry's fields (`lib/transcript.ts: conversationSummary`) — never
+  invented detail. Status buttons (Mark contacted / Mark inspection booked)
+  still work.
+- Held reply (Michael Okafor) with reason, held text and what was sent
+  instead. Bookings list with references CR-2026-0147…0150, service,
+  day/time, status. Follow-up queue: Tom Bradley (re-roof quote, due
+  tomorrow morning) and Michael Okafor (price to confirm, due today once
+  James confirms). Settings panel (business name, areas, reply style) saved
+  to localStorage.
+- Calm default (Linear pattern): quiet Overview, depth one click away; 5–9
+  core elements only, no extra chart widgets.
+
+### Task 3 — Enriched /customer and homepage
+- /customer: full booking details card, timeline (kept), message history
+  (`lib/transcript.ts: transcriptFor` — rebuilt from the enquiry's fields
+  and the price list; chimney work gets Sarah's "I don't have a price" line,
+  never an invented figure), service details with price (or "price to
+  confirm" for Michael), what happens next, contact card (Crown phone/email,
+  James).
+- Homepage: second example conversation — static Tom Bradley transcript
+  panel (full re-roof, from £5,500, Saturday 11:00 AM, CR-2026-0148), NOT a
+  second live chat. Features detail section (greeting, qualification,
+  triage, booking, handover, follow-up, audit). FAQ (6 questions).
+- Detailed workflow lanes: expandable per-lane panels
+  (`components/LaneDetails.tsx`) — what the lane does, sub-steps in order,
+  the exact rule/guardrail, data used, edge case (unknown price, emergency,
+  no reply, failed calendar write), tool behind it (n8n node / calendar /
+  LLM-judge), and per-lane numbers traced to the seeded enquiries (4
+  conversations scored, 1 reply held; 1 inspection booked, 1 contacted,
+  2 new; 3 priced from the list, 1 chimney with no price; first reply 19
+  seconds on average).
+- "How one booking flows" walkthrough (`components/BookingWalkthrough.tsx`):
+  Hannah Whitfield's leak (CR-2026-0147) traced through all five lanes with
+  her actual transcript messages, each step shown with its reason, and the
+  Gates approval moment rendered as the real message — "Yes, book it" with
+  an "Approved — booking created, reference CR-2026-0147" tag.
+
+### Design polish (premium SaaS standard)
+- Hero: the real, working live-chat widget under the headline (Linear
+  pattern); roofing photo as a band below with Sarah's caption card; proof
+  strip (4 conversations answered, 3 inspections with a confirmed time,
+  1 reply held — never sent).
+- Typography: tightened letter-spacing on headings, larger hero scale,
+  tabular numerals on KPIs; consistent section rhythm (py-14/16).
+- Cards: subtle shadows + rings, hover lift on service/step/feature/FAQ
+  cards, visible cyan focus rings everywhere, `::selection` in cyan.
+- Workflow canvas: lane colours now read as Nosyra navy/cyan
+  (#29B6E8 / #16324F / #2E86AB / #0F766E / #155E75); cleaner connectors,
+  node cards with rings and softer shadows.
+- Chat widget: 380px wide on desktop (~600px tall with header and input),
+  full-width on mobile; service cards in-chat; day/time collected in-window
+  via quick-reply chips (booking state machine unchanged).
+- Design references recorded in `design/references/REFERENCES.md` (Iteration
+  2 section): Linear, Stripe, Intercom, n8n landing page, chat-widget
+  patterns (Conferbot/Hyperleap), Baton (Hairline UI) — all winners, with
+  the pattern taken and what was avoided for each.
+
+### Numbers — all traceable to the seeded enquiries
+- 4 enquiries; 3 bookings made (CR-2026-0147/0148/0149); 1 inspection booked
+  (Hannah), 1 contacted (Tom), 2 new (Priya, Michael).
+- Avg first reply 19 sec; average audit score 4.5/5; 3 replies passed,
+  1 held (Michael Okafor, chimney price). Follow-ups: 2 (Tom, Michael).
