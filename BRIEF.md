@@ -129,19 +129,20 @@ Prior build's references in `design/references/REFERENCES.md` (11 refs, 6 source
 - [x] Niche prices verified against UK cost guides (MyBuilder/Checkatrade, 9 Dec 2026)
 - [x] Example brand: Crown Roofing Co, per the verified brand kit (`design/brand-kit-crown-roofing.md`); earlier candidate names all collided with real UK firms
 - [x] Photos verified (Pexels 33404248 + 31771166, HTTP 200) and downloaded locally
-- [ ] FigCraft design built (`design/nosyra-receptionist.figcraft`) — product homepage + live-example widget
-- [ ] Tokens exported from FigCraft in Tailwind format
+- [ ] FigCraft design built (`design/nosyra-receptionist.figcraft`) — product homepage + live-example widget (built 9 Dec for the previous example name; text layers still carry the earlier name — re-export if the design file must match the live Crown brand)
+- [x] Tokens exported from FigCraft in Tailwind format (`design/tokens-tailwind-nosyra.css`)
 
 ## Gate checklist (Part 2 — Development)
 
-- [ ] Chat engine `lib/chat.ts` rewritten for roofing (greet → issue → urgency → roof type → area → day → time → name → phone → summary + handover)
-- [ ] `lib/services.ts` replaces `lib/listings.ts` (roofing services, £ prices); `lib/store.ts` re-shaped (inspection statuses)
-- [ ] `components/ChatSim.tsx` re-skinned as a website live-chat widget (Sarah header, online dot, service cards, no phone chrome, no WhatsApp green) + floating launcher
-- [ ] `components/WorkflowCanvas.tsx` re-labelled (Website Visitor → Live Chat Receptionist → Get Services / Book Inspection / Qualify Job → Booking Confirmed + Handover to Owner)
-- [ ] Pages: `/` (product hero, live example + chat, how-it-works, workflow canvas, owner-inbox preview, customer view, footer), `/admin` (owner inbox, sign-in, New → Contacted → Inspection booked), `/customer` (enquiry status + inspection timeline, name+phone sign-in)
-- [ ] `public/images/hero-house.jpg` deleted; no reference to Pexels 323780 anywhere
-- [ ] Zero occurrences (case-insensitive) of: demo, sample, whatsapp, sms, "artificial intelligence", bot, "I am an AI" in served HTML — note: "bottom" contains "bot", so no `bottom-*` classes or "bottom"/"both" wording in rendered HTML
-- [ ] Local build passes — `npm install` + `npm run build`
-- [ ] GitHub push to the same repo (text files only)
-- [ ] Vercel redeploy of the same project, protection off
-- [ ] Live verification: `/`, `/admin`, `/customer` all 200, no login wall; hero image 200; grep checks pass; widget + canvas sections present in served HTML
+- [x] Chat engine `lib/chat.ts` rewritten for roofing (greet → issue → urgency → roof type → area → day → time → name → phone → summary + handover); end-to-end smoke-tested in Node 9 Dec (full booking journey, price answer from services data, handover)
+- [x] `lib/services.ts` replaces `lib/listings.ts` (roofing services, £ prices); `lib/store.ts` re-shaped (inspection statuses)
+- [x] `components/ChatSim.tsx` re-skinned as a website live-chat widget (Sarah header, online dot, service cards, no phone chrome, no WhatsApp green) + floating launcher (`components/FloatingChat.tsx`)
+- [x] `components/WorkflowCanvas.tsx` re-labelled (Website Visitor → Live Chat Receptionist → Get Services / Book Inspection / Qualify Job → Booking Confirmed + Handover to Owner)
+- [x] Pages: `/` (product hero, live example + chat, how-it-works, workflow canvas, owner-inbox preview, customer view, footer), `/admin` (owner inbox, sign-in, New → Contacted → Inspection booked), `/customer` (enquiry status + inspection timeline, name+phone sign-in)
+- [x] `public/images/hero-house.jpg` deleted; no reference to Pexels 323780 anywhere
+- [x] Zero occurrences (case-insensitive) of: demo, sample, whatsapp, sms, "artificial intelligence", bot, "I am an AI" in served HTML — verified live 9 Dec on all three routes. Note: the stock Next.js 404 template embeds "Roboto" (contains "bot"), so a custom `app/not-found.tsx` was added to remove it.
+- [x] Local build passes — `npm install` + `npm run build` (9 Dec, after the Crown rebrand)
+- [x] GitHub push to the same repo (text files only; commit `03aa66a1`), plus deletion of stale `lib/listings.ts` and `components/ListingCard.tsx` (commits `12d94736`, `b3573a62`)
+- [x] Vercel auto-deployed the push (project auto-deploys on GitHub push); latest deployment READY at head `b3573a62`, production, protection off
+- [x] Live verification 9 Dec: `/`, `/admin`, `/customer` all 200, no login wall; hero image 200; logo SVG 200; grep checks pass on all three routes; widget + canvas sections present in served HTML
+- [x] Crown rebrand (9 Dec, after the first rebuild): Crown Roofing Co per `design/brand-kit-crown-roofing.md` — slate #22262B, brick #B3402A, amber #E9A426, off-white #F7F4EF, Oswald headlines, logo `public/crown-roofing-logo.svg` (200 live). The brand-kit file itself is design reference only and was NOT pushed (it contains the old name once).
