@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* PrimeHomes · Light */
+@theme static {
+  --color-burgundy: #5b2333;
+  --color-burgundy-deep: #3e1822;
+  --color-orange: #c05621;
+  --color-slate: #2f4858;
+  --color-base: #faf7f2;
+  --color-ink: #211d19;
+}
+
+/* PrimeHomes · Dark */
+[data-primehomes="Dark"] {
+  --color-burgundy: #5b2333;
+  --color-burgundy-deep: #3e1822;
+  --color-orange: #c05621;
+  --color-slate: #2f4858;
+  --color-base: #faf7f2;
+  --color-ink: #211d19;
+}

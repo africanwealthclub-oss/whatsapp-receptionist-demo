@@ -1,0 +1,847 @@
+[
+ {
+  "command": "frame.create",
+  "params": {
+   "preset": "Desktop",
+   "name": "04 \u2014 Workflow canvas \u2014 n8n style",
+   "props": {
+    "fill": "#23272E",
+    "gap": 16,
+    "layout": "vertical",
+    "padding": [
+     64,
+     64,
+     64,
+     64
+    ],
+    "sizingV": "hug"
+   },
+   "x": 0,
+   "y": 2250
+  },
+  "as": "canvas"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "canvas"
+   },
+   "props": {
+    "fill": "#FFFFFF",
+    "fontFamily": "Fraunces",
+    "fontSize": 40,
+    "fontStyle": "Bold",
+    "sizingH": "fill"
+   },
+   "text": "See the automation",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "canvas"
+   },
+   "props": {
+    "fill": "#C9CDD3",
+    "fontFamily": "Inter",
+    "fontSize": 16,
+    "sizingH": "fill"
+   },
+   "text": "How an enquiry flows through the receptionist \u2014 from the first message to the reply.",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "canvas"
+   },
+   "name": "Nodes row",
+   "props": {
+    "layout": "none",
+    "sizingH": "fill"
+   },
+   "type": "frame",
+   "height": 540
+  },
+  "as": "row"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "row"
+   },
+   "name": "Node \u2014 WhatsApp Message Received",
+   "props": {
+    "cornerRadius": 12,
+    "fill": "#FFFFFF",
+    "gap": 10,
+    "layout": "vertical",
+    "padding": 16
+   },
+   "type": "frame",
+   "x": 80,
+   "y": 200,
+   "width": 240,
+   "height": 150
+  },
+  "as": "n_trig"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_trig"
+   },
+   "name": "Node header",
+   "props": {
+    "crossAlign": "center",
+    "gap": 10,
+    "layout": "horizontal",
+    "sizingH": "fill",
+    "sizingV": "hug"
+   },
+   "type": "frame"
+  },
+  "as": "n_trig_h"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_trig_h"
+   },
+   "name": "Icon",
+   "props": {
+    "cornerRadius": 8,
+    "fill": "#25D366",
+    "layout": "vertical"
+   },
+   "type": "frame",
+   "width": 32,
+   "height": 32
+  },
+  "as": "n_trig_i"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_trig_i"
+   },
+   "props": {
+    "fill": "#FFFFFF",
+    "fontSize": 14,
+    "fontStyle": "Bold",
+    "sizingH": "fill",
+    "sizingV": "fill",
+    "textAlign": "center",
+    "textAlignVertical": "middle"
+   },
+   "text": "W",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_trig_h"
+   },
+   "props": {
+    "fill": "#5B2333",
+    "fontSize": 15,
+    "fontStyle": "Bold",
+    "sizingH": "fill"
+   },
+   "text": "WhatsApp Message Received",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_trig"
+   },
+   "props": {
+    "fill": "#6B6259",
+    "fontSize": 12,
+    "sizingH": "fill"
+   },
+   "text": "Trigger \u2014 a customer messages PrimeHomes on WhatsApp.",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "row"
+   },
+   "name": "Node \u2014 AI Agent \u2014 Receptionist",
+   "props": {
+    "cornerRadius": 12,
+    "fill": "#FFFFFF",
+    "gap": 10,
+    "layout": "vertical",
+    "padding": 16
+   },
+   "type": "frame",
+   "x": 420,
+   "y": 200,
+   "width": 240,
+   "height": 150
+  },
+  "as": "n_agent"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_agent"
+   },
+   "name": "Node header",
+   "props": {
+    "crossAlign": "center",
+    "gap": 10,
+    "layout": "horizontal",
+    "sizingH": "fill",
+    "sizingV": "hug"
+   },
+   "type": "frame"
+  },
+  "as": "n_agent_h"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_agent_h"
+   },
+   "name": "Icon",
+   "props": {
+    "cornerRadius": 8,
+    "fill": "#5B2333",
+    "layout": "vertical"
+   },
+   "type": "frame",
+   "width": 32,
+   "height": 32
+  },
+  "as": "n_agent_i"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_agent_i"
+   },
+   "props": {
+    "fill": "#FFFFFF",
+    "fontSize": 13,
+    "fontStyle": "Bold",
+    "sizingH": "fill",
+    "sizingV": "fill",
+    "textAlign": "center",
+    "textAlignVertical": "middle"
+   },
+   "text": "AI",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_agent_h"
+   },
+   "props": {
+    "fill": "#5B2333",
+    "fontSize": 15,
+    "fontStyle": "Bold",
+    "sizingH": "fill"
+   },
+   "text": "AI Agent \u2014 Receptionist",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_agent"
+   },
+   "props": {
+    "fill": "#6B6259",
+    "fontSize": 12,
+    "sizingH": "fill"
+   },
+   "text": "Understands the enquiry and decides what to do next.",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "row"
+   },
+   "name": "Node \u2014 Get Listings",
+   "props": {
+    "cornerRadius": 12,
+    "fill": "#FFFFFF",
+    "gap": 8,
+    "layout": "vertical",
+    "padding": 14
+   },
+   "type": "frame",
+   "x": 760,
+   "y": 30,
+   "width": 240,
+   "height": 120
+  },
+  "as": "n_list"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_list"
+   },
+   "name": "Node header",
+   "props": {
+    "crossAlign": "center",
+    "gap": 10,
+    "layout": "horizontal",
+    "sizingH": "fill",
+    "sizingV": "hug"
+   },
+   "type": "frame"
+  },
+  "as": "n_list_h"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_list_h"
+   },
+   "name": "Icon",
+   "props": {
+    "cornerRadius": 8,
+    "fill": "#2F4858",
+    "layout": "vertical"
+   },
+   "type": "frame",
+   "width": 28,
+   "height": 28
+  },
+  "as": "n_list_i"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_list_i"
+   },
+   "props": {
+    "fill": "#FFFFFF",
+    "fontSize": 14,
+    "fontStyle": "Bold",
+    "sizingH": "fill",
+    "sizingV": "fill",
+    "textAlign": "center",
+    "textAlignVertical": "middle"
+   },
+   "text": "L",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_list_h"
+   },
+   "props": {
+    "fill": "#5B2333",
+    "fontSize": 14,
+    "fontStyle": "Bold",
+    "sizingH": "fill"
+   },
+   "text": "Get Listings",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_list"
+   },
+   "props": {
+    "fill": "#6B6259",
+    "fontSize": 12,
+    "sizingH": "fill"
+   },
+   "text": "Looks up matching homes and land, with GH\u20b5 prices.",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "row"
+   },
+   "name": "Node \u2014 Check Availability / Book Viewing",
+   "props": {
+    "cornerRadius": 12,
+    "fill": "#FFFFFF",
+    "gap": 8,
+    "layout": "vertical",
+    "padding": 14
+   },
+   "type": "frame",
+   "x": 760,
+   "y": 215,
+   "width": 240,
+   "height": 120
+  },
+  "as": "n_book"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_book"
+   },
+   "name": "Node header",
+   "props": {
+    "crossAlign": "center",
+    "gap": 10,
+    "layout": "horizontal",
+    "sizingH": "fill",
+    "sizingV": "hug"
+   },
+   "type": "frame"
+  },
+  "as": "n_book_h"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_book_h"
+   },
+   "name": "Icon",
+   "props": {
+    "cornerRadius": 8,
+    "fill": "#2F4858",
+    "layout": "vertical"
+   },
+   "type": "frame",
+   "width": 28,
+   "height": 28
+  },
+  "as": "n_book_i"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_book_i"
+   },
+   "props": {
+    "fill": "#FFFFFF",
+    "fontSize": 14,
+    "fontStyle": "Bold",
+    "sizingH": "fill",
+    "sizingV": "fill",
+    "textAlign": "center",
+    "textAlignVertical": "middle"
+   },
+   "text": "C",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_book_h"
+   },
+   "props": {
+    "fill": "#5B2333",
+    "fontSize": 14,
+    "fontStyle": "Bold",
+    "sizingH": "fill"
+   },
+   "text": "Check Availability / Book Viewing",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_book"
+   },
+   "props": {
+    "fill": "#6B6259",
+    "fontSize": 12,
+    "sizingH": "fill"
+   },
+   "text": "Offers days and times, then confirms the viewing.",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "row"
+   },
+   "name": "Node \u2014 Qualify Buyer",
+   "props": {
+    "cornerRadius": 12,
+    "fill": "#FFFFFF",
+    "gap": 8,
+    "layout": "vertical",
+    "padding": 14
+   },
+   "type": "frame",
+   "x": 760,
+   "y": 400,
+   "width": 240,
+   "height": 120
+  },
+  "as": "n_qual"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_qual"
+   },
+   "name": "Node header",
+   "props": {
+    "crossAlign": "center",
+    "gap": 10,
+    "layout": "horizontal",
+    "sizingH": "fill",
+    "sizingV": "hug"
+   },
+   "type": "frame"
+  },
+  "as": "n_qual_h"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_qual_h"
+   },
+   "name": "Icon",
+   "props": {
+    "cornerRadius": 8,
+    "fill": "#2F4858",
+    "layout": "vertical"
+   },
+   "type": "frame",
+   "width": 28,
+   "height": 28
+  },
+  "as": "n_qual_i"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_qual_i"
+   },
+   "props": {
+    "fill": "#FFFFFF",
+    "fontSize": 14,
+    "fontStyle": "Bold",
+    "sizingH": "fill",
+    "sizingV": "fill",
+    "textAlign": "center",
+    "textAlignVertical": "middle"
+   },
+   "text": "Q",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_qual_h"
+   },
+   "props": {
+    "fill": "#5B2333",
+    "fontSize": 14,
+    "fontStyle": "Bold",
+    "sizingH": "fill"
+   },
+   "text": "Qualify Buyer",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_qual"
+   },
+   "props": {
+    "fill": "#6B6259",
+    "fontSize": 12,
+    "sizingH": "fill"
+   },
+   "text": "Asks budget, location, and property type.",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "row"
+   },
+   "name": "Node \u2014 WhatsApp Reply",
+   "props": {
+    "cornerRadius": 12,
+    "fill": "#FFFFFF",
+    "gap": 10,
+    "layout": "vertical",
+    "padding": 16
+   },
+   "type": "frame",
+   "x": 1120,
+   "y": 200,
+   "width": 240,
+   "height": 150
+  },
+  "as": "n_reply"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_reply"
+   },
+   "name": "Node header",
+   "props": {
+    "crossAlign": "center",
+    "gap": 10,
+    "layout": "horizontal",
+    "sizingH": "fill",
+    "sizingV": "hug"
+   },
+   "type": "frame"
+  },
+  "as": "n_reply_h"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_reply_h"
+   },
+   "name": "Icon",
+   "props": {
+    "cornerRadius": 8,
+    "fill": "#25D366",
+    "layout": "vertical"
+   },
+   "type": "frame",
+   "width": 32,
+   "height": 32
+  },
+  "as": "n_reply_i"
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_reply_i"
+   },
+   "props": {
+    "fill": "#FFFFFF",
+    "fontSize": 14,
+    "fontStyle": "Bold",
+    "sizingH": "fill",
+    "sizingV": "fill",
+    "textAlign": "center",
+    "textAlignVertical": "middle"
+   },
+   "text": "W",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_reply_h"
+   },
+   "props": {
+    "fill": "#5B2333",
+    "fontSize": 15,
+    "fontStyle": "Bold",
+    "sizingH": "fill"
+   },
+   "text": "WhatsApp Reply",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "parent": {
+    "$ref": "n_reply"
+   },
+   "props": {
+    "fill": "#6B6259",
+    "fontSize": 12,
+    "sizingH": "fill"
+   },
+   "text": "Sends the answer, listing, or booking back in seconds.",
+   "type": "text"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn trigger\u2192agent",
+   "parent": {
+    "$ref": "row"
+   },
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "arrow",
+   "x": 320,
+   "y": 273,
+   "width": 100,
+   "height": 4
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn agent\u2192listings",
+   "parent": {
+    "$ref": "row"
+   },
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "arrow",
+   "x": 660,
+   "y": 90,
+   "width": 100,
+   "height": 185
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn agent\u2192booking",
+   "parent": {
+    "$ref": "row"
+   },
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "arrow",
+   "x": 660,
+   "y": 273,
+   "width": 100,
+   "height": 4
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn agent\u2192qualify",
+   "parent": {
+    "$ref": "row"
+   },
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "arrow",
+   "x": 660,
+   "y": 275,
+   "width": 100,
+   "height": 185
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn listings\u2192reply",
+   "parent": {
+    "$ref": "row"
+   },
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "arrow",
+   "x": 1000,
+   "y": 90,
+   "width": 120,
+   "height": 185
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn booking\u2192reply",
+   "parent": {
+    "$ref": "row"
+   },
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "arrow",
+   "x": 1000,
+   "y": 273,
+   "width": 120,
+   "height": 4
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn qualify\u2192reply",
+   "parent": {
+    "$ref": "row"
+   },
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "arrow",
+   "x": 1000,
+   "y": 275,
+   "width": 120,
+   "height": 185
+  }
+ }
+]

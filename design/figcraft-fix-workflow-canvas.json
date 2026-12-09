@@ -1,0 +1,139 @@
+[
+ {
+  "command": "edit.delete",
+  "params": {
+   "ids": [
+    93,
+    180,
+    182,
+    183,
+    185
+   ]
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "ids": [
+    142
+   ],
+   "fill": "#23272E"
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn agent\u2192listings",
+   "parent": 142,
+   "path": "M 0 185 C 50 185, 50 0, 100 0",
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "vector",
+   "x": 660,
+   "y": 90,
+   "width": 100,
+   "height": 185
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn agent\u2192qualify",
+   "parent": 142,
+   "path": "M 0 0 C 50 0, 50 185, 100 185",
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "vector",
+   "x": 660,
+   "y": 275,
+   "width": 100,
+   "height": 185
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn listings\u2192reply",
+   "parent": 142,
+   "path": "M 0 0 C 60 0, 60 185, 120 185",
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "vector",
+   "x": 1000,
+   "y": 90,
+   "width": 120,
+   "height": 185
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Conn qualify\u2192reply",
+   "parent": 142,
+   "path": "M 0 185 C 60 185, 60 0, 120 0",
+   "props": {
+    "stroke": "#8A919C",
+    "strokeWeight": 2
+   },
+   "type": "vector",
+   "x": 1000,
+   "y": 275,
+   "width": 120,
+   "height": 185
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Head \u2192listings",
+   "parent": 142,
+   "props": {
+    "fill": "#8A919C",
+    "fontSize": 20,
+    "fontStyle": "Bold"
+   },
+   "text": "\u203a",
+   "type": "text",
+   "x": 746,
+   "y": 79
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Head \u2192qualify",
+   "parent": 142,
+   "props": {
+    "fill": "#8A919C",
+    "fontSize": 20,
+    "fontStyle": "Bold"
+   },
+   "text": "\u203a",
+   "type": "text",
+   "x": 746,
+   "y": 449
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "name": "Head \u2192reply",
+   "parent": 142,
+   "props": {
+    "fill": "#8A919C",
+    "fontSize": 20,
+    "fontStyle": "Bold"
+   },
+   "text": "\u203a",
+   "type": "text",
+   "x": 1106,
+   "y": 264
+  }
+ }
+]
