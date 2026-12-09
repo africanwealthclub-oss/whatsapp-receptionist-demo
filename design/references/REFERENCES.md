@@ -269,3 +269,98 @@ Stripe table-first dashboard with an Attio AI-summary surface on every
 record; Linear quiet chrome, Plausible chart restraint and a Mercury-calm
 editorial voice — one shared page template across all six tabs, one hero
 number top-left, everything else numeric and tabular.
+
+---
+
+## Iteration 4 — User-sent SaaS dashboard designs (9 Dec 2026, /admin redesign)
+
+The user sent five dashboard design images (local files in
+`~/workspace/user/media_library/image/`, NOT copied into the repo — the
+GitHub push is text-only and the images stay in the media library).
+Patterns taken only — no numbers, names, prices, or layouts copied
+wholesale. All data stays the seeded enquiries (4 conversations, 3
+bookings, 19s avg first reply, 4.5/5 audit score, refs CR-2026-0147…
+0150, held reply Michael Okafor).
+
+### Winners (5) — applied to /admin
+
+#### W1 — "Niond" sales analytics dashboard ★ WINNER
+**File:** `Sales_Analytics_Dashboard_Design.jpg`
+**Pattern:** left sidebar with the user and Log Out at the bottom; pastel
+KPI cards (one soft colour per card); teal upgrade card; bar chart;
+"More Analysis" link rows; a data table; a right rail with a Daily
+Meeting card and a Team Member list.
+**Applied:** the whole app now sits in a white rounded container on a
+soft grey canvas; the four KPI cards are pastel tints (navy, cyan, amber,
+green), one per card, with Bookings made first as the north star; a
+"More analysis" card with three drill-down rows (inspection rate, held
+replies, follow-ups waiting); a right rail with a "Today's inspections"
+card and an Owner card; the sidebar ends with the owner (James) and a
+Log Out button.
+**Avoid:** copying its numbers, names, prices, or the upgrade upsell —
+our sidebar tip card is "How the receptionist is doing", not a paid plan.
+
+#### W2 — "hope" HR dashboard ★ WINNER
+**File:** `As_the_day_unwinds__let_s_ponder__can_a_well-designed_HR.jpg`
+**Pattern:** dark sidebar, "Welcome Back" greeting, top search bar, KPI
+cards with mini sparklines/bars, donut analytic view, calendar panel,
+meetings list, upgrade card in the sidebar.
+**Applied:** greeting header on Overview ("Good morning/afternoon/
+evening, James" + the real en-GB date + search); every KPI card now
+carries mini bars drawn from real numbers (per-day totals for
+conversations/bookings, seconds per enquiry for first reply, average
+audit per enquiry); a bookings calendar panel for the current month with
+today highlighted and a dot on every inspection day (computed from the
+enquiries' day labels); the sidebar tip card ("How the receptionist is
+doing").
+**Avoid:** the donut chart and the analytics-view panels — one chart only
+(Plausible restraint, iteration 3) still holds.
+
+#### W3 — "Zendenta" sales/clinic dashboard ★ WINNER
+**File:** `89649848826288968.jpg`
+**Pattern:** grouped sidebar sections, top summary cards, search + date
+filter + Export button, data table with status pills and EXPANDABLE rows
+showing bill detail sub-rows.
+**Applied:** the sidebar nav is now grouped (Main / Work / System);
+Conversations and Bookings tables gained a toolbar with search (filters
+the rows live), a date-range label ("Last 7 days") and a working Export
+CSV button that downloads the current filtered rows; expandable rows
+and status pills were already there and are kept.
+**Avoid:** copying its reservation/billing content — the rows are our
+enquiries and bookings only.
+
+#### W4 — "CloseCRM" billing/settings dashboard ★ WINNER
+**File:** `CRM_Billing_Dashboard_UI_Design_for_SaaS_Applications.jpg`
+**Pattern:** plan card with price, payment method card, credit-usage
+progress bars, billing info card, invoice history table with status
+pills and download actions.
+**Applied:** "This week" usage progress bars on Overview (conversations
+answered, inspections booked, replies passed audit — shares of the
+week's enquiries, no money); a "Receptionist status" card on the
+Settings tab (Online — answering now, with this week's counts, reply
+style and areas); the Bookings table follows the invoice-history
+pattern (reference, customer, service, day & time, audit, status, View
+action).
+**Avoid:** any price, plan tier, payment method or invoice amount — the
+product page carries no prices, and the status card carries none either.
+
+#### W5 — "Finexy" finance dashboard ★ WINNER
+**File:** `227291112443172973.jpg`
+**Pattern:** top tab nav, "Good morning" greeting header, currency/wallet
+cards, accent-colour KPI cards, profit/loss bar chart, spending-limit
+progress bar, cards row, recent activities table with status pills.
+**Applied:** the greeting header with the real date; the Overview
+"Recent activities" table (latest conversations with status pills);
+follow-up progress bars — one in the Needs attention card on Overview
+and one at the top of the Follow-ups tab ("2 of 4 enquiries waiting").
+**Avoid:** wallet/currency cards and the profit/loss chart — no money
+anywhere in this product; the progress bar tracks follow-ups, not
+spending.
+
+### Chosen direction (iteration 4, 2 lines)
+Niond pastel KPIs and right rail on a soft grey canvas, hope's greeting +
+sparklines + calendar, Zendenta's grouped sidebar and searchable
+exportable tables, CloseCRM's usage bars and status card (no prices),
+Finexy's greeting and follow-up progress — all on the iteration-3
+table-first, one-chart, one-template skeleton, with every number traced
+to the seeded enquiries.

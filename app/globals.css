@@ -7,6 +7,12 @@
   --color-cyan: #29b6e8;
   --color-amber: #f59e0b;
   --color-base: #f7fafc;
+  --color-canvas: #edf0f3;
+  /* Pastel KPI tints (Niond pattern): one soft tint per card */
+  --color-tint-navy: #e8eff7;
+  --color-tint-cyan: #e3f5fd;
+  --color-tint-amber: #fdf3df;
+  --color-tint-green: #e6f4ec;
   --color-ink: #14232e;
   --color-muted: #5b6b78;
   --color-line: #e2e8f0;
