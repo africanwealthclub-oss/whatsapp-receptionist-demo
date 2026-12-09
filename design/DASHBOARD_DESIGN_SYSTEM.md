@@ -32,6 +32,16 @@ When this workflow is reused for another dashboard, swap this section for
 that client's own brand kit — same structure, their colours, their fonts,
 their logo. Never carry Nosyra's tokens into a client's dashboard.
 
+**Brand name (iteration 7):** the dashboard chrome is named for the client
+brand, never for Nosyra. The sidebar header shows the client logo
+(`public/crown-roofing-logo.svg` — in an off-white tile on the dark
+sidebar, directly on light backgrounds) + the word "Receptionist", i.e.
+"Crown Roofing Receptionist". The same name is used in the /customer
+portal header and in the browser tab titles. Nosyra's name stays on the
+marketing homepage only — never in dashboard or portal chrome, never in
+the tab title. Export filenames use the brand slug too
+(`crown-roofing-conversations.csv`).
+
 Typography: Oswald for headlines, Inter for body (per the client brand kit).
 No product prices anywhere on a dashboard. No WhatsApp / SMS wording on a
 live-chat-only product.
@@ -55,7 +65,13 @@ KPI grid is 4-across from `md` breakpoint.
 
 - Sidebar navigation is a simple vertical `<ul>`, one item per line.
 - Small plain uppercase section headings (Main / Work / System) — not boxes.
-- No card-style blocks. The tip/help area is plain text under a divider.
+- **Grouped dropdowns (iteration 7):** each group is a collapsible
+  dropdown — the group header shows with a small chevron, its links are
+  hidden until the group is opened, so the sidebar never overflows. Only
+  one group is open at a time; the group holding the current tab is always
+  opened for you. The chevron rotates 180° when its group is open.
+- No card-style blocks. The tip/help area is plain text under a divider
+  (clamped to 2 lines, so the sidebar fits a short viewport).
 - Every item has a small 14px stroke icon next to its label
   (Overview = grid, Conversations = chat, Bookings = calendar,
   Activities = list, Calendar = calendar-day, Audit & QA = shield-check,
@@ -64,18 +80,25 @@ KPI grid is 4-across from `md` breakpoint.
   Do not hand-roll inline SVGs for nav icons — the library keeps them
   consistent and the sidebar stays a plain list.
 
-## 4. Overview page — summary only
+## 4. Overview page — summary only, icons and stats
 
 Overview carries NO full details. It shows only:
 
 1. Greeting header ("Good morning/afternoon/evening, {name}" + real date)
-2. KPI cards (pastel, one tint each)
-3. Exactly one chart
-4. A short AI summary with a suggested next action
+2. KPI cards — **icon + big stat + tiny label only** (iteration 7): one
+   small icon in a tile, the big number, the label, and a "View all →"
+   link. No descriptive sublines, no sparklines, no paragraph text.
+3. A few compact **summary tables** — small rows, numbers, status pills
+   (e.g. Latest conversations, Next inspections). Desktop/tablet only;
+   hidden on phones, where the detail lives on the tabs.
+4. Exactly one chart, in a flexible-height card that shrinks to fit
+5. An AI summary of **at most one short line**: the suggested next action
+   only ("Next: …"), plus its links. No summary paragraph — the numbers
+   already live in the KPIs.
 
-No full tables, no full transcripts, no calendar, no walkthrough, no audit
-detail, no long lists on Overview. Every card links out with "View all →"
-to the page that holds the full detail.
+No paragraph text on Overview at all. No full tables, no full transcripts,
+no calendar, no walkthrough, no audit detail, no long lists. Every card
+links out with "View all →" to the page that holds the full detail.
 
 ## 5. Tables and lists
 
@@ -87,9 +110,11 @@ to the page that holds the full detail.
 - Detail opens in a modal dialog (shadcn/ui Dialog): a row opens the full
   detail — transcript, audit, held reply, timeline — in a centred popup.
   The page behind never moves and the modal scrolls internally.
-- **Pagination:** every long list shows a small page size (5 rows per page)
-  with Previous / Next buttons and page numbers ("Page 1 of 2", "Next →").
-  No single page carries the whole list.
+- **Pagination:** every long list shows a small page size (5 rows per page
+  on desktop, **3 rows per page on narrow phones** below 640px width —
+  iteration 7, because a 5-row table does not fit a ~640px-tall phone
+  screen) with Previous / Next buttons and page numbers ("Page 1 of 2",
+  "Next →"). No single page carries the whole list.
 - Search + Export CSV on Conversations and Bookings tables.
 - Lower-priority columns hide on narrow screens (e.g. Need below `md`,
   Inspection/Service below `lg`, Summary below `lg` on Recent activities,
@@ -139,17 +164,41 @@ down**. Anything that would push a page taller than the viewport gets
 paginated to a next page, moved to another page, or clipped — never
 scrolled. Verify per tab/page: page height ≤ viewport height.
 
+**Short viewports (iteration 7):** the iteration-6 probe used a 900px-tall
+viewport, but the user's laptop is 1365×768 — after Chrome UI and the
+Windows taskbar the real viewport is only ~640px tall. The layout must
+fit the SHORTER viewport: use flexible heights (flex column, `min-h-0`,
+a chart that shrinks) so content adapts to viewport height instead of
+assuming 900px. Probe at BOTH 900px and ~640px viewport heights. The
+signed-in layout is a full-height flex column at EVERY width (outer
+container `h-dvh`, white card `flex-1 min-h-0`, content column
+`overflow-hidden`); each tab is a `flex-1 min-h-0` section with
+`overflow-y-auto` only as a safety valve — the page itself never
+scrolls, and the probe must report internal scrolling too. Target: 0
+internal-scroll combos, not just 0 page-overflow combos. Page size is 3
+rows below `lg` (1024px) and 5 at `lg` and up; the `PageHeader`
+description is hidden below `lg`; the Calendar grid goes side-by-side
+from `md`; Overview summary tables are hidden below `lg` (3rd row
+`xl`-only); the chart minimum is 100px.
+
+**Fixed content header (iteration 7):** the content-area header (greeting
++ date row on Overview, page title + description on the other tabs) is
+fixed/sticky — it stays pinned at the top of the content area
+(`sticky top-0`, same background as the content) and never moves or gets
+pushed off, even if a section ever scrolls internally.
+
 ## 9. Responsive breakpoints
 
 | Width | Layout |
 |---|---|
-| Desktop (≥1024px) | Sidebar + content + right rail |
-| Tablet (768–1023px) | Right rail stacks below content |
+| Desktop (≥1024px) | Sidebar + content (no right rail — its cards moved to Calendar / Activities) |
+| Tablet (768–1023px) | Sidebar + content, single column |
 | Phone (<768px) | Single column; nav wraps into a clean list (no swipe strip); KPI cards 2-per-row; wide tables scroll inside their cards; page never scrolls sideways |
 
-Probe widths to check every time: 1440 / 1024 / 768 / 390px, every tab,
-detail rows expanded. Target: 0 horizontal-overflow combos and every page
-fitting in one viewport height.
+Probe widths to check every time: 1440 / 1365 / 1024 / 768 / 390px, every
+tab, detail rows expanded — at BOTH 900px and ~640px viewport heights.
+Target: 0 horizontal-overflow combos and every page fitting in one
+viewport height with no internal section scrolling.
 
 ## 10. Frameworks
 
@@ -209,10 +258,20 @@ Never copy their numbers, names, or prices — only layout and patterns.
 - [ ] Local build passes
 - [ ] Home / admin / customer return 200 live
 - [ ] Zero WhatsApp / SMS / sample wording in served HTML
-- [ ] Headless probe at 1440 / 1024 / 768 / 390px: 0 horizontal-overflow combos
-- [ ] Every tab/page height ≤ viewport height (no scroll down)
-- [ ] Pagination works (Previous / Next, page numbers)
-- [ ] Overview shows summary only, with "View all →" links
+- [ ] Headless probe at 1440 / 1365 / 1024 / 768 / 390px, at 900px AND
+  ~640px viewport heights: 0 horizontal-overflow combos
+- [ ] Every tab/page height ≤ viewport height (no scroll down), and no
+  section scrolling internally either
+- [ ] Pagination works (Previous / Next, page numbers); 3 rows/page on
+  narrow phones, 5 on desktop
+- [ ] Overview shows icons + stats only, one-line AI summary, a few
+  summary tables, no paragraph text, with "View all →" links
+- [ ] Sidebar groups collapse/expand with chevrons; current tab's group
+  always open; sidebar fits a 640px-tall viewport
+- [ ] Content header is fixed/sticky at the top of the content area
+- [ ] Dashboard and portal chrome named for the client brand
+  ("Crown Roofing Receptionist"), logo in the header, zero "Nosyra
+  Receptionist" in the admin served code
 - [ ] Modal opens from every row with full transcript, audit and timeline; page height unchanged while open
 - [ ] Links everywhere: row names, KPI cards, summary links, modal cross-links, Settings rows
 - [ ] Sidebar is a plain list with small icons
