@@ -1,6 +1,10 @@
 @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap");
 @import "tailwindcss";
 
+/* Tremor classes live in node_modules — Tailwind v4 does not scan
+   node_modules by default, so point it at the Tremor dist explicitly. */
+@source "../node_modules/@tremor/react/dist/**/*.{js,ts,jsx,tsx}";
+
 @theme {
   --color-navy: #16324f;
   --color-navy-deep: #0e2233;
@@ -26,6 +30,93 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
   --font-crown: "Oswald", "Arial Narrow", sans-serif;
+
+  /* Crown Roofing Co. — client brand tokens (dashboard only).
+     Deeper slate for the sidebar; pastel tints from the Crown palette. */
+  --color-crown-deep: #17191c;
+  --color-tint-slate: #e9ebed;
+  --color-tint-brick: #f9e9e3;
+
+  /* shadcn/ui theme vars (Crown values — shadcn components are used
+     only in /admin). Names that would collide with existing tokens
+     (--color-muted, --color-border) are deliberately NOT defined here;
+     the ui components use border-line / text-muted explicitly instead. */
+  --color-background: #ffffff;
+  --color-foreground: #14232e;
+  --color-card: #ffffff;
+  --color-card-foreground: #14232e;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #14232e;
+  --color-primary: #22262b;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f7f4ef;
+  --color-secondary-foreground: #22262b;
+  --color-accent: #f7f4ef;
+  --color-accent-foreground: #22262b;
+  --color-destructive: #b3402a;
+  --color-destructive-foreground: #ffffff;
+  --color-input: #e2e8f0;
+  --color-ring: #e9a426;
+  --color-muted-foreground: #6b7280;
+  --radius-lg: 0.5rem;
+  --radius-md: calc(0.5rem - 2px);
+  --radius-sm: calc(0.5rem - 4px);
+
+  /* Tremor theme tokens (Tailwind v4 CSS-first equivalent of Tremor's
+     v3 tailwind.config). Brand scale is mapped to the Crown palette:
+     DEFAULT slate, subtle amber — so Tremor's default brand colour is
+     the client brand, not Tremor blue. */
+  --color-tremor-brand-faint: #f7f4ef;
+  --color-tremor-brand-muted: #d9dee2;
+  --color-tremor-brand-subtle: #e9a426;
+  --color-tremor-brand: #22262b;
+  --color-tremor-brand-emphasis: #17191c;
+  --color-tremor-brand-inverted: #ffffff;
+  --color-tremor-background-muted: #f9fafb;
+  --color-tremor-background-subtle: #f3f4f6;
+  --color-tremor-background: #ffffff;
+  --color-tremor-background-emphasis: #374151;
+  --color-tremor-border: #e2e8f0;
+  --color-tremor-ring: #e2e8f0;
+  --color-tremor-content-subtle: #9ca3af;
+  --color-tremor-content: #6b7280;
+  --color-tremor-content-emphasis: #374151;
+  --color-tremor-content-strong: #111827;
+  --color-tremor-content-inverted: #ffffff;
+  --color-dark-tremor-brand-faint: #17191c;
+  --color-dark-tremor-brand-muted: #22262b;
+  --color-dark-tremor-brand-subtle: #3a3f45;
+  --color-dark-tremor-brand: #e9a426;
+  --color-dark-tremor-brand-emphasis: #f7f4ef;
+  --color-dark-tremor-brand-inverted: #17191c;
+  --color-dark-tremor-background-muted: #17191c;
+  --color-dark-tremor-background-subtle: #1f2937;
+  --color-dark-tremor-background: #1a1d20;
+  --color-dark-tremor-background-emphasis: #d1d5db;
+  --color-dark-tremor-border: #1f2937;
+  --color-dark-tremor-ring: #1f2937;
+  --color-dark-tremor-content-subtle: #4b5563;
+  --color-dark-tremor-content: #6b7280;
+  --color-dark-tremor-content-emphasis: #e5e7eb;
+  --color-dark-tremor-content-strong: #f9fafb;
+  --color-dark-tremor-content-inverted: #17191c;
+  --text-tremor-label: 0.75rem;
+  --text-tremor-label--line-height: 1rem;
+  --text-tremor-default: 0.875rem;
+  --text-tremor-default--line-height: 1.25rem;
+  --text-tremor-title: 1.125rem;
+  --text-tremor-title--line-height: 1.75rem;
+  --text-tremor-metric: 1.875rem;
+  --text-tremor-metric--line-height: 2.25rem;
+  --shadow-tremor-input: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-tremor-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-tremor-dropdown: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-dark-tremor-input: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-dark-tremor-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-dark-tremor-dropdown: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --radius-tremor-small: 0.375rem;
+  --radius-tremor-default: 0.5rem;
+  --radius-tremor-full: 9999px;
 }
 
 html {
@@ -59,6 +150,16 @@ textarea:focus-visible {
 ::selection {
   background: var(--color-cyan);
   color: var(--color-navy-deep);
+}
+
+/* Client-brand chrome inside /admin: amber focus ring and selection,
+   so no Nosyra cyan appears in the client dashboard. */
+main[data-brand="crown"] :focus-visible {
+  outline-color: var(--color-crown-amber);
+}
+main[data-brand="crown"] ::selection {
+  background: var(--color-crown-amber);
+  color: var(--color-crown-deep);
 }
 
 body {
