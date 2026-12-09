@@ -1,83 +1,151 @@
-// n8n-style workflow canvas: dark dotted canvas, node cards connected by
-// curved SVG lines with arrowheads — visitor → receptionist → tools →
-// booking confirmed + handover to the owner.
+// n8n-style workflow canvas: dark dotted canvas, five labelled lanes —
+// Intake, The Brain (strict rules), Gates (deterministic), Reply Audit,
+// Handover & Follow-up. This is a strict, smart receptionist system,
+// not a simple chat flow: the agent answers only from business data,
+// bookings need written confirmation plus a real calendar write, and
+// every reply is guardrail-checked before it is sent.
 
-interface NodeDef {
+interface LaneDef {
   id: string;
-  label: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  icon: string;
-  iconBg: string;
-  title: string;
-  sub: string;
+  num: string;
+  name: string;
+  purpose: string;
+  accent: string;
+  nodes: { icon: string; iconBg: string; title: string; sub: string }[];
 }
 
 const W = 1160;
-const H = 520;
+const H = 672;
 
-const NODES: NodeDef[] = [
+const LANES: LaneDef[] = [
   {
-    id: "trigger",
-    label: "Trigger",
-    x: 20, y: 185, w: 220, h: 150,
-    icon: "V", iconBg: "#29B6E8",
-    title: "Website Visitor",
-    sub: "Trigger — a visitor opens the live chat on the business website.",
+    id: "intake",
+    num: "Lane 1",
+    name: "Intake",
+    purpose: "Every enquiry starts here",
+    accent: "#29B6E8",
+    nodes: [
+      {
+        icon: "V", iconBg: "#29B6E8",
+        title: "Website visitor message",
+        sub: "A visitor opens the live chat on the business website.",
+      },
+      {
+        icon: "!", iconBg: "#29B6E8",
+        title: "Intent + urgency detection",
+        sub: "Leaking roof emergency, a quote, or a general question — sorted in seconds.",
+      },
+      {
+        icon: "D", iconBg: "#29B6E8",
+        title: "Visitor details captured",
+        sub: "Name, postcode and the roof problem, taken in the chat.",
+      },
+    ],
   },
   {
-    id: "agent",
-    label: "Receptionist",
-    x: 320, y: 185, w: 220, h: 150,
-    icon: "S", iconBg: "#16324F",
-    title: "Live Chat Receptionist",
-    sub: "Sarah greets the visitor, understands the enquiry and decides what to do next.",
+    id: "brain",
+    num: "Lane 2",
+    name: "The Brain",
+    purpose: "Strict rules, not guesswork",
+    accent: "#7FB3D5",
+    nodes: [
+      {
+        icon: "S", iconBg: "#16324F",
+        title: "Receptionist agent",
+        sub: "Sarah answers only from the business's real data: services, prices, areas.",
+      },
+      {
+        icon: "✕", iconBg: "#16324F",
+        title: "Hard rule: never invent",
+        sub: "No invented price, time slot or availability. If she does not know, she says so.",
+      },
+      {
+        icon: "J", iconBg: "#16324F",
+        title: "Checks with the owner",
+        sub: "Anything outside the script goes to James in the same thread.",
+      },
+    ],
   },
   {
-    id: "services",
-    label: "Tool",
-    x: 620, y: 20, w: 220, h: 120,
-    icon: "£", iconBg: "#0E2233",
-    title: "Get Services",
-    sub: "Looks up matching services with £ prices from the business data.",
+    id: "gates",
+    num: "Lane 3",
+    name: "Gates",
+    purpose: "Decided by the system, not the agent",
+    accent: "#E9A426",
+    nodes: [
+      {
+        icon: "✓", iconBg: "#B7791F",
+        title: "Pre-action authorisation",
+        sub: "Nothing is booked or quoted until the gate allows it.",
+      },
+      {
+        icon: "✎", iconBg: "#B7791F",
+        title: "Customer confirms in writing",
+        sub: "Sarah proposes a day and time; the customer replies to confirm.",
+      },
+      {
+        icon: "C", iconBg: "#B7791F",
+        title: "Calendar write + reference",
+        sub: "No booking exists until the calendar writes it — the confirmation quotes the reference it returns.",
+      },
+    ],
   },
   {
-    id: "booking",
-    label: "Tool",
-    x: 620, y: 200, w: 220, h: 120,
-    icon: "C", iconBg: "#0E2233",
-    title: "Book Inspection",
-    sub: "Offers days and times, then confirms the inspection.",
+    id: "audit",
+    num: "Lane 4",
+    name: "Reply Audit",
+    purpose: "Checked before it is sent",
+    accent: "#B3402A",
+    nodes: [
+      {
+        icon: "✓", iconBg: "#B3402A",
+        title: "Guardrail check",
+        sub: "Every reply is checked before it reaches the customer: facts, tone, promises.",
+      },
+      {
+        icon: "⏸", iconBg: "#B3402A",
+        title: "Held for human review",
+        sub: "Low-confidence or flagged replies are held — never sent — until James approves them.",
+      },
+      {
+        icon: "★", iconBg: "#B3402A",
+        title: "Every conversation scored",
+        sub: "Resolution, accuracy, tone and handover — scored against a written rubric.",
+      },
+    ],
   },
   {
-    id: "qualify",
-    label: "Tool",
-    x: 620, y: 380, w: 220, h: 120,
-    icon: "Q", iconBg: "#0E2233",
-    title: "Qualify Job",
-    sub: "Asks roof type, area, and how urgent the job is.",
-  },
-  {
-    id: "reply",
-    label: "Confirmed",
-    x: 940, y: 185, w: 220, h: 150,
-    icon: "✓", iconBg: "#1E7A4C",
-    title: "Booking Confirmed + Handover to Owner",
-    sub: "The inspection is confirmed and the enquiry lands in the owner's inbox.",
+    id: "handover",
+    num: "Lane 5",
+    name: "Handover & Follow-up",
+    purpose: "You stay in control",
+    accent: "#1E7A4C",
+    nodes: [
+      {
+        icon: "⇄", iconBg: "#1E7A4C",
+        title: "Human takeover in-thread",
+        sub: "You or the customer can take over at any point — the full conversation comes with it.",
+      },
+      {
+        icon: "!", iconBg: "#1E7A4C",
+        title: "Owner alerts",
+        sub: "Emergencies and new bookings alert the owner straight away.",
+      },
+      {
+        icon: "↻", iconBg: "#1E7A4C",
+        title: "Follow-up chases quiet quotes",
+        sub: "Quotes that go quiet get a polite follow-up, so no job is lost.",
+      },
+    ],
   },
 ];
 
-const PATHS = [
-  "M 240 260 L 320 260",
-  "M 540 260 C 580 260, 580 80, 620 80",
-  "M 540 260 L 620 260",
-  "M 540 260 C 580 260, 580 440, 620 440",
-  "M 840 80 C 890 80, 890 260, 940 260",
-  "M 840 260 L 940 260",
-  "M 840 440 C 890 440, 890 260, 940 260",
-];
+const LANE_TOP = 8;
+const LANE_H = 128;
+const LANE_GAP = 4;
+const NODE_X = [190, 490, 790];
+const NODE_W = 280;
+const NODE_H = 104;
 
 export default function WorkflowCanvas() {
   return (
@@ -112,31 +180,61 @@ export default function WorkflowCanvas() {
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C" />
               </marker>
             </defs>
-            {PATHS.map((d) => (
-              <path key={d} d={d} stroke="#8A919C" strokeWidth="2" markerEnd="url(#wf-arrow)" />
-            ))}
+            {LANES.map((lane, li) => {
+              const cy = LANE_TOP + li * (LANE_H + LANE_GAP) + 12 + NODE_H / 2;
+              return (
+                <g key={lane.id}>
+                  <path d={`M ${NODE_X[0] + NODE_W} ${cy} L ${NODE_X[1]} ${cy}`} stroke="#8A919C" strokeWidth="2" markerEnd="url(#wf-arrow)" />
+                  <path d={`M ${NODE_X[1] + NODE_W} ${cy} L ${NODE_X[2]} ${cy}`} stroke="#8A919C" strokeWidth="2" markerEnd="url(#wf-arrow)" />
+                </g>
+              );
+            })}
           </svg>
 
-          {NODES.map((n) => (
-            <div
-              key={n.id}
-              className="absolute rounded-xl border border-line bg-white p-4 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
-              style={{ left: n.x, top: n.y, width: n.w, height: n.h }}
-              title={n.sub}
-            >
-              <p className="text-[10px] font-bold tracking-widest text-muted uppercase">{n.label}</p>
-              <div className="mt-1.5 flex items-start gap-2.5">
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white"
-                  style={{ backgroundColor: n.iconBg }}
+          {LANES.map((lane, li) => {
+            const top = LANE_TOP + li * (LANE_H + LANE_GAP);
+            return (
+              <div key={lane.id}>
+                <div
+                  className="absolute rounded-2xl"
+                  style={{
+                    left: 8,
+                    top,
+                    width: W - 16,
+                    height: LANE_H,
+                    backgroundColor: li % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.06)",
+                  }}
+                />
+                <div
+                  className="absolute flex flex-col justify-center rounded-xl px-3 py-2"
+                  style={{ left: 16, top: top + 12, width: 150, height: NODE_H, borderLeft: `4px solid ${lane.accent}` }}
                 >
-                  {n.icon}
-                </span>
-                <span className="text-[15px] leading-tight font-bold text-navy">{n.title}</span>
+                  <p className="text-[10px] font-bold tracking-widest text-white/50 uppercase">{lane.num}</p>
+                  <p className="mt-0.5 text-sm leading-tight font-bold text-white">{lane.name}</p>
+                  <p className="mt-1 text-[11px] leading-snug text-white/60">{lane.purpose}</p>
+                </div>
+                {lane.nodes.map((n, ni) => (
+                  <div
+                    key={n.title}
+                    className="absolute rounded-xl border border-line bg-white p-3 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
+                    style={{ left: NODE_X[ni], top: top + 12, width: NODE_W, height: NODE_H }}
+                    title={n.sub}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <span
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white"
+                        style={{ backgroundColor: n.iconBg }}
+                      >
+                        {n.icon}
+                      </span>
+                      <span className="text-[14px] leading-tight font-bold text-navy">{n.title}</span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-snug text-muted">{n.sub}</p>
+                  </div>
+                ))}
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-muted">{n.sub}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
       <p className="mt-3 text-center text-xs text-muted sm:hidden">

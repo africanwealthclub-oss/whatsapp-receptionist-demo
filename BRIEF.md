@@ -24,8 +24,13 @@ Areas covered: Leeds, Bradford, Huddersfield, Halifax, York, Harrogate.
 - Guttering & downpipes — from £350 (new gutter systems typically £450–£720)
 - Flat roof replacement — from £1,800 (garage flat roofs £800–£1,195; semi-detached flat roofs £2,500–£6,000)
 - Full re-roof — from £5,500 (semi-detached re-roofs typically £5,000–£8,000)
-- Chimney & flashing repairs — from £280 (lead flashing around a chimney £280–£500)
 - Roof inspection & report — from £95
+
+Chimney and flashing work deliberately has NO price in the list — that is
+the strictness the workflow demonstrates: when a visitor asks what a
+chimney repair costs, Sarah says she does not know and brings James in
+rather than inventing a figure (see "Chat flow" and "Workflow redesign"
+below).
 
 No Nosyra prices anywhere on the page. No product pricing anywhere.
 
@@ -80,23 +85,35 @@ Crown headlines use **Oswald** (600/700, uppercase, tight letter-spacing); Crown
 1. **Header** — "Nosyra" text wordmark + "Receptionist" mark, nav (See it working, How it works, Workflow, Owner inbox), "Chat now" CTA.
 2. **Hero** — headline "Every visitor answered in seconds." Subhead: the receptionist for your website — greets every visitor, qualifies them, books the appointment, and hands over to you, like a real person. CTAs "Try the live chat" + "See how it works". Roofing photo (Pexels 33404248) on the right with a caption card quoting Sarah's chat line.
 3. **See it working — Crown Roofing Co** — the live example: Crown logo, services grid with £ prices, areas covered, and the working live-chat widget (inline, Crown colours/fonts). The widget is Sarah at Crown Roofing Co. Floating launcher button (bottom-right, opens the same chat as a panel) is also live on every page.
-4. **How it works** — 3 steps: (1) Add one embed script to your website → (2) The receptionist answers in seconds, qualifies, and books → (3) The enquiry lands in your inbox and hands over to you. No phone numbers as a channel, no WhatsApp Cloud API, no SMS.
-5. **Workflow canvas (n8n style)** — dark dotted canvas, node cards: Website Visitor → Live Chat Receptionist → tools (Get Services, Book Inspection, Qualify Job) → Booking Confirmed + Handover to Owner.
+4. **How it works** — 4 steps: (1) Add one embed script to your website → (2) Sarah answers only from your real data — if she doesn't know, she says so, never guesses → (3) Nothing is booked until you confirm it in writing, and the booking is only created when the calendar writes it, with the booking reference the calendar returns → (4) Every reply is checked before it is sent; anything unsure goes to you, and every conversation is scored. No phone numbers as a channel, no WhatsApp Cloud API, no SMS.
+5. **Workflow canvas (n8n style)** — dark dotted canvas, five labelled lanes (see "Workflow redesign" below): Intake → The Brain (strict rules) → Gates (deterministic) → Reply Audit → Handover & Follow-up. Under the canvas, a tools band names how it is built in plain language: n8n (AI Agent + Guardrails nodes, human-review step), a real calendar, and a reply audit (LLM judge) scoring every reply against a written rubric.
 6. **What the owner sees** — preview strip of the owner inbox (links to `/admin`).
 7. **Customer view** — preview + link to `/customer` (enquiry status + inspection confirmation timeline).
 8. **Footer** — Nosyra Digital: www.nosyradigital.com.ng · info@nosyradigital.com.ng · +234 705 846 6586. Links to owner inbox and customer view.
 
 ### Owner `/admin`
 
-Sign-in (email + password; credentials in the handover report only, never on the page). Inbox of enquiries captured by the chat (from localStorage): visitor name, phone, issue, urgency, roof type, area, service, inspection day/time, status actions (New → Contacted → Inspection booked). KPIs: total enquiries, new, inspections booked. Seeded with plausible enquiries so the inbox works before anyone chats.
+Sign-in (email + password; credentials in the handover report only, never on the page). Inbox of enquiries captured by the chat (from localStorage): visitor name, phone, booking reference, issue, urgency, roof type, area, service, inspection day/time, status actions (New → Contacted → Inspection booked). KPIs: total enquiries, new, inspections booked, held for review. Seeded with plausible enquiries so the inbox works before anyone chats. **Reply audit view** (below the inbox, and previewed on the sign-in screen): every conversation scored on resolution, accuracy, tone and handover (1–5), with flagged replies held for review — one seeded reply is held (it quoted a chimney price that is not in the price list) and the reply actually sent is shown.
 
 ### Customer `/customer`
 
-Sign-in with the name + mobile number used when booking (matches an enquiry in localStorage). Shows the visitor's own enquiry: status, inspection confirmation, and what happens next, as a timeline (Enquiry received → Team contacted you → Inspection booked).
+Sign-in with the name + mobile number used when booking (matches an enquiry in localStorage). Shows the visitor's own enquiry: status, inspection confirmation with the booking reference, and what happens next, as a timeline (Enquiry received → Team contacted you → Inspection booked).
 
 ## Chat flow (lib/chat.ts — rewritten for roofing)
 
-Greeting (Sarah) → what's wrong (leak / quote / book an inspection) → triage (urgent leak vs. routine quote: is water coming in now?) → roof type (pitched tile / slate / flat / felt) → area (Leeds / Bradford / Huddersfield / Halifax / York) → book inspection (day + time via date-picker chips) → name → phone → booking summary + handover to James in-thread. Direct price questions answered only from the services data; anything outside the script hands over to the team, never invents an answer. Rich message cards for services in-chat. Typing-indicator pauses between replies (~1s).
+Greeting (Sarah) → what's wrong (leak / quote / book an inspection) → triage (urgent leak vs. routine quote: is water coming in now?) → roof type (pitched tile / slate / flat / felt) → area (Leeds / Bradford / Huddersfield / Halifax / York) → book inspection (day + time via date-picker chips) → name → phone → **confirmation gate** (Sarah proposes the booking; the customer confirms in writing — "Yes, book it" — and only then is the booking created, quoting the booking reference the calendar returns, e.g. CR-2026-0147) → booking summary + handover to James in-thread. Direct price questions answered only from the services data; anything outside the script hands over to the team, never invents an answer. **Strictness moment:** ask "How much is a chimney repair?" (a quick-reply chip and a "Things to try" prompt) — chimney work has no price in the services data, so Sarah says she does not have a price and will not guess, and offers to bring James in. Rich message cards for services in-chat. Typing-indicator pauses between replies (~1s).
+
+## Workflow redesign (9 Dec 2026 — replaces the old 6-node straight line)
+
+The product is a strict, smart receptionist system, not an ordinary chat flow. The canvas (`components/WorkflowCanvas.tsx`) is now five labelled lanes on the dark dotted canvas:
+
+- **Lane 1 — Intake:** website visitor message → intent + urgency detection (emergency leak vs. quote vs. general) → visitor details captured (name, postcode, roof problem).
+- **Lane 2 — The Brain (strict rules):** the receptionist agent answers ONLY from the business's real data (services, prices, areas). Hard rules: never invent a price, a time slot, or an availability; if it does not know, it says so and checks with the owner — never guesses.
+- **Lane 3 — Gates (deterministic — the agent does not decide these):** pre-action authorisation before any booking or quote is created; the agent proposes a date and time, the customer confirms in writing, and the booking is only created after a real calendar write succeeds — the confirmation quotes the booking reference returned by the calendar, never words the model made up. No double-booking, no booking that was never written down.
+- **Lane 4 — Reply Audit (what makes it more than a chat flow):** every reply passes a guardrail check BEFORE it reaches the customer — facts checked against business data, tone checked against the brand voice, policy checked (no invented offers, no promises the business cannot keep). Low-confidence or flagged replies are held for human review instead of being sent. Every completed conversation is scored on four axes — resolution, accuracy, tone, handover correctness — and the owner gets an audit view in `/admin` showing scores and flagged replies (`lib/audit.ts`).
+- **Lane 5 — Handover & Follow-up:** human takeover inside the same thread at any point (customer asks, emergency, or the agent is unsure), with the full conversation handed to the owner; automated follow-up that chases quiet quotes; owner alerts for emergencies and bookings.
+
+**Tools named on the page (how it is built, in plain language):** n8n for the workflow (AI Agent node, Guardrails node, human-review step), calendar for real availability, and an LLM-judge audit layer that scores every reply against a written rubric. No jargon dumps.
 
 ## Photos (Phase 4)
 
@@ -107,9 +124,9 @@ Greeting (Sarah) → what's wrong (leak / quote / book an inspection) → triage
 
 ## Flows
 
-- Chat: greet → issue → urgency triage → roof type → area → inspection booking (day/time chips) → name → phone → summary + handover. Every step works from quick-reply chips and free text.
+- Chat: greet → issue → urgency triage → roof type → area → inspection booking (day/time chips) → name → phone → confirmation gate (customer confirms in writing) → booking created with the calendar reference → summary + handover. Every step works from quick-reply chips and free text. The chimney-price moment demonstrates the hard rule: no price in the data means no invented price.
 - Floating launcher (bottom-right) opens the chat as a panel; the inline chat section on the page runs the same flow.
-- Booking confirmation appears as a card inside the chat and in `/customer`; the `/admin` inbox updates from the same stored data.
+- Booking confirmation appears as a card inside the chat and in `/customer` (with the booking reference); the `/admin` inbox updates from the same stored data.
 - All modals/popups: Esc, backdrop click, close button, focus trap, full-screen sheet on mobile.
 
 ## Out of scope
@@ -146,3 +163,4 @@ Prior build's references in `design/references/REFERENCES.md` (11 refs, 6 source
 - [x] Vercel auto-deployed the push (project auto-deploys on GitHub push); latest deployment READY at head `b3573a62`, production, protection off
 - [x] Live verification 9 Dec: `/`, `/admin`, `/customer` all 200, no login wall; hero image 200; logo SVG 200; grep checks pass on all three routes; widget + canvas sections present in served HTML
 - [x] Crown rebrand (9 Dec, after the first rebuild): Crown Roofing Co per `design/brand-kit-crown-roofing.md` — slate #22262B, brick #B3402A, amber #E9A426, off-white #F7F4EF, Oswald headlines, logo `public/crown-roofing-logo.svg` (200 live). The brand-kit file itself is design reference only and was NOT pushed (it contains the old name once).
+- [ ] Workflow redesign (9 Dec): five-lane canvas (`components/WorkflowCanvas.tsx`), confirmation gate + calendar booking reference in `lib/chat.ts`, unknown-price strictness moment (chimney), reply audit (`lib/audit.ts`) with scores + held reply in `/admin`, tools named on the page (n8n, calendar, LLM-judge audit) — build, push and live verification pending

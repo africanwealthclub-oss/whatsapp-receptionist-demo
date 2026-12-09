@@ -129,7 +129,7 @@ export default function CustomerPage() {
                 <p className="text-xs font-bold tracking-wide text-muted uppercase">Inspection confirmation</p>
                 <p className="font-display mt-2 text-xl font-bold text-navy">{enquiry.service} — {enquiry.roofType} roof, {enquiry.area}</p>
                 <p className="mt-1 text-sm text-muted">
-                  {enquiry.day} at {enquiry.time} · {enquiry.area}
+                  {enquiry.day} at {enquiry.time} · {enquiry.area} · Reference {enquiry.reference}
                 </p>
                 <p className="mt-3 text-sm text-ink">
                   Booked by <span className="font-bold">{enquiry.name}</span> · {enquiry.phone}

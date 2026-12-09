@@ -1,6 +1,11 @@
 // Crown Roofing Co — services and contact details for the live example
 // inside the Nosyra Receptionist product site. Prices in GBP, checked
 // against UK roofing cost guides (MyBuilder / Checkatrade, Dec 2026).
+//
+// NOTE: the price list is deliberately incomplete — chimney and flashing
+// work has NO price here. The receptionist must never invent one: when a
+// visitor asks what a chimney repair costs, Sarah says she does not know
+// and brings James in. That is the strictness the workflow is built to prove.
 
 export interface RoofingService {
   id: string;
@@ -43,14 +48,6 @@ export const SERVICES: RoofingService[] = [
     priceLabel: "from £5,500",
     text: "Strip, re-felt, re-batten and re-tile or re-slate the whole roof.",
     keywords: ["re-roof", "reroof", "new roof", "replace the roof", "whole roof"],
-  },
-  {
-    id: "chimney-flashing",
-    title: "Chimney & flashing repairs",
-    priceFrom: 280,
-    priceLabel: "from £280",
-    text: "Lead flashing, chimney repointing and leak-proofing.",
-    keywords: ["chimney", "flashing", "lead", "repoint"],
   },
   {
     id: "inspection",

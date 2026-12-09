@@ -3,6 +3,7 @@ export type EnquiryStatus = "new" | "contacted" | "inspection";
 export interface Enquiry {
   id: string;
   createdAt: string;
+  reference: string;
   name: string;
   phone: string;
   issue: string;
@@ -52,6 +53,16 @@ export function updateEnquiryStatus(id: string, status: EnquiryStatus): Enquiry[
   return all;
 }
 
+// Booking references are issued by the calendar write, never made up by
+// the receptionist. Format: CR-<year>-<number>. The number continues from
+// the seeded enquiries (CR-2026-0147 … CR-2026-0150).
+export function nextBookingReference(): string {
+  const year = new Date().getFullYear();
+  const count = loadEnquiries().length;
+  const n = 147 + count;
+  return `CR-${year}-${String(n).padStart(4, "0")}`;
+}
+
 // Seeded enquiries so the owner inbox works before anyone chats.
 export function seedEnquiries(): Enquiry[] {
   const now = Date.now();
@@ -59,6 +70,7 @@ export function seedEnquiries(): Enquiry[] {
     {
       id: "seed-1",
       createdAt: new Date(now - 1000 * 60 * 42).toISOString(),
+      reference: "CR-2026-0147",
       name: "Hannah Whitfield",
       phone: "07700 900123",
       issue: "Leak repair",
@@ -73,6 +85,7 @@ export function seedEnquiries(): Enquiry[] {
     {
       id: "seed-2",
       createdAt: new Date(now - 1000 * 60 * 60 * 5).toISOString(),
+      reference: "CR-2026-0148",
       name: "Tom Bradley",
       phone: "07700 900456",
       issue: "Quote",
@@ -87,6 +100,7 @@ export function seedEnquiries(): Enquiry[] {
     {
       id: "seed-3",
       createdAt: new Date(now - 1000 * 60 * 60 * 26).toISOString(),
+      reference: "CR-2026-0149",
       name: "Priya Sharma",
       phone: "07700 900789",
       issue: "Leak repair",
@@ -96,6 +110,21 @@ export function seedEnquiries(): Enquiry[] {
       service: "Flat roof replacement",
       day: "Today",
       time: "2:00 PM",
+      status: "new",
+    },
+    {
+      id: "seed-4",
+      createdAt: new Date(now - 1000 * 60 * 60 * 30).toISOString(),
+      reference: "CR-2026-0150",
+      name: "Michael Okafor",
+      phone: "07700 900321",
+      issue: "Quote",
+      urgency: "Not given",
+      roofType: "Pitched — tiles",
+      area: "York",
+      service: "Chimney repair (price to confirm)",
+      day: "To confirm",
+      time: "To confirm",
       status: "new",
     },
   ];

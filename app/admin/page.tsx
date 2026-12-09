@@ -5,10 +5,12 @@ import { useEffect, useState } from "react";
 import {
   loadEnquiries,
   seedAndStoreEnquiries,
+  seedEnquiries,
   updateEnquiryStatus,
   type Enquiry,
   type EnquiryStatus,
 } from "../../lib/store";
+import { AUDIT_AXES, auditScoreLabel, getAudit } from "../../lib/audit";
 
 // Owner sign-in for the Crown Roofing Co inbox.
 const OWNER_EMAIL = "james@crownroofing.co.uk";
@@ -54,7 +56,7 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@calderroofing.co.uk"
+          placeholder="you@crownroofing.co.uk"
           autoComplete="email"
           className="mt-1 w-full rounded-lg border border-line bg-base px-3 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-navy"
         />
@@ -80,6 +82,48 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
   );
 }
 
+function AuditCard({ enquiry }: { enquiry: Enquiry }) {
+  const audit = getAudit(enquiry.id);
+  return (
+    <article className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-bold text-ink">{enquiry.name} — {enquiry.service}</h3>
+          <p className="mt-0.5 text-xs text-muted">Reference {enquiry.reference} · {enquiry.area}</p>
+        </div>
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-bold ${
+            audit.status === "held" ? "bg-brick/15 text-brick" : "bg-success/15 text-success"
+          }`}
+        >
+          {audit.status === "held" ? "Held for review" : "Passed"}
+        </span>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {AUDIT_AXES.map((axis) => (
+          <div key={axis}>
+            <div className="flex items-baseline justify-between text-xs">
+              <span className="font-bold tracking-wide text-muted uppercase">{auditScoreLabel(axis)}</span>
+              <span className="font-bold text-ink">{audit[axis]}/5</span>
+            </div>
+            <div className="mt-1 h-2 overflow-hidden rounded-full bg-line">
+              <div className="h-full rounded-full bg-navy" style={{ width: `${(audit[axis] / 5) * 100}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      {audit.status === "held" && (
+        <div className="mt-4 rounded-xl bg-brick/10 px-4 py-3 text-sm leading-relaxed">
+          <p className="font-bold text-brick">Held reply — not sent</p>
+          <p className="mt-1 text-ink">“{audit.heldReply}”</p>
+          <p className="mt-1 text-muted">Why it was held: {audit.flagReason}</p>
+          <p className="mt-1 text-muted">What was sent instead: “{audit.sentReply}”</p>
+        </div>
+      )}
+    </article>
+  );
+}
+
 export default function AdminPage() {
   const [entered, setEntered] = useState(false);
   const [enquiries, setEnquiries] = useState<Enquiry[] | null>(null);
@@ -97,6 +141,7 @@ export default function AdminPage() {
   const total = enquiries?.length ?? 0;
   const newCount = enquiries?.filter((e) => e.status === "new").length ?? 0;
   const inspectionCount = enquiries?.filter((e) => e.status === "inspection").length ?? 0;
+  const heldCount = enquiries?.filter((e) => getAudit(e.id).status === "held").length ?? 0;
 
   return (
     <main className="min-h-screen bg-base">
@@ -113,6 +158,21 @@ export default function AdminPage() {
       {!entered ? (
         <div className="px-4 pt-10 pb-16">
           <OwnerSignIn onEnter={() => setEntered(true)} />
+          <div className="mx-auto mt-10 max-w-6xl">
+            <h2 className="font-display text-2xl font-bold text-navy">Reply audit — what the owner sees</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+              Every reply is checked before it is sent — facts against the business
+              data, tone against the brand voice, promises against what the business
+              can keep. Replies the check is unsure about are held for review instead
+              of being sent. Every conversation is scored on resolution, accuracy,
+              tone and handover.
+            </p>
+            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              {seedEnquiries().map((e) => (
+                <AuditCard key={e.id} enquiry={e} />
+              ))}
+            </div>
+          </div>
         </div>
       ) : (
         <div className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6">
@@ -133,11 +193,12 @@ export default function AdminPage() {
             </button>
           </div>
 
-          <div className="mt-8 grid grid-cols-3 gap-4">
+          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
               { label: "Total enquiries", value: total },
               { label: "New", value: newCount },
               { label: "Inspections booked", value: inspectionCount },
+              { label: "Held for review", value: heldCount },
             ].map((kpi) => (
               <div key={kpi.label} className="rounded-2xl border border-line bg-white p-5">
                 <p className="font-display text-3xl font-bold text-navy">{kpi.value}</p>
@@ -170,7 +231,7 @@ export default function AdminPage() {
                     <div>
                       <h2 className="text-base font-bold text-ink">{e.name}</h2>
                       <p className="mt-0.5 text-xs text-muted">
-                        {e.phone} ·{" "}
+                        {e.phone} · Ref {e.reference} ·{" "}
                         {new Date(e.createdAt).toLocaleString("en-GB", {
                           day: "numeric",
                           month: "short",
@@ -215,6 +276,24 @@ export default function AdminPage() {
               ))}
             </div>
           )}
+
+          <div className="mt-12">
+            <h2 className="font-display text-2xl font-bold text-navy">Reply audit</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+              Every reply is checked before it is sent — facts against the business
+              data, tone against the brand voice, promises against what the business
+              can keep. Replies the check is unsure about are held for review instead
+              of being sent. Every conversation is scored on resolution, accuracy,
+              tone and handover.
+            </p>
+            {enquiries && enquiries.length > 0 && (
+              <div className="mt-6 grid gap-4 lg:grid-cols-2">
+                {enquiries.map((e) => (
+                  <AuditCard key={e.id} enquiry={e} />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </main>

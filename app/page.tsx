@@ -13,7 +13,8 @@ const EXAMPLE_PHOTO =
 const TRY_IDEAS = [
   "Say “I’ve got a leak” and see how Sarah triages it",
   "Ask how much a flat roof costs — she answers from the price list",
-  "Book an inspection — pick a day and a time",
+  "Ask how much a chimney repair costs — she won’t guess a price",
+  "Book an inspection — pick a day and a time, then confirm it in writing",
   "Type “talk to the team” at any point",
 ];
 
@@ -25,13 +26,18 @@ const STEPS = [
   },
   {
     n: "2",
-    title: "Sarah answers in seconds",
-    text: "She greets every visitor, qualifies them, answers from your services, and books the appointment — any hour.",
+    title: "Sarah answers only from your real data",
+    text: "She greets every visitor, qualifies them, and answers from your services, prices and areas. If she doesn't know, she says so — she never guesses.",
   },
   {
     n: "3",
-    title: "You get the handover",
-    text: "The enquiry lands in your inbox with the visitor's name, phone, issue, and inspection time — ready for you to confirm.",
+    title: "Nothing is booked until you confirm it",
+    text: "She proposes a day and time, you confirm it in writing, and the booking is only created when the calendar writes it — with the booking reference the calendar returns.",
+  },
+  {
+    n: "4",
+    title: "Every reply is checked first",
+    text: "Facts, tone and promises are checked before anything is sent. Anything unsure goes to you, and every conversation is scored — resolution, accuracy, tone, handover.",
   },
 ];
 
@@ -200,7 +206,7 @@ export default function Home() {
           One embed script on the business website. The receptionist does the rest — and
           the owner stays in control of every booking.
         </p>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (
             <div key={s.n} className="rounded-2xl border border-line bg-white p-6">
               <p className="font-display text-3xl font-bold text-cyan">{s.n}</p>
@@ -211,7 +217,8 @@ export default function Home() {
         </div>
         <p className="mt-6 rounded-2xl bg-navy px-5 py-4 text-sm leading-relaxed text-white">
           The receptionist answers from the business&apos;s own services and prices — never
-          from guesswork. Anything outside its script goes straight to the owner.
+          from guesswork. Anything outside its script goes straight to the owner, and
+          every reply is checked before it is sent.
         </p>
       </section>
 
@@ -220,12 +227,39 @@ export default function Home() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">See the workflow</h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-            One enquiry, one flow. A visitor opens the chat, the receptionist understands
-            it, calls the tools it needs — services, availability, qualification — and the
-            booking lands in the owner&apos;s inbox in seconds.
+            A strict, smart receptionist system — not a simple chat flow. Five lanes,
+            each doing one job: the enquiry comes in, the receptionist answers only
+            from real business data, fixed gates decide what may be booked, every
+            reply is checked before it is sent, and the owner can take over at any
+            point.
           </p>
           <div className="mt-8">
             <WorkflowCanvas />
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <div className="rounded-2xl border border-line bg-base p-6">
+              <h3 className="text-base font-bold text-navy">Built on n8n</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                The workflow runs on n8n: an AI Agent node, a Guardrails node that
+                checks every reply, and a human-review step for anything unsure.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-line bg-base p-6">
+              <h3 className="text-base font-bold text-navy">Real calendar</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Availability comes from the business&apos;s real calendar. A booking
+                only exists after the calendar write — the confirmation quotes the
+                booking reference the calendar returns.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-line bg-base p-6">
+              <h3 className="text-base font-bold text-navy">Reply audit (LLM judge)</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                An independent check scores every reply against a written rubric —
+                resolution, accuracy, tone, handover — and the owner sees the scores
+                in the inbox.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -262,6 +296,11 @@ export default function Home() {
             </div>
           ))}
         </div>
+        <p className="mt-4 rounded-2xl bg-navy px-5 py-4 text-sm leading-relaxed text-white">
+          Reply audit: every conversation is scored — resolution, accuracy, tone,
+          handover — and replies the check is unsure about are held for review
+          instead of being sent. One reply is currently held for review in the inbox.
+        </p>
       </section>
 
       {/* Customer view preview */}
@@ -285,7 +324,7 @@ export default function Home() {
           <div className="mt-8 rounded-2xl border border-line bg-base p-6">
             <p className="text-xs font-bold tracking-wide text-muted uppercase">Inspection confirmation</p>
             <p className="font-display mt-2 text-xl font-bold text-navy">Leak repair — Pitched — tiles roof, Leeds</p>
-            <p className="mt-1 text-sm text-muted">Tomorrow at 9:00 AM · Booked by Hannah Whitfield</p>
+            <p className="mt-1 text-sm text-muted">Tomorrow at 9:00 AM · Booked by Hannah Whitfield · Reference CR-2026-0147</p>
             <ol className="mt-5 space-y-3">
               {[
                 { label: "Enquiry received", text: "Sarah sent your details to the Crown Roofing Co team.", done: true },

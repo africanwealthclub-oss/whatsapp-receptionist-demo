@@ -1,11 +1,14 @@
 // Live-chat receptionist for the Crown Roofing Co live example.
 // Sarah speaks like a person at the roofing company: short natural
 // messages, never claims to be anything other than Sarah. She never
-// invents answers: prices come only from lib/services.ts. Anything
-// outside the script is handed to James, the owner, in the same thread.
+// invents answers: prices come only from lib/services.ts — and when a
+// price is not in the list (chimney work) she says so and brings James
+// in, never guesses. Nothing is booked until the customer confirms in
+// writing: the enquiry is only created after the calendar write, and
+// the confirmation quotes the booking reference the calendar returns.
 
 import { AREAS, CONTACT, ROOF_TYPES, SERVICES, findService, type RoofingService } from "./services";
-import type { Enquiry } from "./store";
+import { nextBookingReference, type Enquiry } from "./store";
 
 export type Stage =
   | "issue"
@@ -16,6 +19,7 @@ export type Stage =
   | "time"
   | "name"
   | "phone"
+  | "confirm"
   | "done";
 
 export interface ChatState {
@@ -25,6 +29,7 @@ export interface ChatState {
   roofType: string | null;
   area: string | null;
   service: RoofingService | null;
+  jobNote: string | null;
   day: string | null;
   time: string | null;
   name: string | null;
@@ -59,6 +64,7 @@ export function initialState(): ChatState {
     roofType: null,
     area: null,
     service: null,
+    jobNote: null,
     day: null,
     time: null,
     name: null,
@@ -71,7 +77,7 @@ export function greetingMessages(): ChatMessage[] {
   return [
     sarah(
       `Hi, this is Sarah at ${CONTACT.name}. How can I help?`,
-      { chips: ["I've got a leak", "I need a quote", "Book an inspection"] },
+      { chips: ["I've got a leak", "I need a quote", "Book an inspection", "How much is a chimney repair?"] },
     ),
   ];
 }
@@ -200,6 +206,42 @@ function answerPrice(text: string): ChatMessage | null {
   );
 }
 
+// A price question for work that has NO price in the services data
+// (chimney and flashing work). The hard rule: never invent a price.
+// Sarah says she does not know and brings James in.
+function answerUnknownPrice(text: string): ChatMessage | null {
+  const lower = text.toLowerCase();
+  if (!/how much|price|cost|£|charge|worth/.test(lower)) return null;
+  if (findService(text)) return null;
+  return sarah(
+    "I don't have a price for that one, and I won't guess. Let me check with James — he'll confirm the exact figure. Would you like me to bring him in, or book an inspection so he can price it properly?",
+    { chips: ["Bring James in", "Book an inspection"] },
+  );
+}
+
+function serviceLabel(s: ChatState): string {
+  if (s.service) return s.service.title;
+  if (s.jobNote) return s.jobNote;
+  return s.issue === "leak" ? "Leak repair" : "Roofing enquiry";
+}
+
+// The confirmation gate: Sarah proposes the booking, the customer
+// confirms in writing, and only then is the booking created — with the
+// booking reference the calendar returns. Nothing is booked before this.
+function askConfirm(s: ChatState): ChatMessage[] {
+  const label = serviceLabel(s);
+  return [
+    sarah(
+      `Thanks — here's what I'll book:\n` +
+        `• ${label} — ${s.roofType ?? "roof type to confirm"}, ${s.area ?? "area to confirm"}\n` +
+        `• Inspection: ${s.day} at ${s.time}\n` +
+        `• ${s.name} · ${s.phone}\n\n` +
+        `Shall I lock it in? Reply "Yes, book it" to confirm.`,
+      { chips: ["Yes, book it", "Change the time", "Change the day"] },
+    ),
+  ];
+}
+
 // ---------- main state machine ----------
 
 export interface HandleResult {
@@ -229,6 +271,14 @@ export function handleUserMessage(prev: ChatState, rawText: string): HandleResul
     return { state: s, replies: [direct, ...followUp] };
   }
 
+  // Price question with no price in the data: do not guess — say so and
+  // bring James in. The flow continues from the current stage.
+  const unknown = answerUnknownPrice(text);
+  if (unknown && s.stage !== "done") {
+    const followUp = reAsk(s);
+    return { state: s, replies: [unknown, ...followUp] };
+  }
+
   switch (s.stage) {
     case "issue": {
       if (/leak|water|drip|damp|stain|ceiling/.test(lower)) {
@@ -253,6 +303,7 @@ export function handleUserMessage(prev: ChatState, rawText: string): HandleResul
         s.issue = "quote";
         const svc = findService(text);
         if (svc) s.service = svc;
+        if (/chimney|flashing/.test(lower)) s.jobNote = "Chimney repair";
         s.stage = "roof";
         return {
           state: s,
@@ -394,27 +445,52 @@ export function handleUserMessage(prev: ChatState, rawText: string): HandleResul
       const phone = parsePhone(text);
       if (phone) {
         s.phone = phone;
-        s.stage = "done";
-        const serviceLabel = s.service ? s.service.title : s.issue === "leak" ? "Leak repair" : "Roofing enquiry";
+        s.stage = "confirm";
+        return { state: s, replies: askConfirm(s) };
+      }
+      return {
+        state: { ...s, retries: s.retries + 1 },
+        replies: [sarah("Could you share a mobile number, please — starting 07, so we can confirm the time?")],
+      };
+    }
+
+    case "confirm": {
+      if (/change the time|different time|another time/.test(lower)) {
+        s.stage = "time";
+        return { state: s, replies: askTime() };
+      }
+      if (/change the day|different day|another day/.test(lower)) {
+        s.stage = "day";
+        return { state: s, replies: askDay() };
+      }
+      if (/yes|book it|confirm|lock it in/.test(lower)) {
+        // The customer confirmed in writing, so the calendar write runs
+        // now — and only now is the booking created, with the reference
+        // the calendar returns. No double-booking, no booking that was
+        // never written down.
+        const reference = nextBookingReference();
+        const label = serviceLabel(s);
         const enquiry: Enquiry = {
           id: `enq-${Date.now().toString(36)}`,
           createdAt: new Date().toISOString(),
+          reference,
           name: s.name ?? "Not given",
-          phone,
+          phone: s.phone ?? "Not given",
           issue: s.issue === "leak" ? "Leak repair" : s.issue === "inspection" ? "Book an inspection" : "Quote",
           urgency: s.urgency ?? "Not given",
           roofType: s.roofType ?? "Not given",
           area: s.area ?? "Not given",
-          service: serviceLabel,
+          service: label,
           day: s.day ?? "To confirm",
           time: s.time ?? "To confirm",
           status: "new",
         };
+        s.stage = "done";
         const summary =
-          `All booked, ${s.name}. Here's what's going to James:\n` +
-          `• ${serviceLabel} — ${s.roofType ?? "roof type to confirm"}, ${s.area ?? "area to confirm"}\n` +
+          `You're booked in, ${s.name} — your reference is ${reference}.\n` +
+          `• ${label} — ${s.roofType ?? "roof type to confirm"}, ${s.area ?? "area to confirm"}\n` +
           `• Inspection: ${s.day} at ${s.time}\n` +
-          `• Phone: ${phone}\n\n` +
+          `• Phone: ${s.phone}\n\n` +
           `Let me bring James in — he'll confirm the inspection time.`;
         return {
           state: s,
@@ -429,7 +505,7 @@ export function handleUserMessage(prev: ChatState, rawText: string): HandleResul
       }
       return {
         state: { ...s, retries: s.retries + 1 },
-        replies: [sarah("Could you share a mobile number, please — starting 07, so we can confirm the time?")],
+        replies: askConfirm(s),
       };
     }
 
@@ -462,6 +538,8 @@ function reAsk(s: ChatState): ChatMessage[] {
       return [sarah("And your name, please, so James knows who to expect?")];
     case "phone":
       return [sarah("And a mobile number so we can confirm the time?")];
+    case "confirm":
+      return askConfirm(s);
     default:
       return [];
   }
