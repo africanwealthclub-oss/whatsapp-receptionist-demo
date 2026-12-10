@@ -20,12 +20,37 @@ Full kit: `design/brand-kit-crown-roofing.md`. Logo:
 |---|---|---|
 | Slate (primary) | `#22262B` | Headers, text, sidebar active state |
 | Brick red (accent) | `#B3402A` | Accent, links, CTAs, highlights |
-| Amber (secondary) | `#E9A426` | Secondary accent, KPI tint |
 | Off-white | `#F7F4EF` | Backgrounds |
 | Mid grey | `#6B7280` | Secondary text |
 | Page background | `#edf0f3` | Soft grey page background |
 | Card surface | `#FFFFFF` | White rounded containers |
-| KPI tints | slate / brick / amber / soft green (pastels) | One soft tint per KPI card |
+| KPI tints | slate / brick tints only | One soft tint per KPI card |
+
+**Amber removed (iteration 10):** the old secondary accent amber
+`#E9A426` and the soft green used for success are gone from the
+dashboard entirely. **Strict two-colour rule (iteration 10, user
+direction — "just TWO colours, or even one"):** the dashboard uses
+SLATE `#22262B` and BRICK RED `#B3402A` only. Everything else is a
+tint, shade, or opacity of those two, plus white for card
+backgrounds. New tokens: `--color-tint-slate-soft: #eef0f1`,
+`--color-tint-brick-soft: #fbeeea`. Neutrals are the slate family:
+ink `#1e2124`, muted `#5f6367`, line `#e4e6e7`, base `#f7f8f9`,
+canvas `#eceeef`; off-white page `#f7f4ef` kept. Success/positive
+states use slate, warnings/held use brick red — never green, blue,
+orange, or purple for meaning. Focus ring `--color-ring` is brick
+`#b3402a`. The "C" monogram is unchanged (brick rounded square,
+white C). The owner-chip "J" avatar is slate (was amber in
+iteration 9). The chart is slate + brick red only (conversations
+slate, bookings brick red). The dark Today rail uses a light brick
+tint `#f3b7a5` for time/"Up next" labels and a white calendar dot.
+`--color-crown-amber`, `--color-success`, `--color-tint-amber` and
+`--color-tint-green` remain defined in `app/globals.css` but are
+unused in dashboard chrome — except one known remnant: the
+keyboard-focus outline and text-selection colour inside /admin
+(`main[data-brand="crown"] :focus-visible` / `::selection`) still
+point at `--color-crown-amber` (see §16, outstanding). The Crown
+amber that remains on the homepage (live-example price pill, Sarah's
+avatar) is product example, not dashboard chrome — leave it.
 
 Fonts: Oswald (headlines, 600/700, uppercase) + Inter (body).
 When this workflow is reused for another dashboard, swap this section for
@@ -97,28 +122,60 @@ the warm off-white page background.
   square, white C) + "Crown Roofing Co." — no SVG logo, no
   "Receptionist" line, no "· Owner dashboard" subtitle line.
 
-## 4. Overview page — summary only, icons and stats
+## 4. Overview page — summary only, diary-first (iteration 10)
 
-Overview carries NO full details. It shows only:
+Overview carries NO full details. It is arranged around the diary —
+the **"Today" right rail is the hero**, not an afterthought. That is
+the signature no reference has. The rail counts as summary, not
+detail. It shows only:
 
-1. Greeting header ("Good morning/afternoon/evening, {name}" + real date)
-2. KPI cards — **icon + big stat + tiny label only** (iteration 7): one
-   small icon in a tile, the big number, the label, and a "View all →"
-   link. No descriptive sublines, no sparklines, no paragraph text.
-3. A few compact **summary tables** — small rows, numbers, status pills
-   (e.g. Latest conversations, Next inspections). Desktop/tablet only;
-   hidden on phones, where the detail lives on the tabs.
-4. Exactly one chart, in a flexible-height card that shrinks to fit —
+1. Greeting header ("Good morning/afternoon/evening, {name}" + real
+   date) — in the shared content header (§8), not on the page itself.
+2. **Left column:** KPI cards, one-line AI summary, two compact
+   summary tables, flex-1 chart.
+3. **Right rail** (`aside[aria-label="Today"]`, hidden below `lg`):
+   a dark slate "Today" hero card (today's jobs with Zendenta
+   expandable rows showing area · reference · loop label, plus a
+   one-line "Up next" block), a "Freed slot" card (Gap Filler at a
+   glance — available / offered / filled, with the "Offered to
+   {name}" branch and Record confirmation button), and a "Follow-ups
+   due" card (CloseCRM UsageBar "Chased"). Rail trims that keep it
+   inside 640px heights unexpanded AND expanded: Today card `p-2`,
+   rows `py-1`, "Up next" a single truncated line, no footer links,
+   count line only when no jobs ("No inspections today"), Freed-slot
+   and Follow-ups cards `p-2`.
+4. KPI cards — **icon + big stat + tiny label + paired number +
+   mini spark bars** (iteration 10): one small icon in a tile, the
+   big number, the label, a ShopWave paired number (`pair` prop —
+   e.g. Bookings "3 of 4", Conversations "4 · 1 held", Avg first
+   reply "19 sec · fastest 14s", Audit "4.5 / 5 · 3 passed"; pair
+   hidden below `sm`), a tiny spark-bar row drawn from real numbers
+   (per-day totals for conversations/bookings, seconds per enquiry
+   for first reply, average audit per enquiry), and a "View all →"
+   link. No descriptive sublines, no paragraph text. **The
+   iteration-7 "no sparklines" rule is superseded here by the
+   iteration-10 brief** — spark bars are visuals, not text, and the
+   user explicitly asked for the Niond/hope-HR sparkline pattern.
+5. A few compact **summary tables** — small rows, numbers, status
+   pills (e.g. Latest conversations, Next inspections). `hidden
+   xl:grid` — hidden at `lg` because the rail already carries the
+   diary; 3rd row `xl`-only. The detail lives on the tabs.
+6. Exactly one chart, in a flexible-height card that shrinks to fit —
    a clean grouped bar chart in the Finexy Profit-and-Loss style
    (iteration 9): pure-div bars with rounded tops, light horizontal
-   gridlines, tiny y-axis labels, slate bars for conversations answered
-   and amber bars for bookings made, day labels underneath, value labels
-   on non-zero bars. The legend (slate/amber swatches) lives in the
-   chart card header, next to "View all →". All values are the seeded
-   enquiry/booking data — never invented numbers.
-5. An AI summary of **at most one short line**: the suggested next action
-   only ("Next: …"), plus its links. No summary paragraph — the numbers
-   already live in the KPIs.
+   gridlines, tiny y-axis labels, **slate bars for conversations
+   answered and brick-red bars for bookings made** (amber removed,
+   iteration 10), day labels underneath (short "Tue 9" below `sm`),
+   value labels on non-zero bars, native `title` hover tooltip per
+   day group ("Tue 9 Dec: 2 conversations, 1 booking", ShopWave).
+   The legend (slate/brick swatches) lives in the chart card header,
+   next to "View all →". Chart minimum height 72px (was 100px,
+   iteration 10 — the flex-1 card still stretches at 900px). All
+   values are the seeded enquiry/booking data — never invented
+   numbers.
+7. An AI summary of **at most one short line**: the suggested next
+   action only ("Next: …"), plus its links. No summary paragraph —
+   the numbers already live in the KPIs.
 
 No paragraph text on Overview at all. No full tables, no full transcripts,
 no calendar, no walkthrough, no audit detail, no long lists. Every card
@@ -143,6 +200,18 @@ links out with "View all →" to the page that holds the full detail.
 - Lower-priority columns hide on narrow screens (e.g. Need below `md`,
   Inspection/Service below `lg`, Summary below `lg` on Recent activities,
   Tone/Handover below `lg` on Audit & QA).
+- **Status filter pills (iteration 10, Taskly pattern):** the
+  Conversations tab has All / New / Contacted / Inspection booked
+  pills with counts from the search-filtered list (All 4, New 2,
+  Contacted 1, Inspection booked 1). Filtering uses a separate
+  `convFiltered` list (Bookings/Activities still share `filtered`);
+  page resets to 1 on change; empty states handle the filter-only
+  case ("No new conversations", "Clear filter").
+- **Enquiries-by-area tiles (iteration 10, ShopWave "Sales by
+  Country" pattern):** the Bookings tab has a tile grid
+  (Leeds/Halifax/Bradford/York with counts from real data; 4-across
+  at `sm+`, 2×2 below `sm`). Clicking a tile sets the search query
+  to that area; clicking again clears it.
 
 ## 6. Clipping rule — detail is always clipped
 
@@ -202,15 +271,17 @@ scrolls, and the probe must report internal scrolling too. Target: 0
 internal-scroll combos, not just 0 page-overflow combos. Page size is 3
 rows below `lg` (1024px) and 5 at `lg` and up; the `PageHeader`
 description is hidden below `lg`; the Calendar grid goes side-by-side
-from `md`; Overview summary tables are hidden below `lg` (3rd row
-`xl`-only); the chart minimum is 100px.
+from `md`; Overview summary tables are hidden below `xl` (3rd row
+`xl`-only, iteration 10 — the Today rail carries the diary at `lg`);
+the chart minimum is 72px (was 100px, iteration 10).
 
 **Content header (iteration 9, Finexy pattern):** one shared header
 sits at the top of the content area on EVERY tab — it is rendered once
 above the tab sections, not per tab, and never scrolls away. It holds:
 (1) the greeting — "Good morning/afternoon/evening, James" (18px) +
 the real date and the 7-day range line, (2) an owner chip on the right
-(amber "J" avatar + "James / Owner"), and (3) a row of top tabs for all
+(slate "J" avatar — was amber in iteration 9, re-tinted slate by the
+iteration-10 two-colour rule — + "James / Owner"), and (3) a row of top tabs for all
 ten sections (Overview, Conversations, Bookings, Activities, Calendar,
 Audit & QA, Follow-ups, Settings, Waiting list, Quotes) as pills — the
 active tab is a dark slate pill, the rest plain text. On narrow screens
@@ -228,7 +299,7 @@ above, pinned at the top of the content area.
 
 | Width | Layout |
 |---|---|
-| Desktop (≥1024px) | Sidebar + content (no right rail — its cards moved to Calendar / Activities) |
+| Desktop (≥1024px) | Sidebar + content; Overview gains the "Today" right rail at `lg` (280px at `xl`, 260px at `lg`), hidden below `lg` |
 | Tablet (768–1023px) | Sidebar + content, single column |
 | Phone (<768px) | Single column; nav wraps into a clean list (no swipe strip); KPI cards 2-per-row; wide tables scroll inside their cards; page never scrolls sideways |
 
@@ -279,6 +350,17 @@ Never copy their numbers, names, or prices — only layout and patterns.
 - **Zendenta** (sales) — grouped sidebar, expandable table rows, status pills
 - **CloseCRM** (billing) — usage progress bars, invoice-style table
 - **Finexy** (finance) — greeting with date, top tabs, recent activities table
+- **Taskly** (task management, iteration 10) — status-column task
+  cards with priority pills and due dates (→ Conversations status
+  filter pills), calendar panel, meet-schedule cards (→ Today rail)
+- **MeetCraft** (meetings/productivity, iteration 10) — "Today's
+  Tasks" and "Today's Meetings" lists (→ Today rail), Alerts list
+  (→ Follow-ups Alerts card), upcoming-event cards with progress
+  bars
+- **ShopWave** (e-commerce, iteration 10) — paired-number KPI cards
+  (→ `pair` on KpiCard), "Sales by Country" tile grid (→ Enquiries
+  by area tiles), big bar chart with hover tooltip (→ WeeklyChart
+  `title` tooltips)
 - **AdminLTE SaaS examples** — tables first, AI summary as a first-class
   surface, quiet chrome, one chart, KPI hierarchy, progressive disclosure,
   empty states, one shared page template
@@ -310,8 +392,27 @@ Never copy their numbers, names, or prices — only layout and patterns.
   "Crown Roofing Co." only
 - [ ] Content header is the shared greeting + top-tabs header on every
   tab; greeting is short; titles are just "Crown Roofing Co."
-- [ ] Chart is the Finexy-style grouped bar chart (slate + amber,
-  rounded tops, light grid, legend in the card header), seeded data only
+- [ ] Chart is the Finexy-style grouped bar chart (slate + brick red,
+  rounded tops, light grid, legend in the card header, hover tooltip
+  per day group), seeded data only
+- [ ] Strict two-colour palette (iteration 10): every rendered colour
+  in /admin and /customer chrome is slate, brick red, a tint/shade/
+  opacity of those two, or white — no amber, no green, no blue, no
+  orange, no purple anywhere (spot-check rendered colours; also check
+  the keyboard-focus outline and text-selection colour — see §16)
+- [ ] Overview is diary-first (iteration 10): "Today" right rail at
+  `lg`+ with today's jobs (expandable rows), "Up next", Freed slot
+  and Follow-ups due cards; KPI cards carry paired numbers and spark
+  bars; summary tables hidden below `xl`
+- [ ] /customer is a mini dashboard (iteration 10): monogram header +
+  greeting + slim section nav (My booking / Messages / Timeline),
+  summary KPI cards, Job Loop progress tracker, Messages transcript
+  scrolls inside its own card only, fits one screen height at all
+  widths × heights
+- [ ] Sign-in forms render pre-filled (iteration 10): /admin with the
+  documented owner demo credentials, /customer with Hannah Whitfield
+  / 07700 900123; hint text shown; tapping Sign in reaches the
+  dashboard / portal
 - [ ] Dashboard and portal chrome named for the client brand
   ("Crown Roofing Co."), monogram in the header, zero "Nosyra
   Receptionist" and zero "Receptionist" in the admin served code's
@@ -408,3 +509,79 @@ roof-peak logo does not fit the dashboard.
   flow is 7 turns — price answer keeps the stage at "issue", so the
   sequence is quote-for-flat-roof → "I need a quote" → "Flat roof" →
   "Leeds" → "Yes, send it please" → name → phone.
+
+## 16. Iteration 10 — diary-first rearrange, two colours, customer mini dashboard, pre-filled sign-ins (Dec 10, 2026)
+
+The user asked for the page to be rearranged to look more like the
+SaaS dashboards and more unique, then sent three more references
+(Taskly, MeetCraft, ShopWave), then a strict two-colour direction,
+then /customer as a mini dashboard, then pre-filled sign-ins. Full
+record: `design/references/REFERENCES.md` (Iteration 10 section).
+Live commit `cfa944299bb9f9fe780a0eaf3625c21118b2ab3e`, Vercel
+deployment `dpl_CVtGWi1moVpDXt64US1Pn5JxMkR9` READY, headless probe
+567/567. Marketing homepage untouched.
+
+- **Diary-first Overview (§4):** the "Today" right rail is the
+  signature — dark slate hero with today's jobs (Zendenta
+  expandable rows), "Up next", Freed slot and Follow-ups due cards.
+  Left column: KPI cards with spark bars + ShopWave paired numbers,
+  one-line AI summary, two summary tables (`hidden xl:grid`),
+  flex-1 chart (min-height 72px).
+- **Two-colour rule (§1):** slate `#22262B` + brick red `#B3402A`
+  only, tints/shades/opacity + white. Amber and green removed from
+  dashboard chrome. Success = slate, warning/held = brick red.
+  Never a third hue for meaning.
+- **Three-reference additions (§5, §11):** Taskly status filter
+  pills on Conversations; MeetCraft Alerts card on Follow-ups;
+  ShopWave paired KPI numbers, Enquiries-by-area tiles on Bookings,
+  chart hover tooltips. Deliberately NOT added: MeetCraft donut
+  (one-chart restraint), Taskly timer/notes tiles (no such data),
+  ShopWave Team Members (team is James + Sarah), MeetCraft Recent
+  Templates (no templates). Zendenta expandable rows live in the
+  Today rail, not the data tables (modal stays the tables' detail
+  surface, iteration 6 rule).
+- **Customer mini dashboard:** /customer restyled with the same
+  dashboard language — monogram header + greeting + slim section
+  nav (My booking / Messages / Timeline), summary KPI cards
+  (reference, next inspection, service, status), Job Loop progress
+  tracker (Booked → Van on the way → Job done → Review asked),
+  Messages transcript scrolls inside its own card only (the one
+  deliberate internal-scroll exception), "What happens next" on
+  the Timeline tab only, fits one screen height at all widths ×
+  heights. Customer record line kept (visits > 1 only).
+- **Pre-filled sign-ins:** /admin OwnerSignIn pre-filled from the
+  existing `OWNER_EMAIL`/`OWNER_PASSWORD` constants; /customer
+  pre-filled with Hannah Whitfield / 07700 900123 (primary demo
+  customer from `SIGNIN.md`). Hint text on both forms. Homepage
+  one-click demo card unchanged. No new credentials invented.
+- **Files changed (7):** `app/admin/page.tsx`,
+  `app/customer/page.tsx`, `components/WeeklyChart.tsx`,
+  `app/globals.css`, `lib/tremor-classes.ts`,
+  `components/ui/button.tsx` (comment only),
+  `components/ui/input.tsx` (comment only).
+- **Probe notes (iteration 10):** first run 560/567 — the 7 fixes
+  were KPI pair wrapping at 1365 (pair `hidden sm:inline` +
+  `text-[11px]`), summary-table name wrapping, chart min-height
+  100→72, WeeklyChart day-label min-content chain at 390
+  (`min-w-0` + short "Tue 9" labels), and My booking 120px over at
+  390×640 ("What happens next" moved to Timeline only). Probe
+  tooling: playwright-core 1.65.2, cached Chromium build 1234,
+  explicit `executablePath` + `--no-sandbox`; sessionStorage
+  `nosyra-receptionist-admin-auth` = `"1"` via `addInitScript`;
+  chat sends scoped to the panel containing "Close chat" (the
+  live-example inline input is first in the DOM); wait for
+  `.typing-dot` to clear before each send; match `textContent`
+  (not `innerText`) for enquiries-loaded; match "UP NEXT" /
+  "CUSTOMER RECORD" case-insensitively (CSS uppercase). Always kill
+  prior probe servers before starting a new one (`pkill -f
+  "next-serve[r]"` — a plain `pkill -f "next-server"` kills your own
+  shell); a stale server on port 3100 serving a rebuilt-underneath
+  `.next` directory was the cause of the first run's broad failures.
+- **Outstanding (10 Dec):** the keyboard-focus outline and
+  text-selection colour inside /admin still use amber
+  (`main[data-brand="crown"] :focus-visible` / `::selection` in
+  `app/globals.css` → `--color-crown-amber`). One-line fix: point
+  both at brick. A live browser smoke check against the production
+  URL was not possible (sandbox Chromium cannot reach vercel.app;
+  served-HTML/JS checks + identical local build only — same caveat
+  as iteration 9).

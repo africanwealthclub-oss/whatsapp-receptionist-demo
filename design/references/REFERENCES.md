@@ -434,4 +434,277 @@ at 1440/1024/768/390px × 6 tabs, seeded data, expanded rows open.
 The user sent the Finexy reference again ("the scroll bar on the side bar i dont like it… there should be header in the contnent dahbaor… the design not well suitabale yet… make the text small") and then three follow-ups narrowing the header: drop the long title, drop the word "Receptionist" from the chrome, and drop the SVG logo (the roof-peak logo does not fit the dashboard).
 **Changes:** sidebar `overflow-hidden` (never scrolls) with tighter spacing (12px text/icons, `py-1.5` items); one shared content header on every tab — greeting ("Good morning, James" + date + 7-day range), owner chip, top-tabs pill row for all ten sections (active = slate pill, scrolls sideways with no visible scrollbar); per-tab PageHeader titles/descriptions removed; type scale one step down (titles/KPI 18px, body/buttons 12px, tables 11px, table headers 9px); `components/WeeklyChart.tsx` rewritten from Tremor BarChart to pure-div grouped bars in the Finexy Profit-and-Loss style (slate conversations, amber bookings, rounded tops, light grid, legend in the card header, seeded data only); white cards `rounded-2xl` + soft `shadow-sm`; sidebar header is the "C" monogram (brick rounded square, white C) + "Crown Roofing Co." — no SVG logo, no "Receptionist" line; browser titles just "Crown Roofing Co." (metadata + `document.title` in both layouts); /customer portal same monogram header/short title, chrome moved from Nosyra navy to Crown slate, type scale down, bottom padding trimmed below `sm` — fixing the iteration-8 residual (/customer 390×640 was 652px, 12px over). Marketing homepage untouched (keeps "Nosyra Receptionist" + SVG logo). `design/DASHBOARD_DESIGN_SYSTEM.md` updated (§1 monogram/titles, §2 type scale, §3 sidebar no-scroll, §4 chart, §8 shared header, §13 checklist, §15 iteration 9).
 **Verification (local production build, fresh probe script, playwright-core + cached Chromium):** 988/988 — all 10 admin tabs × 5 widths (1440/1365/1024/768/390) × 2 heights (900/640) pass no-horizontal-overflow + fits-viewport-height + sidebar no-scrollbar + header checks (title "Crown Roofing Co.", short greeting, 10 top tabs, no "Receptionist" in sidebar/header, no logo `<img>` in /admin or /customer chrome); /customer fits at 390×640 (residual fixed); click-throughs pass (demo login → /admin; waiting-list offer → record confirmation → filled CR-2026-0152; Q-2026-0001 approve & send → sent; Hannah modal shows Customer record + loop advances to "Van on the way" with page height unchanged; 7-turn chat quote flow builds a written quote awaiting approval). Probe fixes vs iteration 8: the probe sets the demo-login sessionStorage flag via `addInitScript` (a fresh browser shows the sign-in page); tab buttons matched by label prefix (Follow-ups carries a count badge); modal headings matched case-insensitively (they render uppercase); home page only checked for horizontal overflow (it is a scrolling marketing page by design); chat sends wait for the `.typing-dot` elements to clear; the chat quote sequence is quote-for-flat-roof → "I need a quote" → "Flat roof" → "Leeds" → "Yes, send it please" → name → phone (the price answer keeps the stage at "issue"). The sync-record JSON was NOT edited (per instruction); the SHA lives here instead.
-**Push status:** PENDING — commit SHA, Vercel deployment and live verification to be recorded here after the push.
+**Push status:** PUSHED LIVE 10 Dec 2026 (user approval on the push card). New commit `e5b7b42ebf2aa52858349d173348f8ea371251bc` ("Iteration 9: Finexy restyle — no-scroll sidebar, shared greeting + top-tabs header, smaller type, grouped bar chart; monogram + short Crown titles; customer 390px fix"). Vercel deployment `dpl_2RG494bekZXbLjZn5vRJyR4wTUzp` for that commit reached READY. Live verified 10 Dec via served HTML/JS: `/` `/admin` `/customer` all 200; zero "whatsapp"/"sms" in served HTML on all three routes; zero "Nosyra Receptionist" and zero "Crown Roofing Receptionist" in admin/customer served HTML and JS chunks; titles are "Crown Roofing Co." on /admin and /customer (homepage keeps "Nosyra Receptionist — the live-chat receptionist for your website"); zero `crown-roofing-logo.svg` references in admin/customer JS chunks; homepage still shows "Eleven jobs"; seeded data intact (CR-2026-0147 in served admin HTML, CR-2026-0151 and Q-2026-0001 in served JS). Headless probe on the identical local production build: 988/988 (see Verification above). Caveat: a live browser smoke check against the production URL was not possible — the sandbox Chromium gets ERR_TUNNEL_CONNECTION_FAILED reaching vercel.app (curl reaches it fine); the live checks above are served-HTML/JS checks, and the layout/click-through verification is against the identical local build.
+
+## Iteration 10 — diary-first rearrange, eight references, two-colour palette, customer mini dashboard, pre-filled sign-ins (10 Dec 2026)
+
+The user asked for the page to be rearranged to look more like the SaaS
+dashboards and more unique ("make the page reaarnage to amke it look
+laiake thos sass more unquie"). Four steers arrived during the build:
+(1) three more references to fold in (Taskly, MeetCraft, ShopWave);
+(2) a strict two-colour palette; (3) /customer as a mini dashboard;
+(4) pre-filled sign-ins. Eight references total now — layouts/patterns
+only, never names, numbers, people, or copy. All data stays the seeded
+enquiries.
+
+### New references (3) — applied to /admin and /customer
+
+#### W6 — "Taskly" task-management dashboard ★ WINNER
+**File:** `ecb6d49c1ed0cb1d70b16cb4afb8a148.webp`
+**Pattern:** status-column task cards with priority pills and due
+dates, a calendar panel, meet-schedule and team-chat cards, timer and
+notes tiles.
+**Applied:** status filter pills on Conversations — All / New /
+Contacted / Inspection booked with counts from the search-filtered
+list (All 4, New 2, Contacted 1, Inspection booked 1); a separate
+`convFiltered` list (Bookings/Activities still share `filtered`);
+page resets to 1 on change; empty states handle the filter-only case
+("No new conversations", "Clear filter"). The Zendenta expandable
+rows land in the Today rail (below), not the data tables — the tables'
+detail surface stays the modal (iteration 6 rule) and a table sub-row
+would break the 640px no-scroll budget.
+**Avoid:** timer/notes tiles — no timer or notes data in this product;
+meet-schedule/team-chat cards — the diary already lives in the Today
+rail and the team is just James + Sarah.
+
+#### W7 — "MeetCraft" meeting/productivity dashboard ★ WINNER
+**File:** `076478f6db4b5f353f55d66add75ce3a.webp`
+**Pattern:** "Today's Tasks" and "Today's Meetings" lists, a
+"Projects Worked" donut, an Alerts list, upcoming-event cards with
+progress bars, recent-template cards.
+**Applied:** an Alerts card on the Follow-ups tab (`hidden lg:block`,
+compact one-line rows) — the held reply (Michael Okafor, draft held,
+never sent → Audit) and the freed slot (Tomorrow 2:00 PM → Waiting).
+The Today rail itself is the "Today's Meetings" pattern, diary-first.
+**Avoid:** the donut — the hope donut was already avoided (iteration
+4) and the one-chart restraint (iteration 3) still holds; recent
+templates — no templates in this product; upcoming-event progress
+bars — the follow-up progress bars (CloseCRM) already cover this.
+
+#### W8 — "ShopWave" e-commerce dashboard ★ WINNER
+**File:** `original-86095f67ee600a4aecca6cf2465919f6.webp`
+**Pattern:** paired-number KPI cards (e.g. 210 processing / 109
+processed), a "Sales by Country" tile grid, a big "Performance
+Overview" bar chart with a hover tooltip, a "Top Product Sales"
+list, a "Team Members" list.
+**Applied:** paired numbers on the KPI cards (`pair` prop on
+`KpiCard`, zero height cost) — Bookings "3 of 4", Conversations
+"4 · 1 held", Avg first reply "19 sec · fastest 14s", Audit
+"4.5 / 5 · 3 passed"; same on the Audit tab (Average "4.5 / 5 ·
+3 passed", Passed "3 of 4", Held "1 · 25%", Pass rate "75% · 3 of
+4"). Pair hidden below `sm` (progressive trim). An "Enquiries by
+area" tile grid on Bookings (Leeds/Halifax/Bradford/York with counts
+from real data; clicking a tile sets the search query to that area,
+clicking again clears; 4-across at `sm+`, 2×2 below `sm`). A native
+`title` hover tooltip on the WeeklyChart day groups ("Tue 9 Dec: 2
+conversations, 1 booking"); day labels shorten below `sm` to "Tue 9".
+**Avoid:** "Team Members" — the team is James + Sarah, already in
+the sidebar; "Top Product Sales" — no products in this product.
+
+### The signature — diary-first Overview (no reference has this)
+
+Overview is rearranged around the diary. Left column: greeting is in
+the shared header; 4 pastel KPI cards with spark bars (Niond/hope HR)
+and ShopWave paired numbers, one-line AI summary, two compact summary
+tables (`hidden xl:grid` — hidden at `lg` because the rail already
+carries the diary), flex-1 bar chart. Right rail
+(`aside[aria-label="Today"]`, hidden below `lg`): a dark slate "Today"
+hero (today's jobs with Zendenta expandable rows showing area ·
+reference · loop label, plus an "Up next" block), a "Freed slot" card
+and a "Follow-ups due" card (CloseCRM UsageBar "Chased"). The diary
+is the hero, not an afterthought — that is the arrangement no
+reference has.
+
+**Rail trims (to fit 640 heights unexpanded AND expanded):** Today
+card `p-2`, rows `py-1`, "Up next" a single truncated line, the "Open
+calendar →" and "See follow-ups →" footer links dropped, count line
+only when no jobs ("No inspections today"), Freed-slot and
+Follow-ups cards `p-2`. The Freed-slot card gains an "offered"
+branch: "Offered to {name} — waiting for their confirmation" +
+Record confirmation button (mirrors the Waiting tab); badge shows
+Offered when a slot is offered. Settings trimmed ~12px at 390×640
+(grid/form `mt-2.5`→`mt-2`, labels/buttons `mt-1.5`→`mt-1`, saved
+note `mt-3`→`mt-2`).
+
+### Two-colour palette (user direction: "just TWO colours — or even one")
+
+SLATE (`#22262B`) and BRICK RED (`#B3402A`) only; everything else is
+a tint, shade, or opacity of those two, plus white. Amber (`#E9A426`)
+removed entirely — chart bars (conversations slate, bookings brick
+red), pills, badges, highlights, buttons, links, icons. Green
+(`#1E7A4C`) removed — success/positive states use slate,
+warnings/held use brick red (no green for success, no blue, no
+orange, no purple anywhere). New tokens: `--color-tint-slate-soft:
+#eef0f1`, `--color-tint-brick-soft: #fbeeea`. Neutrals redefined to
+the slate family: ink `#1e2124`, muted `#5f6367`, line `#e4e6e7`,
+base `#f7f8f9`, canvas `#eceeef`; off-white page `#f7f4ef` kept.
+Focus ring `--color-ring` now brick `#b3402a` (also affects the
+homepage chat input's focus ring — a side effect to note). Tremor
+brand-subtle and dark brand now brick. `--color-crown-amber`,
+`--color-success`, `--color-tint-amber`, `--color-tint-green` tokens
+remain defined in `app/globals.css` but are unused in dashboard
+chrome — except one remnant (see Outstanding below). "C" monogram
+unchanged (brick rounded square, white C). Owner-chip "J" avatar is
+now slate (`bg-crown-slate`, was amber in iteration 9). Dark rail:
+time and "Up next" label use light brick tint `#f3b7a5`; calendar
+today dot is white; StatusPill gains a `dark` prop (white-on-slate)
+for the rail. Homepage untouched (Nosyra navy/cyan). The Crown amber
+still visible on the homepage is product example, not chrome — the
+live-example price pill (`app/page.tsx`) and Sarah's avatar
+(`components/FloatingChat.tsx`) keep the Crown client brand.
+
+### /customer mini dashboard (user direction)
+
+Restyled with the same dashboard language. Shared header pattern:
+"C" monogram + "Crown Roofing Co.", greeting ("Good morning,
+Hannah" + date), slim section nav (My booking / Messages with count
+badge / Timeline). Summary KPI cards: booking reference
+(CR-2026-0147), next inspection (Tomorrow 9:00 AM), service (leak
+repair), status (Inspection booked). Job Loop as a visible progress
+tracker: Booked → Van on the way → Job done → Review asked, current
+step brick, completed slate, with connector line. "What happens
+next" lives on the Timeline tab only (it was removed from My booking
+after the 390×640 probe found it 120px over); service details
+full-width on My booking. Messages tab: transcript with Sarah in a
+card whose list scrolls inside its own card — the one deliberate
+internal-scroll exception (same pattern as the live chat); the page
+itself never scrolls. Timeline tab: timeline steps + next steps +
+dark contact card (phone 0113 490 0123, hello@crownroofing.co.uk,
+owner James, live chat Sarah). Customer record line kept ("Welcome
+back — you've had {n} visits with us" when visits > 1; Hannah has
+1 visit so it is hidden for her). Strict two-colour palette, small
+text, no "Receptionist" text, no SVG logo, fits one screen height
+at all 5 widths × 2 heights (probe-verified).
+
+### Pre-filled sign-ins (user direction: "put the login details pre-filled… so they only need to tap 'Sign in' — no typing")
+
+`/admin` OwnerSignIn pre-filled from the existing
+`OWNER_EMAIL`/`OWNER_PASSWORD` constants (the documented demo
+credentials in `SIGNIN.md`); `/customer` pre-filled with Hannah
+Whitfield / 07700 900123 (the primary demo customer from
+`SIGNIN.md`; other demo customers Tom Bradley / 07700 900456,
+Priya Sharma / 07700 900789, Michael Okafor / 07700 900321 remain
+usable by typing). Both forms show a hint ("The demo details are
+already filled in — just tap Sign in / View my enquiry"). Homepage
+one-click "Sign in as James (owner)" demo card unchanged. No new
+credentials invented; no credentials put anywhere else.
+
+### Verification (local production build, fresh probe script, playwright-core + cached Chromium)
+
+**Probe 567/567, 0 failed** (first run 10 Dec 2026: 560 passed,
+7 failed; all 7 fixed and re-probed green). All 10 admin tabs +
+/customer at 1440/1365/1024/768/390 × 900/640: no horizontal
+overflow, fits viewport height, sidebar no-scrollbar, header
+checks, two-colour spot-check on rendered colours; click-throughs
+pass (demo login → /admin; waiting-list offer → record
+confirmation → filled; Q-2026-0001 approve & send → sent; Hannah
+modal shows Customer record + loop advances; 7-turn chat quote
+flow builds Q-2026-0005 awaiting approval; pre-filled sign-ins
+render filled and sign in). First-run failures and fixes: Overview
+1440×640/1365×640 overflow was the LEFT column, not the rail (KPI
+pair wrapping at 1365 — "19 sec · fastest 14s" exceeded the card;
+summary-table name wrapping at 1365; chart min-height 100). Fixes:
+KpiCard pair `hidden sm:inline` + `text-[11px]` + gap-1 + Metric
+`whitespace-nowrap`; openLabel hidden below `sm`; chart min-height
+100→72 (flex-1 still stretches at 900); table name buttons
+`whitespace-nowrap`; "View all conversations →" shortened to "View
+conversations →". Overview 390 horizontal overflow (370 vs 350)
+was the WeeklyChart day-label min-content chain; fixes: `min-w-0`
+on grid/left column/chart card/chart wrapper + short "Tue 9" labels
+below `sm`. Customer My booking 390×640 120px over: removed the
+"What happens next" card from My booking (Timeline only). Status
+pills counts expectation corrected (New 2 / Inspection booked 1 —
+Priya is "new").
+**Probe diagnosis notes:** first probe run failed broadly because
+a stale `next-server` from 07:25 was still bound to port 3100, so
+the new server could not bind and the old server served a
+rebuilt-underneath `.next` directory (admin JS chunk 400). Fixed by
+killing the old server with the `pkill -f "next-serve[r]"` bracket
+trick (a plain `pkill -f "next-server"` kills the agent's own shell
+via SIGTERM) and starting a fresh `next start -p 3100`. Lesson:
+always kill prior probe servers before starting a new one; check
+`ps` first. Chat-flow debug: the probe's sends were going to the
+live-example inline chat input (first input in the DOM), not the
+floating chat; fix is to scope the input to the panel containing
+"Close chat". Probe tooling: playwright-core 1.65.2; cached
+Chromium build 1234
+(`~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome`),
+launch with explicit `executablePath` + `args: ['--no-sandbox']`
+(1.65.2 looks for build 1255 by default). Auth flag for probing:
+sessionStorage `nosyra-receptionist-admin-auth` = `"1"` via
+`addInitScript`. Chat sends are ignored while Sarah is typing —
+wait for `.typing-dot` elements to clear before each send. Tab
+buttons matched by label prefix (Follow-ups carries a count badge).
+Home page is a scrolling marketing page — only its horizontal
+overflow is probed. Production server runs on
+`http://localhost:3100`. Probe scripts were deleted from the
+project tree (`probe-iteration10.mjs`, `diag10c.mjs`); copies remain
+in `/tmp` (`/tmp/probe-iteration10.mjs`, `/tmp/probe10.log`,
+`/tmp/diag10c.mjs`, `/tmp/diag10c.log`, `/tmp/sweep.py`,
+`/tmp/live10/`, `/tmp/live-*.html`).
+**Files changed (7, ~202KB):** `app/admin/page.tsx`,
+`app/customer/page.tsx`, `components/WeeklyChart.tsx`,
+`app/globals.css`, `lib/tremor-classes.ts`,
+`components/ui/button.tsx` (comment only),
+`components/ui/input.tsx` (comment only). Production build passes
+(Next.js 14.2.35; first-load JS: `/` 110 kB, `/admin` 166 kB,
+`/customer` 108 kB).
+**Push status:** PUSHED LIVE 10 Dec 2026 (user approved the push).
+New commit `cfa944299bb9f9fe780a0eaf3625c21118b2ab3e`
+("Iteration 10: diary-first Overview with Today rail, two-colour
+slate+brick palette, Taskly/MeetCraft/ShopWave patterns, /customer
+mini dashboard, pre-filled demo sign-ins"). Vercel deployment
+`dpl_CVtGWi1moVpDXt64US1Pn5JxMkR9` for that commit reached READY.
+Live verified 10 Dec via served HTML/JS: `/` `/admin` `/customer`
+all 200; zero "whatsapp"/"sms" in served HTML on all three routes
+(the one "WhatsApp" in a live JS chunk is inside Next.js's own
+framework code — the `isBot` user-agent regex, which lists WhatsApp
+among bot names — not product copy; zero "sms" anywhere); zero
+"Nosyra Receptionist" and zero "Crown Roofing Receptionist" in
+admin/customer served HTML, JS chunks and titles ("Nosyra
+Receptionist" appears only in the home HTML — title + copy —
+correct, the homepage keeps it); titles are "Nosyra Receptionist —
+the live-chat receptionist for your website" (home) and "Crown
+Roofing Co." (`/admin`, `/customer`); Iteration 10 markers present
+in live JS ("Offered to ", "Where your job stands", "already filled
+in", "Freed slot"); seeded data intact (CR-2026-0147, Q-2026-0001,
+CR-2026-0151). The sync-record JSON was NOT edited (per
+instruction); the SHA lives here instead. Pre-push checks: branch
+head was `e5b7b42e` (Iteration 9), and `search_code` confirmed
+Iteration 10 markers (`tint-brick-soft`, `statusFilter`) absent
+remotely — no divergence.
+**Outstanding (10 Dec):** (1) amber remnant in dashboard chrome —
+`app/globals.css` still sets the keyboard-focus outline and the
+text-selection colour inside /admin to `--color-crown-amber`
+(`main[data-brand="crown"] :focus-visible` / `::selection`); the
+probe's rendered-colour spot-check did not catch it because it only
+appears on keyboard focus / text selection. One-line fix: point
+both at brick. (2) A live browser smoke check against the
+production URL was not possible — the sandbox Chromium gets
+ERR_TUNNEL_CONNECTION_FAILED reaching vercel.app (curl reaches it
+fine); live checks above are served-HTML/JS checks, and the
+layout/click-through verification is against the identical local
+build (same caveat as iteration 9). (3) The landing-page SaaS
+restyle and two-colour restyle (sections below) are still pending
+push — another agent's scope, held until Iteration 10 landed.
+
+## Landing-page SaaS restyle — PENDING PUSH (10 Dec 2026, built alongside Iteration 10)
+
+**Status:** built and verified locally, NOT pushed. Remote head is still `e5b7b42e` (Iteration 9) — the Iteration 10 dashboard commit had not landed when this was finished, so per the brief the push was held for the parent to coordinate after Iteration 10.
+**Files to push (landing only):** `app/page.tsx`, `components/DashboardScreenshot.ts` (new). Do NOT include any `app/admin/`, `app/customer/` or `lib/` files with this commit — those belong to Iteration 10.
+**Commit message:** "Landing page: SaaS-style restyle (nav, hero, proof strip, features, workflow, FAQ, CTA)"
+**What changed (app/page.tsx only):** sticky top nav (Nosyra Receptionist wordmark; Features / How it works / Demo / FAQ links; "Chat now" CTA); centred hero (headline, subhead, two CTAs) with the product preview in a browser-chrome frame; social-proof strip under the hero (real demo numbers only: 19s average first reply, 4.5/5 audit score, 4 conversations, 3 bookings); Relato-style "Without a receptionist / With Sarah" comparison (six items each, real product facts only); eleven-job features grid (numbered 01–11); four-step How it works; 5-lane workflow canvas + lane details kept in full; Hannah Whitfield booking walkthrough kept; Crown Roofing live-example demo kept (services, areas, try-ideas, live ChatSim, Tom Bradley transcript now labelled "Case study — from the live demo"); owner-inbox and customer-view previews kept; FAQ in a two-column grid; Demo login card kept; new final CTA band ("Never miss another enquiry."); footer kept. Telli-led structure (centred headline, hero visual, proof strip, case-study cards), Symmetry-style soft brand-colour shapes behind the hero, Relato comparison. Nosyra navy/cyan branding kept on the homepage; live-chat-only; no product prices; UK spelling, GBP; nothing invented.
+**Hero visual — real dashboard screenshot:** the hero image is a genuine screenshot of the Crown Roofing Overview tab, captured headless at 1440px from the local production build via the demo-login flow (demo-login card → /admin → Conversations tab → "Load enquiries" → Overview tab). Embedded as a base64 data URI in `components/DashboardScreenshot.ts` (JPEG 1200w, q~72, 108,218 bytes → 144,292 base64 chars) because the GitHub push route is text-only and binary image files cannot be pushed. Original PNG kept at `/tmp/dashboard-overview-1440.png` (ephemeral — re-capture if lost).
+**Verification (local production build, fresh probe `/tmp/probe-landing.mjs`, playwright-core + cached Chromium at `/home/hatch/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome`, server on :3101):** 98/98 — homepage at 1440/1365/1024/768/390: no horizontal overflow; sticky nav + all four nav links + CTA (links intentionally hidden below `md`, wordmark + CTA only at 390px); all sections present (hero, proof strip, comparison, features, how-it-works, workflow, walkthrough, demo, transcript, inbox, customer, FAQ, demo login, final CTA, footer); zero "whatsapp"/"sms" in visible text; hero screenshot renders from the data URI (naturalWidth 1200); live-example chat send + Sarah reply works ("I've got a leak" → triage reply); demo-login card opens /admin. Served HTML contains the data URI (grep count 2). Production build passes (`/` 10 kB, 110 kB first load). Probe notes: innerText returns CSS-uppercased text, so match eyebrow labels case-insensitively; ChatSim's input has no `type` attribute, so select `input:not([type])`; the server must be stopped before rebuilding (fuser -k 3101/tcp — never pkill a pattern that matches your own shell); probe scripts must run from inside the project dir (ESM cannot resolve playwright-core from /tmp) — `.tmp-probe/` was removed after the run.
+**Still owed:** push the two files after Iteration 10 lands (re-verify against the new head first), Vercel READY check, live verification (200s, hero screenshot renders on the live homepage, zero WhatsApp/SMS in served HTML).
+
+## Landing page two-colour restyle — PENDING PUSH (10 Dec 2026, colour-only pass on the SaaS restyle)
+
+**Status:** built and verified locally, NOT pushed. Remote head checked 10 Dec ~08:47 WAT is still `e5b7b42e` (Iteration 9) — Iteration 10 has not landed, so per the brief the push was held for the parent to coordinate after Iteration 10.
+**Files to push (landing only):** `app/page.tsx`, `components/DashboardScreenshot.ts` (unchanged by this pass, still needed), `components/BookingWalkthrough.tsx`, `components/LaneDetails.tsx`, `components/WorkflowCanvas.tsx`. Do NOT include any `app/admin/`, `app/customer/`, `lib/` or `app/globals.css` files with this commit — those belong to Iteration 10.
+**Commit message:** "Landing page: two-colour restyle (navy + cyan only)"
+**What changed (colour only — no section or copy changes):** strict two-colour palette on all landing-page chrome: Nosyra navy #16324F + cyan #29B6E8, plus white and achromatic neutrals (ink/muted/line/base tints). Removed: amber hero blob (third Symmetry shape deleted, two navy/cyan blobs remain); emerald "live" dot → cyan; browser-frame traffic-light dots (red/yellow/green hexes) → navy / cyan / navy 40%; customer-view check circles `bg-success` → navy; walkthrough "Approved" line `text-success` → navy; WorkflowCanvas lane accents steel blue #2E86AB / teal #0F766E / cyan-800 #155E75 → alternating cyan / navy (lanes 1/3/5 cyan, 2/4 navy), canvas background dark grey #23272E → navy-deep, arrows/marker slate #94A3B8 → white 45%; LaneDetails lane accents same three hues → same alternating cyan/navy; BookingWalkthrough `LANE_ACCENTS` same three hues → same alternating cyan/navy.
+**Deliberately UNCHANGED (product example, not chrome):** the hero dashboard screenshot stays exactly as captured (it shows the dashboard's own slate/brick-red two-colour palette — do not recolour the image); the live-example Crown Roofing section keeps its Crown client brand (slate/brick/amber, incl. the `bg-crown-amber/25` service price pill, `text-brick` eyebrows/links, brick Sarah avatar); ChatSim, FloatingChat and the customer chat bubbles (`bg-crown-slate`) keep the Crown client brand — they are the product UI, not landing chrome.
+**Verification (isolated copy of the project at /tmp/landing-verify — the live project dir could not be probed cleanly because the Iteration 10 agent was rebuilding .next under the shared servers, causing chunk-load races; fresh probe `probe-landing-twocolour.mjs`, playwright-core + cached Chromium):** 32/32 — homepage at 1440/1365/1024/768/390: no horizontal overflow; hero screenshot renders from the data URI (1200x750); all 14 sections present; zero "whatsapp"/"sms" in visible text; rendered-colour spot-check passes on all chrome outside the demo (every computed colour is navy/cyan/white or an achromatic neutral — checked via hex→oklab conversion, incl. alpha variants); nav + CTA present; live-example chat works (leak → Sarah triage reply); demo-login card opens /admin. Production build passes (`/` 10 kB, 110 kB first load). Visual check: workflow canvas screenshot at `~/workspace/your_files/landing-workflow-twocolour.png` (navy-deep canvas, cyan/navy lane accents, white cards).
+**Probe notes:** Tailwind v4 reports alpha-modified colours as oklab — compare triples, not rgb strings. Shared `--color-ink/muted/line/base/canvas` tokens in `app/globals.css` were restyled by Iteration 10 mid-run (ink #14232E→#1e2124, muted #5b6b78→#5f6367, line #e2e8f0→#e4e6e7, base #f7fafc→#f7f8f9, canvas →#eceeef) — all achromatic neutrals, so they stay inside the two-colour rule; the probe's allowed list tracks the current token values. Do NOT edit globals.css from the landing side. The probe script was deleted from the project tree after the run (kept only in the /tmp copy).
+**Still owed:** push the five files after Iteration 10 lands (re-verify against the new head first — Iteration 10's globals.css token changes are already in the local tree), Vercel READY check, live verification (200s, hero screenshot renders on the live homepage, zero WhatsApp/SMS in served HTML, chrome two-colour on the live page).
