@@ -154,13 +154,13 @@ textarea:focus-visible {
   color: var(--color-navy-deep);
 }
 
-/* Client-brand chrome inside /admin: amber focus ring and selection,
+/* Client-brand chrome inside /admin: brick focus ring and selection,
    so no Nosyra cyan appears in the client dashboard. */
 main[data-brand="crown"] :focus-visible {
-  outline-color: var(--color-crown-amber);
+  outline-color: var(--color-brick);
 }
 main[data-brand="crown"] ::selection {
-  background: var(--color-crown-amber);
+  background: var(--color-brick);
   color: var(--color-crown-deep);
 }
 
