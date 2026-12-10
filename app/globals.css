@@ -177,6 +177,15 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #c3ccd4 transparent;
 }
+
+/* Top-tab row in the dashboard header (iteration 9): scrolls sideways
+   on narrow screens with no visible scrollbar. */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
 .chat-scroll::-webkit-scrollbar {
   width: 6px;
 }

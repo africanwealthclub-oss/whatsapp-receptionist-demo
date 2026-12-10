@@ -176,41 +176,21 @@ const TABS: { id: TabId; label: string }[] = NAV_GROUPS.flatMap((g) => [...g.ite
 // Sidebar icons (shadcn/ui pattern): lucide-react, 14px, currentColor.
 // One icon per nav item, Log out included.
 const NAV_ICONS: Record<TabId | "logout", React.ReactNode> = {
-  overview: <LayoutGrid size={14} />,
-  conversations: <MessagesSquare size={14} />,
-  bookings: <CalendarCheck size={14} />,
-  activities: <Activity size={14} />,
-  calendar: <CalendarDays size={14} />,
-  audit: <ShieldCheck size={14} />,
-  followups: <Clock size={14} />,
-  waiting: <Users size={14} />,
-  quotes: <FileText size={14} />,
-  settings: <SlidersHorizontal size={14} />,
-  logout: <LogOut size={14} />,
+  overview: <LayoutGrid size={12} />,
+  conversations: <MessagesSquare size={12} />,
+  bookings: <CalendarCheck size={12} />,
+  activities: <Activity size={12} />,
+  calendar: <CalendarDays size={12} />,
+  audit: <ShieldCheck size={12} />,
+  followups: <Clock size={12} />,
+  waiting: <Users size={12} />,
+  quotes: <FileText size={12} />,
+  settings: <SlidersHorizontal size={12} />,
+  logout: <LogOut size={12} />,
 };
 
 // --- Shared page template (Supabase pattern): every tab uses the same
 // header, the same table scaffolding and the same empty state. ---
-
-function PageHeader({
-  title,
-  description,
-  action,
-}: {
-  title: string;
-  description: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="sticky top-0 z-10 flex shrink-0 flex-wrap items-end justify-between gap-3 bg-crown-base pb-2">
-      <div>
-        <h1 className="font-crown text-xl font-bold text-crown-slate">{title}</h1>
-        <p className="mt-1 hidden max-w-2xl text-[13px] leading-relaxed text-muted lg:block">{description}</p>
-      </div>
-      {action}
-    </div>
-  );
-}
 
 function EmptyState({
   title,
@@ -224,7 +204,7 @@ function EmptyState({
   return (
     <div className="mt-4 rounded-xl border border-dashed border-line bg-white px-5 py-8 text-center">
       <p className="font-bold text-ink">{title}</p>
-      <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-muted">{body}</p>
+      <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted">{body}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -289,9 +269,9 @@ function QuoteStatusPill({ status }: { status: QuoteStatus }) {
 function AiSummaryBlock({ enquiry }: { enquiry: Enquiry }) {
   return (
     <div className="rounded-lg border-l-4 border-crown-amber bg-crown-base px-4 py-3">
-      <p className="text-[10px] font-bold tracking-wide text-crown-slate uppercase">AI summary</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-ink">{conversationSummary(enquiry)}</p>
-      <p className="mt-2 text-[13px] leading-relaxed text-ink">
+      <p className="text-[9px] font-bold tracking-wide text-crown-slate uppercase">AI summary</p>
+      <p className="mt-1 text-xs leading-relaxed text-ink">{conversationSummary(enquiry)}</p>
+      <p className="mt-2 text-xs leading-relaxed text-ink">
         <span className="font-bold text-crown-slate">Suggested next action: </span>
         {suggestedNextAction(enquiry)}
       </p>
@@ -299,18 +279,19 @@ function AiSummaryBlock({ enquiry }: { enquiry: Enquiry }) {
   );
 }
 
-// Sidebar / portal header: the client brand's own logo + "Receptionist".
-// The logo SVG has slate wordmark text, so on the dark sidebar it sits in
-// an off-white tile; on light backgrounds it is used directly. Never the
-// Nosyra name in dashboard chrome (user rule, iteration 7).
+// Sidebar / portal header (iteration 9): a "C" monogram in a small
+// rounded square — brick red with a white C — plus "Crown Roofing Co."
+// No SVG logo in the dashboard (user rule, iteration 9: the roof-peak
+// logo does not fit the dashboard), no "Receptionist" line, no long
+// title. The logo SVG stays on the marketing homepage only.
 function BrandMark({ dark }: { dark?: boolean }) {
   return (
     <span className="flex items-center gap-2">
-      <span className={`flex h-9 shrink-0 items-center rounded-md px-1.5 ${dark ? "bg-crown-base" : ""}`}>
-        <img src="/crown-roofing-logo.svg" alt="Crown Roofing Co." className="h-7 w-auto" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brick font-crown text-base font-bold text-white">
+        C
       </span>
-      <span className={`font-crown text-base font-bold ${dark ? "text-crown-amber" : "text-brick"}`}>
-        Receptionist
+      <span className={`font-crown text-base font-bold ${dark ? "text-white" : "text-crown-slate"}`}>
+        Crown Roofing Co.
       </span>
     </span>
   );
@@ -332,9 +313,9 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
   };
 
   return (
-    <div className="mx-auto max-w-md rounded-xl border border-line bg-white p-6">
-      <p className="font-crown text-lg font-bold text-crown-slate">Owner inbox — sign in</p>
-      <p className="mt-2 text-[13px] leading-relaxed text-muted">
+    <div className="mx-auto max-w-md rounded-2xl border border-line bg-white shadow-sm p-6">
+      <p className="font-crown text-base font-bold text-crown-slate">Owner inbox — sign in</p>
+      <p className="mt-2 text-xs leading-relaxed text-muted">
         Sign in to see the enquiries the receptionist has qualified for Crown Roofing Co.
       </p>
       <form onSubmit={submit}>
@@ -346,7 +327,7 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@crownroofing.co.uk"
           autoComplete="email"
-          className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-[13px] text-ink placeholder:text-muted focus:border-crown-slate md:text-[13px]"
+          className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-crown-slate md:text-xs"
         />
         <label htmlFor="owner-password" className="mt-4 block text-xs font-bold tracking-wide text-muted uppercase">Password</label>
         <Input
@@ -356,12 +337,12 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Your password"
           autoComplete="current-password"
-          className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-[13px] text-ink placeholder:text-muted focus:border-crown-slate md:text-[13px]"
+          className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-crown-slate md:text-xs"
         />
-        {error && <p className="mt-3 text-[13px] font-semibold text-red-700">{error}</p>}
+        {error && <p className="mt-3 text-xs font-semibold text-red-700">{error}</p>}
         <Button
           type="submit"
-          className="mt-4 h-auto w-full rounded-full py-3 text-[13px] font-bold"
+          className="mt-4 h-auto w-full rounded-full py-3 text-xs font-bold"
         >
           Sign in to the inbox
         </Button>
@@ -396,10 +377,10 @@ function AuditCard({ enquiry }: { enquiry: Enquiry }) {
   const audit = getAudit(enquiry.id);
   const avg = Math.round(((audit.resolution + audit.accuracy + audit.tone + audit.handover) / 4) * 10) / 10;
   return (
-    <article className="rounded-xl border border-line bg-white p-4">
+    <article className="rounded-2xl border border-line bg-white shadow-sm p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-[13px] font-bold text-ink">{enquiry.name} — {enquiry.service}</h3>
+          <h3 className="text-xs font-bold text-ink">{enquiry.name} — {enquiry.service}</h3>
           <p className="mt-0.5 text-xs text-muted">Reference {enquiry.reference} · {enquiry.area} · Average {avg}/5</p>
         </div>
         <AuditPill enquiry={enquiry} />
@@ -408,7 +389,7 @@ function AuditCard({ enquiry }: { enquiry: Enquiry }) {
         <AuditBars enquiry={enquiry} />
       </div>
       {audit.status === "held" && (
-        <div className="mt-4 rounded-lg bg-brick/10 px-4 py-3 text-[13px] leading-relaxed">
+        <div className="mt-4 rounded-lg bg-brick/10 px-4 py-3 text-xs leading-relaxed">
           <p className="font-bold text-brick">Held reply — not sent</p>
           <p className="mt-1 text-ink">“{audit.heldReply}”</p>
           <p className="mt-1 text-muted">Why it was held: {audit.flagReason}</p>
@@ -432,11 +413,11 @@ function TranscriptSection({ enquiry }: { enquiry: Enquiry }) {
         {lines.map((line, i) => (
           <div
             key={i}
-            className={`max-w-[85%] rounded-lg px-3 py-2 text-[13px] leading-relaxed whitespace-pre-line ${
+            className={`max-w-[85%] rounded-lg px-3 py-2 text-xs leading-relaxed whitespace-pre-line ${
               line.from === "sarah" ? "bg-crown-base text-ink" : "ml-auto bg-tint-slate text-ink"
             }`}
           >
-            <span className="block text-[10px] font-bold tracking-wide text-muted uppercase">
+            <span className="block text-[9px] font-bold tracking-wide text-muted uppercase">
               {line.from === "sarah" ? "Sarah" : enquiry.name}
             </span>
             {line.text}
@@ -485,7 +466,7 @@ function TimelineSection({ enquiry }: { enquiry: Enquiry }) {
       <p className="text-xs font-bold tracking-wide text-muted uppercase">Timeline</p>
       <ul className="mt-2 space-y-2.5">
         {events.map((ev) => (
-          <li key={ev.label} className="flex items-start gap-2.5 text-[13px]">
+          <li key={ev.label} className="flex items-start gap-2.5 text-xs">
             <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-crown-amber" />
             <span>
               <span className="font-bold text-ink">{ev.label}</span>
@@ -552,7 +533,7 @@ function EnquiryModal({
         </DialogHeader>
         <div className="space-y-4">
           <AiSummaryBlock enquiry={enquiry} />
-          <dl className="grid gap-3 text-[13px] sm:grid-cols-2">
+          <dl className="grid gap-3 text-xs sm:grid-cols-2">
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Need</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.issue}</dd></div>
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Urgency</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.urgency}</dd></div>
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Roof</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.roofType}</dd></div>
@@ -573,7 +554,7 @@ function EnquiryModal({
                   </span>
                 )}
               </div>
-              <dl className="mt-2 grid gap-x-4 gap-y-1.5 text-[13px] sm:grid-cols-2">
+              <dl className="mt-2 grid gap-x-4 gap-y-1.5 text-xs sm:grid-cols-2">
                 <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Visits</dt><dd className="font-semibold text-ink">{record.visits} · first seen {new Date(record.firstSeen).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</dd></div>
                 <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Last service</dt><dd className="font-semibold text-ink">{record.lastService}</dd></div>
                 <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Last price</dt><dd className="font-semibold text-ink">{record.lastPriceLabel ?? "Price to confirm — James"}</dd></div>
@@ -587,14 +568,14 @@ function EnquiryModal({
           <div>
             <p className="text-xs font-bold tracking-wide text-muted uppercase">Job loop</p>
             {!isBooked ? (
-              <p className="mt-1.5 text-[13px] text-muted">
+              <p className="mt-1.5 text-xs text-muted">
                 Not booked yet — the loop starts once an inspection is booked.
               </p>
             ) : (
               <>
                 <ul className="mt-2 space-y-2">
                   {LOOP_STEPS.map((step, i) => (
-                    <li key={step.key} className="flex items-start gap-2.5 text-[13px]">
+                    <li key={step.key} className="flex items-start gap-2.5 text-xs">
                       <span
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                           i < loopIndex
@@ -614,7 +595,7 @@ function EnquiryModal({
                   ))}
                 </ul>
                 {loopStep === "review" && (
-                  <p className="mt-2 rounded-lg bg-crown-base px-3 py-2 text-[13px] leading-relaxed text-ink">
+                  <p className="mt-2 rounded-lg bg-crown-base px-3 py-2 text-xs leading-relaxed text-ink">
                     “{reviewAskText(enquiry.area)}”
                   </p>
                 )}
@@ -639,7 +620,7 @@ function EnquiryModal({
             </div>
           </div>
           {audit.status === "held" && (
-            <div className="rounded-lg bg-brick/10 px-4 py-3 text-[13px] leading-relaxed">
+            <div className="rounded-lg bg-brick/10 px-4 py-3 text-xs leading-relaxed">
               <p className="font-bold text-brick">Held reply — not sent</p>
               <p className="mt-1 text-ink">“{audit.heldReply}”</p>
               <p className="mt-1 text-muted">Why it was held: {audit.flagReason}</p>
@@ -651,14 +632,14 @@ function EnquiryModal({
             <button
               type="button"
               onClick={() => onOpenTab("audit")}
-              className="text-[13px] font-bold text-crown-slate underline"
+              className="text-xs font-bold text-crown-slate underline"
             >
               View in Audit →
             </button>
             <button
               type="button"
               onClick={() => onOpenTab("bookings")}
-              className="text-[13px] font-bold text-crown-slate underline"
+              className="text-xs font-bold text-crown-slate underline"
             >
               View booking →
             </button>
@@ -666,7 +647,7 @@ function EnquiryModal({
               <button
                 type="button"
                 onClick={() => onOpenTab("followups")}
-                className="text-[13px] font-bold text-crown-slate underline"
+                className="text-xs font-bold text-crown-slate underline"
               >
                 View follow-up →
               </button>
@@ -675,7 +656,7 @@ function EnquiryModal({
               <button
                 type="button"
                 onClick={() => onOpenTab("quotes")}
-                className="text-[13px] font-bold text-crown-slate underline"
+                className="text-xs font-bold text-crown-slate underline"
               >
                 View quotes →
               </button>
@@ -756,24 +737,24 @@ function QuoteModal({
         <div className="space-y-4">
           <div className="rounded-lg border border-line bg-crown-base px-4 py-3">
             <p className="text-xs font-bold tracking-wide text-muted uppercase">What the customer receives</p>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-ink">
+            <p className="mt-1.5 text-xs leading-relaxed text-ink">
               {quote.service} — {quote.amountLabel}. {quote.note} The exact figure is confirmed after inspection.
             </p>
-            <p className="mt-2 font-crown text-xl font-bold text-crown-slate tabular-nums">{quote.amountLabel}</p>
+            <p className="mt-2 font-crown text-lg font-bold text-crown-slate tabular-nums">{quote.amountLabel}</p>
           </div>
-          <dl className="grid gap-3 text-[13px] sm:grid-cols-2">
+          <dl className="grid gap-3 text-xs sm:grid-cols-2">
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Customer</dt><dd className="mt-0.5 font-semibold text-ink">{quote.name} · {quote.phone}</dd></div>
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Written</dt><dd className="mt-0.5 font-semibold text-ink">{new Date(quote.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</dd></div>
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Audit</dt><dd className="mt-0.5 font-semibold text-ink">{quote.audit === "passed" ? "Passed — built only from the price list" : "Held for review"}</dd></div>
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Status</dt><dd className="mt-0.5 font-semibold text-ink">{QUOTE_STATUS_LABEL[quote.status]}</dd></div>
           </dl>
           {quote.status === "awaiting-owner" && (
-            <p className="rounded-lg bg-crown-amber/15 px-4 py-3 text-[13px] leading-relaxed text-ink">
+            <p className="rounded-lg bg-crown-amber/15 px-4 py-3 text-xs leading-relaxed text-ink">
               Waiting on James — this quote has not been sent to the customer yet. Approve it below and Sarah sends it.
             </p>
           )}
           {quote.status === "draft" && (
-            <p className="rounded-lg bg-crown-base px-4 py-3 text-[13px] leading-relaxed text-ink">
+            <p className="rounded-lg bg-crown-base px-4 py-3 text-xs leading-relaxed text-ink">
               Draft — written while the customer waited. Submit it for approval to send it.
             </p>
           )}
@@ -782,7 +763,7 @@ function QuoteModal({
               <button
                 type="button"
                 onClick={() => onOpenTab("conversations")}
-                className="text-[13px] font-bold text-crown-slate underline"
+                className="text-xs font-bold text-crown-slate underline"
               >
                 View conversation →
               </button>
@@ -791,7 +772,7 @@ function QuoteModal({
               <button
                 type="button"
                 onClick={() => onOpenTab("bookings")}
-                className="text-[13px] font-bold text-crown-slate underline"
+                className="text-xs font-bold text-crown-slate underline"
               >
                 View booking →
               </button>
@@ -821,8 +802,8 @@ function QuoteModal({
 // your place in the list.
 function TableShell({ children, minW = 640 }: { children: React.ReactNode; minW?: number }) {
   return (
-    <div className="mt-3 overflow-x-auto rounded-xl border border-line bg-white">
-      <Table className={minW === 600 ? "min-w-[600px] text-xs" : "min-w-[640px] text-xs"}>
+    <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
+      <Table className={minW === 600 ? "min-w-[600px] text-[11px]" : "min-w-[640px] text-[11px]"}>
         {children}
       </Table>
     </div>
@@ -925,7 +906,7 @@ function Pager({
   );
 }
 
-const TH = "h-auto px-3 py-2 text-left text-[10px] font-bold tracking-wide text-muted uppercase whitespace-nowrap";
+const TH = "h-auto px-3 py-2 text-left text-[9px] font-bold tracking-wide text-muted uppercase whitespace-nowrap";
 const TD = "px-3 py-2.5 align-top";
 const TD_NUM = "px-3 py-2.5 align-top text-right tabular-nums whitespace-nowrap";
 
@@ -963,12 +944,12 @@ function KpiCard({
       className={`cursor-pointer rounded-xl ${tint} p-2.5 text-left transition hover:-translate-y-0.5 hover:shadow-sm`}
     >
       <div className="flex items-start justify-between gap-2">
-        <Metric className="font-crown text-xl font-bold text-crown-slate tabular-nums">{value}</Metric>
+        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">{value}</Metric>
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/70 text-crown-slate sm:h-8 sm:w-8">
           {icon}
         </span>
       </div>
-      <Text className="mt-1 text-[10px] font-bold tracking-wide text-crown-slate/70 uppercase sm:text-[11px]">{label}</Text>
+      <Text className="mt-1 text-[9px] font-bold tracking-wide text-crown-slate/70 uppercase sm:text-[11px]">{label}</Text>
       <Text className="mt-1 text-xs font-bold text-crown-slate">{openLabel} →</Text>
     </TremorCard>
   );
@@ -980,8 +961,8 @@ function UsageBar({ label, done, total, barColor }: { label: string; done: numbe
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   return (
     <div>
-      <p className="truncate text-[10px] font-bold tracking-wide text-muted uppercase">{label}</p>
-      <p className="mt-0.5 text-[13px] font-bold text-crown-slate tabular-nums">
+      <p className="truncate text-[9px] font-bold tracking-wide text-muted uppercase">{label}</p>
+      <p className="mt-0.5 text-xs font-bold text-crown-slate tabular-nums">
         {done} / {total} · {pct}%
       </p>
       {/* ProgressBar's prop type is the palette union, but Tremor's
@@ -1030,8 +1011,8 @@ function CalendarPanel({ enquiries }: { enquiries: Enquiry[] }) {
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
   return (
-    <div className="rounded-xl border border-line bg-white p-2.5">
-      <h2 className="text-[13px] font-bold text-ink">{monthName}</h2>
+    <div className="rounded-2xl border border-line bg-white shadow-sm p-2.5">
+      <h2 className="text-xs font-bold text-ink">{monthName}</h2>
       <p className="mt-0.5 hidden text-xs text-muted sm:block">Inspection days are marked.</p>
       <div className="mt-2 grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-muted">
         {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
@@ -1149,7 +1130,7 @@ export default function AdminPage() {
   }, [query]);
 
   useEffect(() => {
-    document.title = "Crown Roofing Receptionist — Owner dashboard";
+    document.title = "Crown Roofing Co.";
   }, []);
 
   useEffect(() => {
@@ -1333,13 +1314,13 @@ export default function AdminPage() {
             <Link href="/" className="flex items-center gap-2.5">
               <BrandMark />
             </Link>
-            <Link href="/" className="text-[13px] font-semibold text-ink hover:text-crown-slate">← Back to the site</Link>
+            <Link href="/" className="text-xs font-semibold text-ink hover:text-crown-slate">← Back to the site</Link>
           </header>
           <div className="px-4 pt-10 pb-16">
             <OwnerSignIn onEnter={() => setEntered(true)} />
             <div className="mx-auto mt-10 max-w-6xl">
               <h2 className="font-crown text-lg font-bold text-crown-slate">Reply audit — what the owner sees</h2>
-              <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">
+              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted">
                 Every reply is checked before it is sent — facts against the business
                 data, tone against the brand voice, promises against what the business
                 can keep. Replies the check is unsure about are held for review instead
@@ -1363,8 +1344,8 @@ export default function AdminPage() {
               {/* Sidebar — brand chrome only; colour inside the content is state.
                   Grouped sections (Zendenta), owner + Log Out at the bottom
                   (Niond), tip card in the sidebar (hope). */}
-              <aside className="shrink-0 border-b border-line bg-crown-deep text-white lg:flex lg:min-h-0 lg:w-56 lg:flex-col lg:overflow-y-auto lg:border-b-0">
-                <div className="flex items-center justify-between px-4 py-3 lg:block">
+              <aside className="shrink-0 overflow-hidden border-b border-line bg-crown-deep text-white lg:flex lg:min-h-0 lg:w-56 lg:flex-col lg:border-b-0">
+                <div className="flex items-center justify-between px-4 py-2 lg:block">
                   <Link href="/" className="flex items-center gap-2">
                     <BrandMark dark />
                   </Link>
@@ -1374,7 +1355,7 @@ export default function AdminPage() {
                       onClick={() => setNavOpen(true)}
                       className="flex items-center gap-1.5 rounded-full border border-white/40 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/10"
                     >
-                      <Menu size={14} aria-hidden="true" />
+                      <Menu size={12} aria-hidden="true" />
                       Menu
                     </button>
                     <button
@@ -1386,14 +1367,11 @@ export default function AdminPage() {
                     </button>
                   </span>
                 </div>
-                <p className="hidden px-4 pt-1 pb-2 text-xs font-bold tracking-wide text-white/50 uppercase lg:block">
-                  {settings.businessName} · Owner dashboard
-                </p>
                 {/* Mobile nav drawer (below lg): the sidebar list opens as a
                     fixed drawer so the page itself stays one screen tall.
                     On desktop the same list is always visible. */}
                 <div
-                  className={`max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:flex max-lg:w-64 max-lg:flex-col max-lg:bg-crown-deep max-lg:p-4 max-lg:shadow-2xl max-lg:transition-transform lg:contents ${
+                  className={`max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:flex max-lg:w-64 max-lg:flex-col max-lg:overflow-y-auto max-lg:bg-crown-deep max-lg:p-4 max-lg:shadow-2xl max-lg:transition-transform lg:contents ${
                     navOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full"
                   }`}
                 >
@@ -1422,11 +1400,11 @@ export default function AdminPage() {
                               type="button"
                               onClick={() => setOpenGroup(isOpen ? "" : group.label)}
                               aria-expanded={isOpen}
-                              className="flex w-full items-center justify-between px-3 pt-2.5 pb-1 text-[10px] font-bold tracking-wider text-white/40 uppercase transition hover:text-white/70"
+                              className="flex w-full items-center justify-between px-3 pt-2 pb-0.5 text-[9px] font-bold tracking-wider text-white/40 uppercase transition hover:text-white/70"
                             >
                               {group.label}
                               <ChevronDown
-                                size={14}
+                                size={12}
                                 aria-hidden="true"
                                 className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
                               />
@@ -1439,7 +1417,7 @@ export default function AdminPage() {
                                   type="button"
                                   onClick={() => { setTab(t.id); setNavOpen(false); }}
                                   aria-current={tab === t.id ? "page" : undefined}
-                                  className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] font-semibold transition ${
+                                  className={`flex w-full items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-xs font-semibold transition ${
                                     tab === t.id ? "bg-white/15 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
                                   }`}
                                 >
@@ -1460,12 +1438,12 @@ export default function AdminPage() {
                     })}
                   </ul>
                 </nav>
-                <div className="mt-auto p-4">
+                <div className="mt-auto p-3">
                   {/* Tip line (hope's sidebar upgrade card, adapted): plain
                       text under a divider, not a card — the sidebar stays
                       a clean list. No prices, no upgrade. */}
                   <div className="border-t border-white/10 px-1 pt-3">
-                    <p className="text-[10px] font-bold tracking-wider text-crown-amber uppercase">How the receptionist is doing</p>
+                    <p className="text-[9px] font-bold tracking-wider text-crown-amber uppercase">How Sarah is doing</p>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-white/85">
                       Sarah answered {totalConversations} enquir{totalConversations === 1 ? "y" : "ies"} this week
                       {held.length > 0
@@ -1483,18 +1461,18 @@ export default function AdminPage() {
                     )}
                   </div>
                   <div className="mt-4 flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-crown-amber text-[13px] font-extrabold text-crown-deep">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-crown-amber text-xs font-extrabold text-crown-deep">
                       J
                     </span>
                     <div>
-                      <p className="text-[13px] font-bold text-white">James</p>
+                      <p className="text-xs font-bold text-white">James</p>
                       <p className="text-xs text-white/60">Owner · {settings.businessName}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={signOut}
-                    className="mt-4 flex w-full items-center gap-2.5 rounded-md border border-white/25 px-3 py-2 text-[13px] font-bold text-white transition hover:bg-white/10"
+                    className="mt-4 flex w-full items-center gap-2.5 rounded-md border border-white/25 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/10"
                   >
                     <span className="shrink-0 text-white/60">{NAV_ICONS.logout}</span>
                     Log out
@@ -1515,23 +1493,55 @@ export default function AdminPage() {
 
               {/* Content */}
               <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-crown-base px-3 py-2.5 sm:px-4 sm:py-4 lg:px-6 lg:py-4">
+                {/* Content header (Finexy pattern, iteration 9): greeting
+                    + date on the left, owner chip on the right, and the
+                    top tabs for every section below it. Pinned at the top
+                    of the content area — it never scrolls away. The tabs
+                    scroll sideways without a visible scrollbar on narrow
+                    screens. No long title, no "Receptionist" line. */}
+                <div className="shrink-0">
+                  <div className="flex items-end justify-between gap-3">
+                    <div>
+                      <h1 className="font-crown text-lg font-bold text-crown-slate">
+                        {greeting}, James
+                      </h1>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {dateLine} · {rangeLabel}
+                      </p>
+                    </div>
+                    <div className="hidden items-center gap-2 sm:flex">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-crown-amber text-xs font-extrabold text-crown-deep">
+                        J
+                      </span>
+                      <span className="leading-tight">
+                        <span className="block text-xs font-bold text-ink">James</span>
+                        <span className="block text-[11px] text-muted">Owner</span>
+                      </span>
+                    </div>
+                  </div>
+                  <nav aria-label="Sections" className="scrollbar-none mt-2 flex gap-1 overflow-x-auto">
+                    {TABS.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setTab(t.id)}
+                        aria-current={tab === t.id ? "page" : undefined}
+                        className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+                          tab === t.id ? "bg-crown-slate text-white" : "text-muted hover:bg-white hover:text-ink"
+                        }`}
+                      >
+                        {t.label}
+                        {t.id === "followups" && followUps.length > 0 && (
+                          <span className="ml-1.5 rounded-full bg-crown-amber px-1.5 py-0.5 text-[9px] font-extrabold text-crown-deep">
+                            {followUps.length}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </nav>
+                </div>
                 {tab === "overview" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    {/* Greeting header (hope / Finexy pattern) — fixed at
-                        the top of the content area (user rule, iteration 7). */}
-                    <div className="sticky top-0 z-10 shrink-0 bg-crown-base">
-                      <div className="flex flex-wrap items-end justify-between gap-3">
-                        <div>
-                          <h1 className="font-crown text-xl font-bold text-crown-slate">
-                            {greeting}, James
-                          </h1>
-                          <p className="mt-1 text-[13px] text-muted">
-                            {dateLine} · {rangeLabel}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
                     {/* Pastel KPI cards (Niond), each with mini bars (hope).
                         Bookings made stays the north star — first, crown-slate tint. */}
                     <div className="mt-2.5 grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
@@ -1539,7 +1549,7 @@ export default function AdminPage() {
                         tint="bg-tint-slate"
                         label="Bookings made"
                         value={`${totalBookings}`}
-                        icon={<CalendarCheck size={18} />}
+                        icon={<CalendarCheck size={16} />}
                         onOpen={() => setTab("bookings")}
                         openLabel="View all"
                       />
@@ -1547,7 +1557,7 @@ export default function AdminPage() {
                         tint="bg-tint-amber"
                         label="Conversations answered"
                         value={`${totalConversations}`}
-                        icon={<MessagesSquare size={18} />}
+                        icon={<MessagesSquare size={16} />}
                         onOpen={() => setTab("conversations")}
                         openLabel="View all"
                       />
@@ -1555,7 +1565,7 @@ export default function AdminPage() {
                         tint="bg-tint-brick"
                         label="Avg first reply"
                         value={avgReply > 0 ? `${avgReply} sec` : "—"}
-                        icon={<Clock size={18} />}
+                        icon={<Clock size={16} />}
                         onOpen={() => setTab("conversations")}
                         openLabel="View all"
                       />
@@ -1563,7 +1573,7 @@ export default function AdminPage() {
                         tint="bg-tint-green"
                         label="Average audit score"
                         value={avgAudit > 0 ? `${avgAudit} / 5` : "—"}
-                        icon={<ShieldCheck size={18} />}
+                        icon={<ShieldCheck size={16} />}
                         onOpen={() => setTab("audit")}
                         openLabel="View all"
                       />
@@ -1573,8 +1583,8 @@ export default function AdminPage() {
                         iteration 7): the suggested next action, no
                         paragraph. The numbers already live in the KPIs. */}
                     <div className="mt-2.5 shrink-0 rounded-xl border-l-4 border-crown-amber bg-white px-4 py-1.5 sm:py-2">
-                      <p className="text-[10px] font-bold tracking-wide text-crown-slate uppercase">AI summary — last 7 days</p>
-                      <p className="mt-1 line-clamp-1 text-[13px] leading-relaxed text-ink">
+                      <p className="text-[9px] font-bold tracking-wide text-crown-slate uppercase">AI summary — last 7 days</p>
+                      <p className="mt-1 line-clamp-1 text-xs leading-relaxed text-ink">
                         <span className="font-bold text-crown-slate">Next: </span>
                         {summaryNextAction}
                       </p>
@@ -1620,9 +1630,9 @@ export default function AdminPage() {
                         tables — numbers and status pills, no paragraphs.
                         Hidden on phones, where the detail lives on the tabs. */}
                     <div className="mt-2.5 hidden shrink-0 gap-3 lg:grid lg:grid-cols-2">
-                      <div className="rounded-xl border border-line bg-white p-2.5">
+                      <div className="rounded-2xl border border-line bg-white shadow-sm p-2.5">
                         <div className="flex items-center justify-between gap-3">
-                          <h2 className="text-[13px] font-bold text-ink">Latest conversations</h2>
+                          <h2 className="text-xs font-bold text-ink">Latest conversations</h2>
                           <button
                             type="button"
                             onClick={() => setTab("conversations")}
@@ -1651,9 +1661,9 @@ export default function AdminPage() {
                           </tbody>
                         </table>
                       </div>
-                      <div className="rounded-xl border border-line bg-white p-2.5">
+                      <div className="rounded-2xl border border-line bg-white shadow-sm p-2.5">
                         <div className="flex items-center justify-between gap-3">
-                          <h2 className="text-[13px] font-bold text-ink">Next inspections</h2>
+                          <h2 className="text-xs font-bold text-ink">Next inspections</h2>
                           <button
                             type="button"
                             onClick={() => setTab("bookings")}
@@ -1686,16 +1696,24 @@ export default function AdminPage() {
 
                     {/* The one chart on Overview (summary only). Detail lives
                         on the Activities page — "View all" links out. */}
-                    <div className="mt-2.5 flex min-h-0 flex-1 flex-col rounded-xl border border-line bg-white p-2.5 sm:p-3">
+                    <div className="mt-2.5 flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-white shadow-sm p-2.5 sm:p-3">
                       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
-                        <h2 className="text-[13px] font-bold text-ink">Activity — last 7 days</h2>
-                        <button
-                          type="button"
-                          onClick={() => setTab("activities")}
-                          className="text-[13px] font-bold text-crown-slate underline"
-                        >
-                          View all →
-                        </button>
+                        <h2 className="text-xs font-bold text-ink">Activity — last 7 days</h2>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-crown-slate" /> Conversations answered
+                          </span>
+                          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-crown-amber" /> Bookings made
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setTab("activities")}
+                            className="text-xs font-bold text-crown-slate underline"
+                          >
+                            View all →
+                          </button>
+                        </div>
                       </div>
                       <div className="mx-auto mt-2 flex min-h-0 w-full max-w-3xl flex-1">
                         <WeeklyChart days={weekly} className="h-full min-h-[100px] w-full" />
@@ -1706,10 +1724,6 @@ export default function AdminPage() {
 
                 {tab === "conversations" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <PageHeader
-                      title="Conversations"
-                      description="Every enquiry the receptionist qualified, with the visitor's details and the reply-audit scores for that conversation. Select a row to see the full detail."
-                    />
                     {/* Table toolbar (Zendenta pattern): search, date range,
                         Export — the search filters the rows below. */}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -1720,7 +1734,7 @@ export default function AdminPage() {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search name, reference, service…"
-                        className="h-auto w-56 max-w-full rounded-full border-line bg-white px-4 py-2 text-[13px] text-ink placeholder:text-muted focus:border-crown-slate md:text-[13px]"
+                        className="h-auto w-56 max-w-full rounded-full border-line bg-white px-4 py-2 text-xs text-ink placeholder:text-muted focus:border-crown-slate md:text-xs"
                       />
                       <span className="hidden rounded-full bg-white px-3 py-2 text-xs font-bold text-muted sm:block">
                         {rangeLabel}
@@ -1729,14 +1743,14 @@ export default function AdminPage() {
                         type="button"
                         variant="outline"
                         onClick={loadSeeded}
-                        className="rounded-full border-crown-slate px-4 py-2 text-[13px] font-bold text-crown-slate hover:bg-crown-slate hover:text-white"
+                        className="rounded-full border-crown-slate px-4 py-2 text-xs font-bold text-crown-slate hover:bg-crown-slate hover:text-white"
                       >
                         Load enquiries
                       </Button>
                       <Button
                         type="button"
                         onClick={exportConversations}
-                        className="ml-auto rounded-full px-4 py-2 text-[13px] font-bold"
+                        className="ml-auto rounded-full px-4 py-2 text-xs font-bold"
                       >
                         Export CSV
                       </Button>
@@ -1754,14 +1768,14 @@ export default function AdminPage() {
                             <Button
                               type="button"
                               onClick={() => setQuery("")}
-                              className="rounded-full px-4 py-2 text-[13px] font-bold"
+                              className="rounded-full px-4 py-2 text-xs font-bold"
                             >
                               Clear search
                             </Button>
                           ) : (
                             <Link
                               href="/#live-example"
-                              className="inline-block rounded-full bg-crown-slate px-4 py-2 text-[13px] font-bold text-white transition hover:bg-crown-deep"
+                              className="inline-block rounded-full bg-crown-slate px-4 py-2 text-xs font-bold text-white transition hover:bg-crown-deep"
                             >
                               Open the live chat →
                             </Link>
@@ -1848,10 +1862,6 @@ export default function AdminPage() {
 
                 {tab === "bookings" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <PageHeader
-                      title="Bookings"
-                      description="Inspections the receptionist booked. Every booking carries the reference the calendar returned when the booking was written — no booking exists without one. Select a row to open the conversation."
-                    />
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <label htmlFor="book-search" className="sr-only">Search bookings</label>
                       <Input
@@ -1860,7 +1870,7 @@ export default function AdminPage() {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search name, reference, service…"
-                        className="h-auto w-56 max-w-full rounded-full border-line bg-white px-4 py-2 text-[13px] text-ink placeholder:text-muted focus:border-crown-slate md:text-[13px]"
+                        className="h-auto w-56 max-w-full rounded-full border-line bg-white px-4 py-2 text-xs text-ink placeholder:text-muted focus:border-crown-slate md:text-xs"
                       />
                       <span className="hidden rounded-full bg-white px-3 py-2 text-xs font-bold text-muted sm:block">
                         {rangeLabel}
@@ -1868,7 +1878,7 @@ export default function AdminPage() {
                       <Button
                         type="button"
                         onClick={exportBookings}
-                        className="ml-auto rounded-full px-4 py-2 text-[13px] font-bold"
+                        className="ml-auto rounded-full px-4 py-2 text-xs font-bold"
                       >
                         Export CSV
                       </Button>
@@ -1886,14 +1896,14 @@ export default function AdminPage() {
                             <Button
                               type="button"
                               onClick={() => setQuery("")}
-                              className="rounded-full px-4 py-2 text-[13px] font-bold"
+                              className="rounded-full px-4 py-2 text-xs font-bold"
                             >
                               Clear search
                             </Button>
                           ) : (
                             <Link
                               href="/#live-example"
-                              className="inline-block rounded-full bg-crown-slate px-4 py-2 text-[13px] font-bold text-white transition hover:bg-crown-deep"
+                              className="inline-block rounded-full bg-crown-slate px-4 py-2 text-xs font-bold text-white transition hover:bg-crown-deep"
                             >
                               Open the live chat →
                             </Link>
@@ -1990,7 +2000,7 @@ export default function AdminPage() {
                           </TableBody>
                         </TableShell>
                       <Pager page={bookSafe} total={filtered.length} onPage={setBookPage} label="bookings" size={pageSize} />
-                        <p className="mt-4 text-[13px] text-muted">
+                        <p className="mt-4 text-xs text-muted">
                           {totalBookings} of {totalConversations} enquiries have a confirmed day and time. Michael Okafor&apos;s
                           chimney enquiry is waiting on a price from James before a time can be agreed.
                         </p>
@@ -2001,10 +2011,6 @@ export default function AdminPage() {
 
                                 {tab === "activities" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <PageHeader
-                      title="Recent activities"
-                      description="Every enquiry Sarah answered, newest first. The summary is clipped to two lines — select a row to open the full conversation."
-                    />
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <label htmlFor="act-search" className="sr-only">Search activities</label>
                       <Input
@@ -2013,7 +2019,7 @@ export default function AdminPage() {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search name, reference, service…"
-                        className="h-auto w-56 max-w-full rounded-full border-line bg-white px-4 py-2 text-[13px] text-ink placeholder:text-muted focus:border-crown-slate md:text-[13px]"
+                        className="h-auto w-56 max-w-full rounded-full border-line bg-white px-4 py-2 text-xs text-ink placeholder:text-muted focus:border-crown-slate md:text-xs"
                       />
                       <span className="hidden rounded-full bg-white px-3 py-2 text-xs font-bold text-muted sm:block">
                         {rangeLabel}
@@ -2021,7 +2027,7 @@ export default function AdminPage() {
                       <Button
                         type="button"
                         onClick={exportConversations}
-                        className="ml-auto rounded-full px-4 py-2 text-[13px] font-bold"
+                        className="ml-auto rounded-full px-4 py-2 text-xs font-bold"
                       >
                         Export CSV
                       </Button>
@@ -2029,8 +2035,8 @@ export default function AdminPage() {
                     {/* This week (CloseCRM usage bars, adapted — no money).
                         Moved here from Overview: it is week detail, not a
                         summary element. */}
-                    <div className="mt-3 shrink-0 rounded-xl border border-line bg-white p-3">
-                      <h2 className="text-[13px] font-bold text-ink">This week</h2>
+                    <div className="mt-3 shrink-0 rounded-2xl border border-line bg-white shadow-sm p-3">
+                      <h2 className="text-xs font-bold text-ink">This week</h2>
                       <p className="mt-0.5 text-xs text-muted">Shares of the {totalConversations} enquiries this week.</p>
                       <div className="mt-3 grid grid-cols-3 gap-3">
                         <UsageBar label="Answered" done={totalConversations} total={totalConversations} barColor="#22262B" />
@@ -2039,7 +2045,7 @@ export default function AdminPage() {
                       </div>
                     </div>
                     {enquiries === null || filtered.length === 0 ? (
-                      <p className="mt-3 text-[13px] text-muted">
+                      <p className="mt-3 text-xs text-muted">
                         {query.trim()
                           ? `No activities match “${query.trim()}”.`
                           : "No enquiries yet. Book an inspection in the live chat on the home page, or load them from the Conversations tab."}
@@ -2100,19 +2106,15 @@ export default function AdminPage() {
 
                 {tab === "calendar" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <PageHeader
-                      title="Calendar"
-                      description="Inspection days for the month, and every booked inspection in date order. Select an inspection to open the conversation."
-                    />
                     <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                       <div className="min-w-0">
                         <CalendarPanel enquiries={list} />
                       </div>
-                      <div className="min-w-0 rounded-xl border border-line bg-white p-2.5">
-                        <h2 className="text-[13px] font-bold text-ink">Inspections</h2>
+                      <div className="min-w-0 rounded-2xl border border-line bg-white shadow-sm p-2.5">
+                        <h2 className="text-xs font-bold text-ink">Inspections</h2>
                         <p className="mt-0.5 hidden text-xs text-muted sm:block">{totalBookings} booked · soonest first.</p>
                         {bookedSorted.length === 0 ? (
-                          <p className="mt-3 text-[13px] text-muted">No inspections booked yet.</p>
+                          <p className="mt-3 text-xs text-muted">No inspections booked yet.</p>
                         ) : (
                           <ul className="mt-2 space-y-2">
                             {bookedSorted.map((e) => (
@@ -2123,7 +2125,7 @@ export default function AdminPage() {
                                   className="flex w-full items-center justify-between gap-3 rounded-lg bg-crown-base px-3.5 py-1.5 text-left transition hover:bg-tint-amber"
                                 >
                                   <span>
-                                    <span className="block text-[13px] font-bold text-ink">{e.name}</span>
+                                    <span className="block text-xs font-bold text-ink">{e.name}</span>
                                     <span className="block text-xs text-muted">{e.service} · {e.area}</span>
                                   </span>
                                   <span className="text-right text-xs font-bold whitespace-nowrap text-crown-slate">
@@ -2147,25 +2149,21 @@ export default function AdminPage() {
 
 {tab === "audit" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <PageHeader
-                      title="Audit & QA"
-                      description="Every reply is checked before it is sent. Replies the check is unsure about are held for review instead of being sent. Every conversation is scored on resolution, accuracy, tone and handover (1–5)."
-                    />
                     <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
                       <TremorCard className="rounded-xl bg-tint-slate p-2.5 sm:p-3">
-                        <Metric className="font-crown text-xl font-bold text-crown-slate tabular-nums">{avgAudit > 0 ? `${avgAudit} / 5` : "—"}</Metric>
+                        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">{avgAudit > 0 ? `${avgAudit} / 5` : "—"}</Metric>
                         <Text className="mt-1 text-xs font-bold tracking-wide text-crown-slate/70 uppercase">Average score</Text>
                       </TremorCard>
                       <TremorCard className="rounded-xl bg-tint-green p-2.5 sm:p-3">
-                        <Metric className="font-crown text-xl font-bold text-crown-slate tabular-nums">{passed.length}</Metric>
+                        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">{passed.length}</Metric>
                         <Text className="mt-1 text-xs font-bold tracking-wide text-crown-slate/70 uppercase">Replies passed</Text>
                       </TremorCard>
                       <TremorCard className="rounded-xl bg-tint-brick p-2.5 sm:p-3">
-                        <Metric className="font-crown text-xl font-bold text-crown-slate tabular-nums">{held.length}</Metric>
+                        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">{held.length}</Metric>
                         <Text className="mt-1 text-xs font-bold tracking-wide text-crown-slate/70 uppercase">Held for review</Text>
                       </TremorCard>
                       <TremorCard className="rounded-xl bg-tint-amber p-2.5 sm:p-3">
-                        <Metric className="font-crown text-xl font-bold text-crown-slate tabular-nums">
+                        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">
                           {list.length > 0 ? `${Math.round((passed.length / list.length) * 100)}%` : "—"}
                         </Metric>
                         <Text className="mt-1 text-xs font-bold tracking-wide text-crown-slate/70 uppercase">Pass rate</Text>
@@ -2178,7 +2176,7 @@ export default function AdminPage() {
                         action={
                           <Link
                             href="/#live-example"
-                            className="inline-block rounded-full bg-crown-slate px-4 py-2 text-[13px] font-bold text-white transition hover:bg-crown-deep"
+                            className="inline-block rounded-full bg-crown-slate px-4 py-2 text-xs font-bold text-white transition hover:bg-crown-deep"
                           >
                             Open the live chat →
                           </Link>
@@ -2266,13 +2264,9 @@ export default function AdminPage() {
 
                 {tab === "followups" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <PageHeader
-                      title="Follow-ups"
-                      description="Quotes that went quiet, chased before they are lost. The receptionist follows up on quotes that have not been booked yet — politely, and only once the owner has had a chance to look."
-                    />
                     {/* Follow-up progress (Finexy limit bar, adapted) */}
-                    <div className="mt-3 rounded-xl border border-line bg-white p-4">
-                      <div className="flex items-baseline justify-between text-[13px]">
+                    <div className="mt-3 rounded-2xl border border-line bg-white shadow-sm p-4">
+                      <div className="flex items-baseline justify-between text-xs">
                         <span className="font-bold text-ink">Follow-ups waiting</span>
                         <span className="font-bold text-crown-slate tabular-nums">
                           {followUps.length} of {totalConversations} enquiries
@@ -2297,7 +2291,7 @@ export default function AdminPage() {
                           <Button
                             type="button"
                             onClick={() => setTab("conversations")}
-                            className="rounded-full px-4 py-2 text-[13px] font-bold"
+                            className="rounded-full px-4 py-2 text-xs font-bold"
                           >
                             See conversations →
                           </Button>
@@ -2373,10 +2367,6 @@ export default function AdminPage() {
 
                 {tab === "waiting" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <PageHeader
-                      title="Waiting list"
-                      description="Customers waiting for an earlier slot. When a booking is cancelled, the freed slot is offered in priority order — first to confirm in writing gets it, and the calendar write returns the reference."
-                    />
                     {/* Freed slots (Gap Filler): what is free, who it was
                         offered to, and the completed example — one slot
                         already filled this week. */}
@@ -2388,10 +2378,10 @@ export default function AdminPage() {
                         return (
                           <div
                             key={slot.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white shadow-sm px-3 py-2"
                           >
                             <div className="min-w-0">
-                              <p className="text-[13px] font-bold text-ink">
+                              <p className="text-xs font-bold text-ink">
                                 {slot.day} at {slot.time}
                                 <span className="ml-2 font-normal text-muted">· {slot.reason}</span>
                               </p>
@@ -2525,10 +2515,6 @@ export default function AdminPage() {
 
                 {tab === "quotes" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <PageHeader
-                      title="Quotes"
-                      description="Written quotes built from the business price list. Every quote is audit-checked, and none goes to the customer before the owner approves it."
-                    />
                     {quotes.length === 0 ? (
                       <EmptyState
                         title="No quotes yet"
@@ -2536,7 +2522,7 @@ export default function AdminPage() {
                         action={
                           <Link
                             href="/#live-example"
-                            className="inline-block rounded-full bg-crown-slate px-4 py-2 text-[13px] font-bold text-white transition hover:bg-crown-deep"
+                            className="inline-block rounded-full bg-crown-slate px-4 py-2 text-xs font-bold text-white transition hover:bg-crown-deep"
                           >
                             Open the live chat →
                           </Link>
@@ -2631,7 +2617,7 @@ export default function AdminPage() {
                           </TableBody>
                         </TableShell>
                         <Pager page={quoteSafe} total={quotes.length} onPage={setQuotePage} label="quotes" size={pageSize} />
-                        <p className="mt-4 text-[13px] text-muted">
+                        <p className="mt-4 text-xs text-muted">
                           Amounts are from the business price list — the exact figure is confirmed after inspection. Work with no price in the list, like chimney repairs, can never get a quote.
                         </p>
                       </>
@@ -2641,47 +2627,43 @@ export default function AdminPage() {
 
                 {tab === "settings" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <PageHeader
-                      title="Settings"
-                      description="How the receptionist presents the business."
-                    />
-                    {/* Receptionist status (CloseCRM plan card, adapted —
+                    {/* Live chat status (CloseCRM plan card, adapted —
                         no prices, no plan tiers): is Sarah answering, and
                         how is she doing this week. */}
                     <div className="mt-2.5 grid shrink-0 grid-cols-2 gap-3">
-                      <div className="rounded-xl border border-line bg-white p-2 sm:p-2.5">
+                      <div className="rounded-2xl border border-line bg-white shadow-sm p-2 sm:p-2.5">
                       <div className="flex items-center justify-between gap-3">
-                        <h2 className="text-[13px] font-bold text-ink"><span className="sm:hidden">Status</span><span className="hidden sm:inline">Receptionist status</span></h2>
+                        <h2 className="text-xs font-bold text-ink"><span className="sm:hidden">Status</span><span className="hidden sm:inline">Live chat status</span></h2>
                         <span className="inline-flex items-center gap-2 rounded-full bg-success/15 px-3 py-1 text-xs font-bold text-success">
                           <span className="h-2 w-2 rounded-full bg-success" /> Online<span className="hidden sm:inline"> — answering now</span>
                         </span>
                       </div>
-                      <div className="mt-2 space-y-1 text-[13px]">
+                      <div className="mt-2 space-y-1 text-xs">
                         <button type="button" onClick={() => setTab("conversations")} className="flex w-full justify-between gap-3 text-left hover:underline"><span className="text-muted">Answered this week</span><span className="font-semibold text-ink tabular-nums">{totalConversations}</span></button>
                         <button type="button" onClick={() => setTab("bookings")} className="flex w-full justify-between gap-3 text-left hover:underline"><span className="text-muted">Inspections booked</span><span className="font-semibold text-ink tabular-nums">{totalBookings}</span></button>
                         <button type="button" onClick={() => setTab("audit")} className="flex w-full justify-between gap-3 text-left hover:underline"><span className="text-muted">Replies held for review</span><span className="font-semibold text-ink tabular-nums">{held.length}</span></button>
                         <button type="button" onClick={() => setTab("conversations")} className="flex w-full justify-between gap-3 text-left hover:underline"><span className="text-muted">Average first reply</span><span className="font-semibold text-ink tabular-nums">{avgReply > 0 ? `${avgReply} seconds` : "—"}</span></button>
                       </div>
                     </div>
-                      <div className="rounded-xl border border-line bg-white p-2 sm:p-2.5">
-                      <h2 className="text-[13px] font-bold text-ink">Business details</h2>
-                      <dl className="mt-2 space-y-1 text-[13px]">
+                      <div className="rounded-2xl border border-line bg-white shadow-sm p-2 sm:p-2.5">
+                      <h2 className="text-xs font-bold text-ink">Business details</h2>
+                      <dl className="mt-2 space-y-1 text-xs">
                         <div className="flex justify-between gap-3"><dt className="text-muted">Phone</dt><dd className="font-semibold text-ink">{CONTACT.phone}</dd></div>
                         <div className="flex min-w-0 justify-between gap-3"><dt className="shrink-0 text-muted">Email</dt><dd className="min-w-0 truncate font-semibold text-ink">{CONTACT.email}</dd></div>
                         <div className="flex justify-between gap-3"><dt className="text-muted">Based in</dt><dd className="font-semibold text-ink">{CONTACT.city}</dd></div>
                         <div className="flex justify-between gap-3"><dt className="text-muted">Owner</dt><dd className="font-semibold text-ink">{CONTACT.owner}</dd></div>
-                        <div className="flex justify-between gap-3"><dt className="text-muted">Receptionist</dt><dd className="font-semibold text-ink">{CONTACT.receptionist}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted">Live chat</dt><dd className="font-semibold text-ink">{CONTACT.receptionist}</dd></div>
                       </dl>
                     </div>
                     </div>
-                    <form onSubmit={saveSettings} className="mt-2.5 max-w-xl shrink-0 rounded-xl border border-line bg-white p-2 sm:p-2.5">
+                    <form onSubmit={saveSettings} className="mt-2.5 max-w-xl shrink-0 rounded-2xl border border-line bg-white shadow-sm p-2 sm:p-2.5">
                       <label htmlFor="set-business" className="block text-xs font-bold tracking-wide text-muted uppercase">Business name</label>
                       <Input
                         id="set-business"
                         type="text"
                         value={settings.businessName}
                         onChange={(e) => setSettings({ ...settings, businessName: e.target.value })}
-                        className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-[13px] text-ink focus:border-crown-slate md:text-[13px]"
+                        className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-xs text-ink focus:border-crown-slate md:text-xs"
                       />
                       <label htmlFor="set-areas" className="mt-1.5 block text-xs font-bold tracking-wide text-muted uppercase">Areas covered</label>
                       <Input
@@ -2689,7 +2671,7 @@ export default function AdminPage() {
                         type="text"
                         value={settings.areas}
                         onChange={(e) => setSettings({ ...settings, areas: e.target.value })}
-                        className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-[13px] text-ink focus:border-crown-slate md:text-[13px]"
+                        className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-xs text-ink focus:border-crown-slate md:text-xs"
                       />
                       <p className="mt-0.5 text-xs text-muted">Separate areas with commas.</p>
                       <label htmlFor="set-style" className="mt-1.5 block text-xs font-bold tracking-wide text-muted uppercase">Reply style</label>
@@ -2699,7 +2681,7 @@ export default function AdminPage() {
                         onChange={(e) =>
                           setSettings({ ...settings, replyStyle: e.target.value as Settings["replyStyle"] })
                         }
-                        className="mt-1 w-full rounded-lg border border-line bg-crown-base px-3 py-2 text-[13px] text-ink outline-none focus:border-crown-slate"
+                        className="mt-1 w-full rounded-lg border border-line bg-crown-base px-3 py-2 text-xs text-ink outline-none focus:border-crown-slate"
                       >
                         {REPLY_STYLES.map((s) => (
                           <option key={s} value={s}>{s}</option>
@@ -2710,11 +2692,11 @@ export default function AdminPage() {
                       </p>
                       <Button
                         type="submit"
-                        className="mt-1.5 rounded-full px-4 py-2 text-[13px] font-bold"
+                        className="mt-1.5 rounded-full px-4 py-2 text-xs font-bold"
                       >
                         Save settings
                       </Button>
-                      {savedNote && <p className="mt-3 text-[13px] font-semibold text-success">{savedNote}</p>}
+                      {savedNote && <p className="mt-3 text-xs font-semibold text-success">{savedNote}</p>}
                     </form>
                   </section>
                 )}

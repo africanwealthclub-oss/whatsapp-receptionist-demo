@@ -32,34 +32,40 @@ When this workflow is reused for another dashboard, swap this section for
 that client's own brand kit — same structure, their colours, their fonts,
 their logo. Never carry Nosyra's tokens into a client's dashboard.
 
-**Brand name (iteration 7):** the dashboard chrome is named for the client
-brand, never for Nosyra. The sidebar header shows the client logo
-(`public/crown-roofing-logo.svg` — in an off-white tile on the dark
-sidebar, directly on light backgrounds) + the word "Receptionist", i.e.
-"Crown Roofing Receptionist". The same name is used in the /customer
-portal header and in the browser tab titles. Nosyra's name stays on the
-marketing homepage only — never in dashboard or portal chrome, never in
-the tab title. Export filenames use the brand slug too
+**Brand name (iteration 9):** the dashboard chrome is named for the
+client brand, never for Nosyra, and never with a long title. The sidebar
+header is a "C" monogram — a small rounded square, brick red with a white
+C — plus "Crown Roofing Co." No SVG logo in the dashboard (user rule,
+iteration 9: the roof-peak logo does not fit the dashboard) and no
+"Receptionist" line anywhere in the chrome (sidebar header, page
+headers, browser titles). Browser tab titles are just "Crown Roofing
+Co." The logo SVG stays on the marketing homepage only. The same
+monogram + name is used in the /customer portal header. Nosyra's name
+stays on the marketing homepage only — never in dashboard or portal
+chrome, never in the tab title. Export filenames use the brand slug too
 (`crown-roofing-conversations.csv`).
 
 Typography: Oswald for headlines, Inter for body (per the client brand kit).
 No product prices anywhere on a dashboard. No WhatsApp / SMS wording on a
 live-chat-only product.
 
-## 2. Type scale (small, detailed)
+## 2. Type scale (small, detailed — one step down, iteration 9)
 
 | Element | Size |
 |---|---|
-| Page titles | 20px |
-| KPI values | 20px |
-| Card titles | 13px |
-| Body / buttons | 13px |
-| Table text | 12px |
-| Table headers | 10px (uppercase) |
+| Page titles / greeting | 18px |
+| KPI values | 18px |
+| Card titles | 12px |
+| Body / buttons | 12px |
+| Table text | 11px |
+| Table headers | 9px (uppercase) |
+| Micro labels | 9px (uppercase) |
 
 Spacing: card padding 20px → 16px, gaps 16px → 12px, section spacing
 24px → 16px, sidebar width 256px → 224px. Search inputs narrow.
-KPI grid is 4-across from `md` breakpoint.
+KPI grid is 4-across from `md` breakpoint. White cards are
+`rounded-2xl` with a soft `shadow-sm` (Finexy polish, iteration 9) on
+the warm off-white page background.
 
 ## 3. Sidebar — a plain list with icons
 
@@ -70,15 +76,26 @@ KPI grid is 4-across from `md` breakpoint.
   hidden until the group is opened, so the sidebar never overflows. Only
   one group is open at a time; the group holding the current tab is always
   opened for you. The chevron rotates 180° when its group is open.
+- **No scrollbar, ever (iteration 9):** the sidebar is
+  `overflow-hidden`, never `overflow-y-auto`. It must fit the viewport
+  at every size (1440/1365/1024/768/390 × 900/640) with room to spare:
+  tight spacing (nav items `py-1.5`, 12px text, 12px icons), compact
+  brand header (`py-2`), compact tip + owner + log-out block at the
+  bottom. If items cannot fit, move them elsewhere — never let the
+  sidebar scroll. The mobile drawer keeps `overflow-y-auto` only as a
+  safety valve for very short phones.
 - No card-style blocks. The tip/help area is plain text under a divider
   (clamped to 2 lines, so the sidebar fits a short viewport).
-- Every item has a small 14px stroke icon next to its label
+- Every item has a small 12px stroke icon next to its label
   (Overview = grid, Conversations = chat, Bookings = calendar,
   Activities = list, Calendar = calendar-day, Audit & QA = shield-check,
   Follow-ups = clock, Settings = sliders, Log out = log-out icon).
-- Icons come from lucide-react (shadcn/ui's icon set), 14px, currentColor.
+- Icons come from lucide-react (shadcn/ui's icon set), 12px, currentColor.
   Do not hand-roll inline SVGs for nav icons — the library keeps them
   consistent and the sidebar stays a plain list.
+- **Sidebar header (iteration 9):** the "C" monogram (brick rounded
+  square, white C) + "Crown Roofing Co." — no SVG logo, no
+  "Receptionist" line, no "· Owner dashboard" subtitle line.
 
 ## 4. Overview page — summary only, icons and stats
 
@@ -91,7 +108,14 @@ Overview carries NO full details. It shows only:
 3. A few compact **summary tables** — small rows, numbers, status pills
    (e.g. Latest conversations, Next inspections). Desktop/tablet only;
    hidden on phones, where the detail lives on the tabs.
-4. Exactly one chart, in a flexible-height card that shrinks to fit
+4. Exactly one chart, in a flexible-height card that shrinks to fit —
+   a clean grouped bar chart in the Finexy Profit-and-Loss style
+   (iteration 9): pure-div bars with rounded tops, light horizontal
+   gridlines, tiny y-axis labels, slate bars for conversations answered
+   and amber bars for bookings made, day labels underneath, value labels
+   on non-zero bars. The legend (slate/amber swatches) lives in the
+   chart card header, next to "View all →". All values are the seeded
+   enquiry/booking data — never invented numbers.
 5. An AI summary of **at most one short line**: the suggested next action
    only ("Next: …"), plus its links. No summary paragraph — the numbers
    already live in the KPIs.
@@ -181,11 +205,24 @@ description is hidden below `lg`; the Calendar grid goes side-by-side
 from `md`; Overview summary tables are hidden below `lg` (3rd row
 `xl`-only); the chart minimum is 100px.
 
-**Fixed content header (iteration 7):** the content-area header (greeting
-+ date row on Overview, page title + description on the other tabs) is
-fixed/sticky — it stays pinned at the top of the content area
-(`sticky top-0`, same background as the content) and never moves or gets
-pushed off, even if a section ever scrolls internally.
+**Content header (iteration 9, Finexy pattern):** one shared header
+sits at the top of the content area on EVERY tab — it is rendered once
+above the tab sections, not per tab, and never scrolls away. It holds:
+(1) the greeting — "Good morning/afternoon/evening, James" (18px) +
+the real date and the 7-day range line, (2) an owner chip on the right
+(amber "J" avatar + "James / Owner"), and (3) a row of top tabs for all
+ten sections (Overview, Conversations, Bookings, Activities, Calendar,
+Audit & QA, Follow-ups, Settings, Waiting list, Quotes) as pills — the
+active tab is a dark slate pill, the rest plain text. On narrow screens
+the tab row scrolls sideways with no visible scrollbar
+(`.scrollbar-none`). There is no per-tab page title or description
+anymore — the tab itself is the title. No long title, no "Receptionist"
+line in the header.
+
+**Fixed content header (iteration 7, superseded by the shared header
+in iteration 9):** the content-area header used to be a per-tab sticky
+title row; it is now the single shared greeting + top-tabs header
+above, pinned at the top of the content area.
 
 ## 9. Responsive breakpoints
 
@@ -268,10 +305,17 @@ Never copy their numbers, names, or prices — only layout and patterns.
   summary tables, no paragraph text, with "View all →" links
 - [ ] Sidebar groups collapse/expand with chevrons; current tab's group
   always open; sidebar fits a 640px-tall viewport
-- [ ] Content header is fixed/sticky at the top of the content area
+- [ ] Sidebar never shows a vertical scrollbar at any viewport
+  (scrollHeight ≤ clientHeight); sidebar header is the monogram +
+  "Crown Roofing Co." only
+- [ ] Content header is the shared greeting + top-tabs header on every
+  tab; greeting is short; titles are just "Crown Roofing Co."
+- [ ] Chart is the Finexy-style grouped bar chart (slate + amber,
+  rounded tops, light grid, legend in the card header), seeded data only
 - [ ] Dashboard and portal chrome named for the client brand
-  ("Crown Roofing Receptionist"), logo in the header, zero "Nosyra
-  Receptionist" in the admin served code
+  ("Crown Roofing Co."), monogram in the header, zero "Nosyra
+  Receptionist" and zero "Receptionist" in the admin served code's
+  chrome, zero logo `<img>` in /admin and /customer chrome
 - [ ] Modal opens from every row with full transcript, audit and timeline; page height unchanged while open
 - [ ] Links everywhere: row names, KPI cards, summary links, modal cross-links, Settings rows
 - [ ] Sidebar is a plain list with small icons
@@ -317,3 +361,50 @@ a scroll, a paragraph, or a new colour.
   sent → Mark accepted → accepted chain; row opens `QuoteModal`
   (items, total, exact wording, audit note, "View conversation →").
   A service with no price in the list can never get a quote.
+
+## 15. Iteration 9 — Finexy restyle (Dec 10, 2026)
+
+The user sent the Finexy reference again and said the dashboard was
+"not well suitable yet", the sidebar scrollbar had to go, the content
+bar needed a proper header, and the text was too big. Three follow-ups
+in the same morning narrowed the header: drop the long title, drop the
+word "Receptionist" from the chrome, and drop the SVG logo — the
+roof-peak logo does not fit the dashboard.
+
+- **Sidebar:** `overflow-hidden`, never scrolls. Tighter spacing
+  (12px text/icons, `py-1.5` items, compact brand header and bottom
+  block). Header is the "C" monogram + "Crown Roofing Co." only.
+- **Shared content header:** greeting ("Good morning, James" + date
+  + 7-day range), owner chip (amber "J" + James/Owner), and a top-tabs
+  pill row for all ten sections (active = slate pill). Rendered once
+  above the tab sections on every tab; per-tab PageHeader titles and
+  descriptions removed.
+- **Type scale one step down:** titles/KPI 18px, body/buttons 12px,
+  tables 11px, table headers 9px.
+- **Chart:** `components/WeeklyChart.tsx` rewritten from Tremor
+  BarChart to pure-div grouped bars in the Finexy Profit-and-Loss
+  style — slate conversations, amber bookings, rounded tops, light
+  gridlines, legend in the card header. Seeded data only.
+- **Cards:** white cards `rounded-2xl` + soft `shadow-sm` on the warm
+  off-white page.
+- **Chrome naming:** tab titles just "Crown Roofing Co." (metadata +
+  `document.title` in both layouts); no "Receptionist" in any visible
+  chrome text (sidebar tip says "How Sarah is doing", Settings card
+  says "Live chat status"); no logo `<img>` in /admin or /customer.
+  The marketing homepage keeps "Nosyra Receptionist" and the SVG logo.
+- **Customer portal:** same monogram header and short title; portal
+  chrome moved from Nosyra navy to Crown slate; type scale one step
+  down; bottom padding trimmed below `sm` — the iteration-8 residual
+  (/customer 390×640 was 652px, 12px over) is fixed.
+- **Probe notes (iteration 9):** the probe sets the demo-login
+  sessionStorage flag via `addInitScript` (a fresh browser shows the
+  sign-in page, so the old "Load enquiries" click never ran); tab
+  buttons are matched by label prefix (the Follow-ups tab carries a
+  count badge); modal headings render uppercase, so match them
+  case-insensitively; the home page is a scrolling marketing page —
+  only its horizontal overflow is probed; chat sends are ignored while
+  Sarah is typing (900ms + stagger), so the probe waits for the
+  `.typing-dot` elements to clear before every send; the chat quote
+  flow is 7 turns — price answer keeps the stage at "issue", so the
+  sequence is quote-for-flat-roof → "I need a quote" → "Flat roof" →
+  "Leeds" → "Yes, send it please" → name → phone.

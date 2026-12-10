@@ -1,36 +1,80 @@
-// Weekly activity chart (Tremor BarChart): conversations answered vs
-// bookings made over the last 7 days, in the Crown brand colours
-// (slate + amber). Day totals come from lib/weekly.ts and sum exactly to
-// the KPI totals on the dashboard. The legend below is the project's own
-// (the Tremor legend is off) so the swatches match the brand tokens.
-import { BarChart } from "@tremor/react";
+// Weekly activity chart (Finexy Profit-and-Loss style, iteration 9):
+// clean grouped bars — slate for conversations answered, amber for
+// bookings made — over the last 7 days, in the Crown brand colours.
+// Pure divs, so the bars have rounded tops and the grid stays light.
+// Day totals come from lib/weekly.ts and sum exactly to the KPI totals.
+// The legend lives in the Overview card header, not here.
 import type { WeeklyDay } from "../lib/weekly";
 
 export default function WeeklyChart({ days, className = "h-36 sm:h-44" }: { days: WeeklyDay[]; className?: string }) {
-  const data = days.map((d) => ({
-    day: d.label,
-    "Conversations answered": d.conversations,
-    "Bookings made": d.bookings,
-  }));
+  const max = Math.max(1, ...days.map((d) => Math.max(d.conversations, d.bookings)));
+  // Gridline ticks: 0, half, max (deduped) — with only a few enquiries
+  // a week the top of the scale is small, and that is the honest data.
+  const ticks = [...new Set([0, Math.ceil(max / 2), max])].sort((a, b) => a - b);
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col">
-      <BarChart
-        data={data}
-        index="day"
-        categories={["Conversations answered", "Bookings made"]}
-        colors={["#22262B", "#E9A426"]}
-        yAxisWidth={24}
-        showLegend={false}
-        showAnimation={false}
-        className={className}
-      />
-      <div className="mt-2 flex shrink-0 flex-wrap items-center gap-4 text-xs font-semibold text-muted">
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-3 rounded-sm bg-crown-slate" /> Conversations answered
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-3 w-3 rounded-sm bg-crown-amber" /> Bookings made
-        </span>
+    <div className={`flex min-h-0 w-full flex-1 flex-col ${className}`}>
+      <div className="flex min-h-[100px] min-w-0 flex-1 gap-1.5">
+        {/* Y-axis labels + gridlines */}
+        <div className="relative w-4 shrink-0">
+          {ticks.map((t) => (
+            <span
+              key={t}
+              className="absolute right-0 -translate-y-1/2 text-[9px] font-semibold text-muted tabular-nums"
+              style={{ bottom: `${(t / max) * 100}%` }}
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+        <div className="relative min-w-0 flex-1">
+          {/* Light horizontal gridlines */}
+          {ticks.map((t) => (
+            <div
+              key={t}
+              aria-hidden="true"
+              className="absolute right-0 left-0 border-t border-line"
+              style={{ bottom: `${(t / max) * 100}%` }}
+            />
+          ))}
+          {/* Grouped bars, one group per day */}
+          <div className="absolute inset-0 flex items-end justify-around gap-1">
+            {days.map((d) => (
+              <div key={d.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+                <div className="flex h-full items-end gap-1">
+                  <div className="flex h-full flex-col items-center justify-end">
+                    {d.conversations > 0 && (
+                      <span className="mb-0.5 text-[9px] font-bold text-crown-slate tabular-nums">{d.conversations}</span>
+                    )}
+                    <div
+                      className="w-2.5 rounded-t bg-crown-slate sm:w-3.5"
+                      style={{ height: `${(d.conversations / max) * 100}%`, minHeight: d.conversations > 0 ? 4 : 0 }}
+                    />
+                  </div>
+                  <div className="flex h-full flex-col items-center justify-end">
+                    {d.bookings > 0 && (
+                      <span className="mb-0.5 text-[9px] font-bold text-amber-700 tabular-nums">{d.bookings}</span>
+                    )}
+                    <div
+                      className="w-2.5 rounded-t bg-crown-amber sm:w-3.5"
+                      style={{ height: `${(d.bookings / max) * 100}%`, minHeight: d.bookings > 0 ? 4 : 0 }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      {/* Day labels */}
+      <div className="mt-1.5 flex gap-1.5">
+        <span className="w-4 shrink-0" aria-hidden="true" />
+        <div className="flex min-w-0 flex-1 justify-around gap-1">
+          {days.map((d) => (
+            <span key={d.key} className="min-w-0 flex-1 text-center text-[9px] font-semibold whitespace-nowrap text-muted">
+              {d.label}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
