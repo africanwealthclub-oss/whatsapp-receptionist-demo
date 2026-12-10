@@ -87,7 +87,7 @@ const LANES: LaneDetail[] = [
     num: "Lane 3",
     name: "Gates",
     tagline: "Decided by the system, not the agent",
-    accent: "#2E86AB",
+    accent: "#29B6E8",
     does: "Decides what may be booked. These decisions are made by the system, not by the agent — Sarah proposes, the gate disposes.",
     steps: [
       { title: "Sarah proposes a day and time", text: "Offered from the real calendar. Nothing is booked yet." },
@@ -118,7 +118,7 @@ const LANES: LaneDetail[] = [
     num: "Lane 4",
     name: "Reply Audit",
     tagline: "Checked before it is sent",
-    accent: "#0F766E",
+    accent: "#16324F",
     does: "Checks every reply before it reaches the customer — and scores every completed conversation.",
     steps: [
       { title: "Facts checked", text: "Every price, time and promise in the reply is checked against the business data." },
@@ -150,7 +150,7 @@ const LANES: LaneDetail[] = [
     num: "Lane 5",
     name: "Handover & Follow-up",
     tagline: "You stay in control",
-    accent: "#155E75",
+    accent: "#29B6E8",
     does: "Hands the conversation to a human when it needs one, and chases the quotes that go quiet.",
     steps: [
       { title: "Human takeover in-thread", text: "The owner or the customer can take over at any point — the full conversation comes with it." },

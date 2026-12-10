@@ -71,20 +71,20 @@ const LANES: LaneDef[] = [
     num: "Lane 3",
     name: "Gates",
     purpose: "Decided by the system, not the agent",
-    accent: "#2E86AB",
+    accent: "#29B6E8",
     nodes: [
       {
-        icon: "✓", iconBg: "#2E86AB",
+        icon: "✓", iconBg: "#29B6E8",
         title: "Pre-action authorisation",
         sub: "Nothing is booked or quoted until the gate allows it.",
       },
       {
-        icon: "✎", iconBg: "#2E86AB",
+        icon: "✎", iconBg: "#29B6E8",
         title: "Customer confirms in writing",
         sub: "Sarah proposes a day and time; the customer replies to confirm.",
       },
       {
-        icon: "C", iconBg: "#2E86AB",
+        icon: "C", iconBg: "#29B6E8",
         title: "Calendar write + reference",
         sub: "No booking exists until the calendar writes it — the confirmation quotes the reference it returns.",
       },
@@ -95,20 +95,20 @@ const LANES: LaneDef[] = [
     num: "Lane 4",
     name: "Reply Audit",
     purpose: "Checked before it is sent",
-    accent: "#0F766E",
+    accent: "#16324F",
     nodes: [
       {
-        icon: "✓", iconBg: "#0F766E",
+        icon: "✓", iconBg: "#16324F",
         title: "Guardrail check",
         sub: "Every reply is checked before it reaches the customer: facts, tone, promises.",
       },
       {
-        icon: "⏸", iconBg: "#0F766E",
+        icon: "⏸", iconBg: "#16324F",
         title: "Held for human review",
         sub: "Low-confidence or flagged replies are held — never sent — until James approves them.",
       },
       {
-        icon: "★", iconBg: "#0F766E",
+        icon: "★", iconBg: "#16324F",
         title: "Every conversation scored",
         sub: "Resolution, accuracy, tone and handover — scored against a written rubric.",
       },
@@ -119,20 +119,20 @@ const LANES: LaneDef[] = [
     num: "Lane 5",
     name: "Handover & Follow-up",
     purpose: "You stay in control",
-    accent: "#155E75",
+    accent: "#29B6E8",
     nodes: [
       {
-        icon: "⇄", iconBg: "#155E75",
+        icon: "⇄", iconBg: "#29B6E8",
         title: "Human takeover in-thread",
         sub: "You or the customer can take over at any point — the full conversation comes with it.",
       },
       {
-        icon: "!", iconBg: "#155E75",
+        icon: "!", iconBg: "#29B6E8",
         title: "Owner alerts",
         sub: "Emergencies and new bookings alert the owner straight away.",
       },
       {
-        icon: "↻", iconBg: "#155E75",
+        icon: "↻", iconBg: "#29B6E8",
         title: "Follow-up chases quiet quotes",
         sub: "Quotes that go quiet get a polite follow-up, so no job is lost.",
       },
@@ -152,7 +152,7 @@ export default function WorkflowCanvas() {
     <div>
       <div className="overflow-x-auto rounded-3xl">
         <div
-          className="relative min-w-[1160px] rounded-3xl bg-[#23272E]"
+          className="relative min-w-[1160px] rounded-3xl bg-navy-deep"
           style={{
             backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.14) 1px, transparent 1px)",
             backgroundSize: "24px 24px",
@@ -177,15 +177,15 @@ export default function WorkflowCanvas() {
                 markerHeight="7"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#94A3B8" />
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,0.45)" />
               </marker>
             </defs>
             {LANES.map((lane, li) => {
               const cy = LANE_TOP + li * (LANE_H + LANE_GAP) + 12 + NODE_H / 2;
               return (
                 <g key={lane.id}>
-                  <path d={`M ${NODE_X[0] + NODE_W} ${cy} L ${NODE_X[1]} ${cy}`} stroke="#94A3B8" strokeWidth="2" markerEnd="url(#wf-arrow)" />
-                  <path d={`M ${NODE_X[1] + NODE_W} ${cy} L ${NODE_X[2]} ${cy}`} stroke="#94A3B8" strokeWidth="2" markerEnd="url(#wf-arrow)" />
+                  <path d={`M ${NODE_X[0] + NODE_W} ${cy} L ${NODE_X[1]} ${cy}`} stroke="rgba(255,255,255,0.45)" strokeWidth="2" markerEnd="url(#wf-arrow)" />
+                  <path d={`M ${NODE_X[1] + NODE_W} ${cy} L ${NODE_X[2]} ${cy}`} stroke="rgba(255,255,255,0.45)" strokeWidth="2" markerEnd="url(#wf-arrow)" />
                 </g>
               );
             })}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BookingWalkthrough from "../components/BookingWalkthrough";
 import ChatSim from "../components/ChatSim";
+import { DASHBOARD_SCREENSHOT } from "../components/DashboardScreenshot";
 import DemoLoginButton from "../components/DemoLogin";
 import FloatingChat from "../components/FloatingChat";
 import LaneDetails from "../components/LaneDetails";
@@ -8,8 +9,6 @@ import WorkflowCanvas from "../components/WorkflowCanvas";
 import { AREAS, CONTACT, SERVICES } from "../lib/services";
 import { seedEnquiries } from "../lib/store";
 
-const HERO_PHOTO =
-  "https://images.pexels.com/photos/33404248/pexels-photo-33404248.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const EXAMPLE_PHOTO =
   "https://images.pexels.com/photos/31771166/pexels-photo-31771166.jpeg?auto=compress&cs=tinysrgb&w=1600";
 
@@ -120,12 +119,12 @@ const FAQS = [
     a: "She says so and brings the owner in — she never guesses. Chimney work is the proof: it has no price in the business price list, so Sarah will not invent one.",
   },
   {
-    q: "Who sees the inbox?",
-    a: "The owner signs in to the inbox and sees every qualified enquiry — name, phone, issue, roof type, area and inspection time — plus the reply-audit scores for each conversation.",
-  },
-  {
     q: "Can the owner take over a conversation?",
     a: "Yes — at any point, inside the same thread. The owner picks up with the full conversation in front of them, and the visitor never has to repeat themselves.",
+  },
+  {
+    q: "Who sees the inbox?",
+    a: "The owner signs in to the inbox and sees every qualified enquiry — name, phone, issue, roof type, area and inspection time — plus the reply-audit scores for each conversation.",
   },
   {
     q: "What does the reply audit do?",
@@ -139,108 +138,288 @@ const STATUS_LABEL: Record<string, string> = {
   inspection: "Inspection booked",
 };
 
+/* Without / With — Relato pattern, adapted to our real product facts only. */
+const WITHOUT = [
+  "Enquiries sit unanswered while the owner is on a roof",
+  "Visitors wait on a form or a queue — or give up and call the next roofer",
+  "Quotes that go quiet are lost; nobody follows up",
+  "Bookings are taken on trust, with no confirmation and no reference",
+  "Nobody remembers the regulars — every visitor starts from zero",
+  "A cancelled slot stays empty and the diary loses the day",
+];
+
+const WITH_SARAH = [
+  "Every visitor answered in seconds, at any hour",
+  "Sarah qualifies the job, then books only after written confirmation — with the calendar reference",
+  "Every reply is checked before it is sent; unsure replies are held for the owner",
+  "Quotes that go quiet get a polite follow-up",
+  "A cancelled slot is offered to the waiting list — first to confirm gets it",
+  "Regulars are greeted with their own history: last job, last price, last visit",
+];
+
+/* Proof strip — real numbers from the live demo only. */
+const PROOF_STATS = [
+  { value: "19s", label: "Average first reply, across the demo conversations" },
+  { value: "4.5 / 5", label: "Average reply-audit score" },
+  { value: "4", label: "Conversations answered in the last 7 days" },
+  { value: "3", label: "Inspections booked with a confirmed time" },
+];
+
 export default function Home() {
   const preview = seedEnquiries();
   return (
     <main className="min-h-screen">
-      {/* Header */}
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-base font-extrabold text-white">
-            N
-          </span>
-          <span className="font-display text-xl font-bold text-navy">
-            Nosyra <span className="text-cyan">Receptionist</span>
-          </span>
-        </Link>
-        <nav className="flex items-center gap-4 text-sm font-semibold text-ink sm:gap-6">
-          <Link href="#live-example" className="hidden hover:text-navy sm:inline">See it working</Link>
-          <Link href="#how" className="hidden hover:text-navy sm:inline">How it works</Link>
-          <Link href="#workflow" className="hidden hover:text-navy sm:inline">Workflow</Link>
-          <Link href="#features" className="hidden hover:text-navy sm:inline">What it does</Link>
-          <Link href="#faq" className="hidden hover:text-navy sm:inline">FAQ</Link>
-          <Link href="#demo-login" className="hidden hover:text-navy sm:inline">Demo login</Link>
-          <Link href="/admin" className="hover:text-navy">Owner inbox</Link>
-          <Link
-            href="#live-example"
-            className="rounded-full bg-navy px-4 py-2 text-white transition hover:bg-navy-deep"
-          >
-            Chat now
+      {/* Sticky top nav */}
+      <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-base font-extrabold text-white">
+              N
+            </span>
+            <span className="font-display text-xl font-bold text-navy">
+              Nosyra <span className="text-cyan">Receptionist</span>
+            </span>
           </Link>
-        </nav>
+          <nav className="flex items-center gap-4 text-sm font-semibold text-ink sm:gap-6">
+            <Link href="#features" className="hidden hover:text-navy md:inline">Features</Link>
+            <Link href="#how" className="hidden hover:text-navy md:inline">How it works</Link>
+            <Link href="#live-example" className="hidden hover:text-navy md:inline">Demo</Link>
+            <Link href="#faq" className="hidden hover:text-navy md:inline">FAQ</Link>
+            <Link href="/admin" className="hidden hover:text-navy sm:inline">Owner inbox</Link>
+            <Link
+              href="#live-example"
+              className="rounded-full bg-navy px-4 py-2 text-white transition hover:bg-navy-deep"
+            >
+              Chat now
+            </Link>
+          </nav>
+        </div>
       </header>
 
-      {/* Hero — the real chat widget under the headline, not a picture of one */}
-      <section className="mx-auto max-w-6xl px-4 pt-6 pb-14 sm:px-6 lg:pt-10">
-        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="text-xs font-bold tracking-widest text-cyan uppercase">Nosyra Receptionist</p>
-            <h1 className="font-display mt-3 text-4xl leading-[1.05] font-bold tracking-tight text-navy sm:text-5xl lg:text-6xl">
-              Every visitor answered in seconds.
-            </h1>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
-              The live-chat receptionist for your website. It greets every visitor, qualifies
-              them, books the appointment, and hands over to you — like a real person, never
-              like a machine. No missed enquiries, no forms, no waiting.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="#live-example"
-                className="rounded-full bg-navy px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-navy-deep hover:shadow-md"
-              >
-                Try the live chat ↓
-              </Link>
-              <Link
-                href="#how"
-                className="rounded-full border border-navy px-6 py-3 text-sm font-bold text-navy transition hover:-translate-y-0.5 hover:bg-navy hover:text-white hover:shadow-md"
-              >
-                See how it works
-              </Link>
-            </div>
-            <div className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-t border-line pt-5">
-              <div>
-                <p className="font-display text-2xl font-bold text-navy tabular-nums">4</p>
-                <p className="mt-0.5 text-xs leading-snug font-semibold text-muted">Conversations answered · last 7 days</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-bold text-navy tabular-nums">3</p>
-                <p className="mt-0.5 text-xs leading-snug font-semibold text-muted">Inspections with a confirmed time</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-bold text-navy tabular-nums">1</p>
-                <p className="mt-0.5 text-xs leading-snug font-semibold text-muted">Reply held for review — never sent</p>
-              </div>
-            </div>
-            <p className="mt-4 text-xs text-muted">
-              Live example below: Crown Roofing Co, Leeds — Sarah answers in seconds.
-            </p>
-          </div>
-          <ChatSim />
+      {/* Hero — centred SaaS hero, live chat as the product preview.
+          Symmetry pattern: soft brand-colour shapes behind the headline. */}
+      <section className="relative mx-auto max-w-6xl overflow-hidden px-4 pt-14 pb-10 text-center sm:px-6 lg:pt-20">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-16 left-[8%] h-56 w-56 rounded-full bg-tint-cyan opacity-70 blur-2xl" />
+          <div className="absolute top-24 right-[6%] h-44 w-44 rounded-full bg-tint-navy opacity-80 blur-2xl" />
         </div>
-        <div className="relative mt-12 overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5">
+        <div className="relative">
+        <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-bold text-navy shadow-sm">
+          <span className="inline-block h-2 w-2 rounded-full bg-cyan" />
+          Live demo below — Sarah is answering for Crown Roofing Co right now
+        </p>
+        <h1 className="font-display mx-auto mt-5 max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight text-navy sm:text-5xl lg:text-6xl">
+          Every visitor answered in seconds.
+        </h1>
+        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+          The live-chat receptionist for your website. It greets every visitor,
+          qualifies them, books the appointment, and hands over to you — like a
+          real person, never like a machine. No missed enquiries, no forms, no waiting.
+        </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Link
+            href="#live-example"
+            className="rounded-full bg-navy px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-navy-deep hover:shadow-md"
+          >
+            Try the live chat ↓
+          </Link>
+          <Link
+            href="#how"
+            className="rounded-full border border-navy bg-white px-6 py-3 text-sm font-bold text-navy transition hover:-translate-y-0.5 hover:bg-navy hover:text-white hover:shadow-md"
+          >
+            See how it works
+          </Link>
+        </div>
+
+        {/* Product preview — a real screenshot of the owner dashboard,
+            not a mockup: Crown Roofing Co's Overview, captured from the
+            live product. The interactive chat is in the demo section below. */}
+        <div className="mx-auto mt-12 max-w-3xl overflow-hidden rounded-3xl border border-line bg-white shadow-2xl ring-1 ring-black/5">
+          <div className="flex items-center gap-2 border-b border-line bg-base px-4 py-3">
+            <span className="h-3 w-3 rounded-full bg-navy" />
+            <span className="h-3 w-3 rounded-full bg-cyan" />
+            <span className="h-3 w-3 rounded-full bg-navy/40" />
+            <span className="ml-2 truncate rounded-md bg-white px-3 py-1 text-xs font-semibold text-muted">
+              Crown Roofing Co — owner dashboard
+            </span>
+          </div>
           <img
-            src={HERO_PHOTO}
-            alt="A roofer installing shingles on a house roof"
-            className="h-[220px] w-full object-cover sm:h-[300px]"
+            src={DASHBOARD_SCREENSHOT}
+            alt="The Crown Roofing Co owner dashboard — today's bookings, conversations, follow-ups and the freed slot, with the reply-audit score"
+            className="block w-full"
           />
-          <div className="absolute left-4 max-w-[85%] rounded-2xl bg-white/95 px-4 py-3 shadow-lg" style={{ top: "calc(100% - 6.5rem)" }}>
-            <p className="text-xs font-bold text-muted">SARAH · CROWN ROOFING CO</p>
-            <p className="mt-1 text-sm leading-snug text-ink">
-              “Your inspection is booked — tomorrow at 9:00 AM. James will confirm the time.”
-            </p>
+          <p className="border-t border-line bg-base px-4 py-3 text-xs leading-relaxed text-muted">
+            The real owner dashboard — this is what James sees every morning:
+            today&apos;s bookings, the follow-ups due, and the freed slot offered
+            to the waiting list. Try the live chat in the demo below.
+          </p>
+        </div>
+        </div>
+      </section>
+
+      {/* Social-proof strip — demo numbers only, nothing invented */}
+      <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-sm lg:grid-cols-4">
+          {PROOF_STATS.map((s) => (
+            <div key={s.label} className="bg-white px-5 py-5 text-center">
+              <p className="font-display text-3xl font-bold text-navy tabular-nums">{s.value}</p>
+              <p className="mx-auto mt-1 max-w-[220px] text-xs leading-snug font-semibold text-muted">{s.label}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-center text-xs text-muted">
+          From the live Crown Roofing Co demo — the same numbers the owner sees in the inbox.
+        </p>
+      </section>
+
+      {/* Without / With — Relato comparison pattern, our real product facts only */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <p className="text-center text-xs font-bold tracking-widest text-cyan uppercase">The difference</p>
+        <h2 className="font-display mx-auto mt-2 max-w-2xl text-center text-3xl font-bold text-navy sm:text-4xl">
+          Without a receptionist, or with Sarah
+        </h2>
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <div className="rounded-3xl border border-line bg-white p-7 shadow-sm">
+            <h3 className="text-lg font-bold text-muted">Without a receptionist</h3>
+            <ul className="mt-5 space-y-3.5">
+              {WITHOUT.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-muted">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-line text-xs font-bold text-muted">✕</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-3xl bg-navy p-7 shadow-xl">
+            <h3 className="text-lg font-bold text-white">With Sarah</h3>
+            <ul className="mt-5 space-y-3.5">
+              {WITH_SARAH.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-white/90">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan text-xs font-bold text-navy-deep">✓</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* Live example — Crown Roofing Co */}
-      <section id="live-example" className="bg-crown-base py-14">
+      {/* Features grid — the eleven jobs */}
+      <section id="features" className="bg-white py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <p className="text-xs font-bold tracking-widest text-cyan uppercase">Features</p>
+          <h2 className="font-display mt-2 max-w-2xl text-3xl font-bold text-navy sm:text-4xl">What the receptionist does, in detail</h2>
+          <p className="mt-3 max-w-2xl leading-relaxed text-muted">
+            Eleven jobs, done on every conversation — from the first hello to the
+            review ask after the job is done.
+          </p>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, i) => (
+              <div key={f.title} className="rounded-2xl border border-line bg-base p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                <p className="font-display text-sm font-bold text-cyan tabular-nums">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-2 text-base font-bold text-navy">{f.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{f.text}</p>
+              </div>
+            ))}
+            <div className="rounded-2xl bg-navy p-6">
+              <h3 className="text-base font-bold text-white">And nothing it should not do</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/80">
+                It never invents a price, a time slot, or an availability. It never
+                books anything the customer has not confirmed in writing. And it
+                never sends a reply the audit check is unsure about.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <p className="text-xs font-bold tracking-widest text-cyan uppercase">How it works</p>
+        <h2 className="font-display mt-2 text-3xl font-bold text-navy sm:text-4xl">Up and running in four steps</h2>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted">
+          One embed script on the business website. The receptionist does the rest — and
+          the owner stays in control of every booking.
+        </p>
+        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s) => (
+            <div key={s.n} className="rounded-2xl border border-line bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+              <p className="font-display text-3xl font-bold text-cyan">{s.n}</p>
+              <h3 className="mt-2 text-lg font-bold text-ink">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 rounded-2xl bg-navy px-5 py-4 text-sm leading-relaxed text-white">
+          The receptionist answers from the business&apos;s own services and prices — never
+          from guesswork. Anything outside its script goes straight to the owner, and
+          every reply is checked before it is sent.
+        </p>
+      </section>
+
+      {/* Workflow canvas */}
+      <section id="workflow" className="bg-white py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <p className="text-xs font-bold tracking-widest text-cyan uppercase">The workflow</p>
+          <h2 className="font-display mt-2 text-3xl font-bold text-navy sm:text-4xl">See the workflow</h2>
+          <p className="mt-3 max-w-2xl leading-relaxed text-muted">
+            A strict, smart receptionist system — not a simple chat flow. Five lanes,
+            each doing one job: the enquiry comes in, the receptionist answers only
+            from real business data, fixed gates decide what may be booked, every
+            reply is checked before it is sent, and the owner can take over at any
+            point.
+          </p>
+          <div className="mt-8">
+            <WorkflowCanvas />
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <div className="rounded-2xl border border-line bg-base p-6">
+              <h3 className="text-base font-bold text-navy">Built on n8n</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                The workflow runs on n8n: an AI Agent node, a Guardrails node that
+                checks every reply, and a human-review step for anything unsure.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-line bg-base p-6">
+              <h3 className="text-base font-bold text-navy">Real calendar</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Availability comes from the business&apos;s real calendar. A booking
+                only exists after the calendar write — the confirmation quotes the
+                booking reference the calendar returns.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-line bg-base p-6">
+              <h3 className="text-base font-bold text-navy">Reply audit (LLM judge)</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                An independent check scores every reply against a written rubric —
+                resolution, accuracy, tone, handover — and the owner sees the scores
+                in the inbox.
+              </p>
+            </div>
+          </div>
+
+          {/* Lane detail: expandable panels, one per lane */}
+          <h3 className="font-display mt-12 text-2xl font-bold text-navy">Inside each lane</h3>
+          <p className="mt-2 max-w-2xl leading-relaxed text-muted">
+            Click a lane to open its detail — what it does, its sub-steps in
+            order, the rule it applies, the data it uses, the edge case, and
+            the tool behind it.
+          </p>
+          <LaneDetails />
+        </div>
+      </section>
+
+      <BookingWalkthrough />
+
+      {/* Live example — Crown Roofing Co (the demo) */}
+      <section id="live-example" className="bg-crown-base py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <img
             src="/crown-roofing-logo.svg"
             alt="Crown Roofing Co. — Roofs built to last."
             className="h-16 w-auto"
           />
-          <p className="mt-6 text-xs font-bold tracking-widest text-brick uppercase">See it working</p>
+          <p className="mt-6 text-xs font-bold tracking-widest text-brick uppercase">Demo — see it working</p>
           <h2 className="font-crown mt-2 text-3xl font-bold tracking-tight text-crown-slate uppercase sm:text-4xl">
             See it working — {CONTACT.name}
           </h2>
@@ -309,10 +488,12 @@ export default function Home() {
             </div>
           </div>
 
-          {/* A quote, handled the same way — static transcript, not a second live chat */}
+          {/* A quote, handled the same way — Telli-style case study card:
+              a real conversation from the demo, not a made-up testimonial */}
           <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_420px] lg:items-start">
             <div>
-              <h3 className="font-crown text-sm font-bold tracking-wide text-crown-slate uppercase">A quote, handled the same way</h3>
+              <p className="text-xs font-bold tracking-widest text-brick uppercase">Case study — from the live demo</p>
+              <h3 className="font-crown mt-2 text-sm font-bold tracking-wide text-crown-slate uppercase">A quote, handled the same way</h3>
               <p className="mt-3 max-w-xl leading-relaxed text-crown-muted">
                 The live chat above is the one to try yourself. This is how the same
                 receptionist handled a re-roof quote — Tom Bradley from Halifax asked
@@ -359,127 +540,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section id="how" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">How it works</h2>
-        <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-          One embed script on the business website. The receptionist does the rest — and
-          the owner stays in control of every booking.
-        </p>
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s) => (
-            <div key={s.n} className="rounded-2xl border border-line bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-              <p className="font-display text-3xl font-bold text-cyan">{s.n}</p>
-              <h3 className="mt-2 text-lg font-bold text-ink">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
-            </div>
-          ))}
-        </div>
-        <p className="mt-6 rounded-2xl bg-navy px-5 py-4 text-sm leading-relaxed text-white">
-          The receptionist answers from the business&apos;s own services and prices — never
-          from guesswork. Anything outside its script goes straight to the owner, and
-          every reply is checked before it is sent.
-        </p>
-      </section>
-
-      {/* Workflow canvas */}
-      <section id="workflow" className="bg-white py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">See the workflow</h2>
-          <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-            A strict, smart receptionist system — not a simple chat flow. Five lanes,
-            each doing one job: the enquiry comes in, the receptionist answers only
-            from real business data, fixed gates decide what may be booked, every
-            reply is checked before it is sent, and the owner can take over at any
-            point.
-          </p>
-          <div className="mt-8">
-            <WorkflowCanvas />
-          </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            <div className="rounded-2xl border border-line bg-base p-6">
-              <h3 className="text-base font-bold text-navy">Built on n8n</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                The workflow runs on n8n: an AI Agent node, a Guardrails node that
-                checks every reply, and a human-review step for anything unsure.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-line bg-base p-6">
-              <h3 className="text-base font-bold text-navy">Real calendar</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                Availability comes from the business&apos;s real calendar. A booking
-                only exists after the calendar write — the confirmation quotes the
-                booking reference the calendar returns.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-line bg-base p-6">
-              <h3 className="text-base font-bold text-navy">Reply audit (LLM judge)</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                An independent check scores every reply against a written rubric —
-                resolution, accuracy, tone, handover — and the owner sees the scores
-                in the inbox.
-              </p>
-            </div>
-          </div>
-
-          {/* Lane detail: expandable panels, one per lane */}
-          <h3 className="font-display mt-12 text-2xl font-bold text-navy">Inside each lane</h3>
-          <p className="mt-2 max-w-2xl leading-relaxed text-muted">
-            Click a lane to open its detail — what it does, its sub-steps in
-            order, the rule it applies, the data it uses, the edge case, and
-            the tool behind it.
-          </p>
-          <LaneDetails />
-        </div>
-      </section>
-
-      <BookingWalkthrough />
-
-      {/* Features, in detail */}
-      <section id="features" className="bg-white py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">What the receptionist does, in detail</h2>
-          <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-            Eleven jobs, done on every conversation — from the first hello to the
-            review ask after the job is done.
-          </p>
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="rounded-2xl border border-line bg-base p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                <h3 className="text-base font-bold text-navy">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{f.text}</p>
-              </div>
-            ))}
-            <div className="rounded-2xl bg-navy p-6">
-              <h3 className="text-base font-bold text-white">And nothing it should not do</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/80">
-                It never invents a price, a time slot, or an availability. It never
-                books anything the customer has not confirmed in writing. And it
-                never sends a reply the audit check is unsure about.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">Questions, answered</h2>
-        <div className="mt-8 space-y-4">
-          {FAQS.map((f) => (
-            <div key={f.q} className="rounded-2xl border border-line bg-white p-6 shadow-sm transition hover:shadow-md">
-              <h3 className="text-base font-bold text-ink">{f.q}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{f.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Owner inbox preview */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <p className="text-xs font-bold tracking-widest text-cyan uppercase">For the owner</p>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">What the owner sees</h2>
+            <h2 className="font-display mt-2 text-3xl font-bold text-navy sm:text-4xl">What the owner sees</h2>
             <p className="mt-3 max-w-xl leading-relaxed text-muted">
               Every qualified enquiry lands in one inbox — with the visitor&apos;s name,
               phone, issue, roof type, area, and inspection time. No more missed messages.
@@ -515,11 +581,12 @@ export default function Home() {
       </section>
 
       {/* Customer view preview */}
-      <section className="bg-white py-14">
+      <section className="bg-white py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <p className="text-xs font-bold tracking-widest text-cyan uppercase">For the customer</p>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">What the customer sees</h2>
+              <h2 className="font-display mt-2 text-3xl font-bold text-navy sm:text-4xl">What the customer sees</h2>
               <p className="mt-3 max-w-xl leading-relaxed text-muted">
                 After booking, the visitor can check their enquiry — inspection time,
                 status, and what happens next — in their own view.
@@ -543,7 +610,7 @@ export default function Home() {
                 { label: "Inspection booked", text: "Your inspection is confirmed — see the details above.", done: true },
               ].map((step) => (
                 <li key={step.label} className="flex items-start gap-3">
-                  <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${step.done ? "bg-success text-white" : "bg-line text-muted"}`}>
+                  <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${step.done ? "bg-navy text-white" : "bg-line text-muted"}`}>
                     {step.done ? "✓" : "·"}
                   </span>
                   <div>
@@ -557,8 +624,22 @@ export default function Home() {
         </div>
       </section>
 
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <p className="text-xs font-bold tracking-widest text-cyan uppercase">FAQ</p>
+        <h2 className="font-display mt-2 text-3xl font-bold text-navy sm:text-4xl">Questions, answered</h2>
+        <div className="mt-8 grid gap-4 lg:grid-cols-2">
+          {FAQS.map((f) => (
+            <div key={f.q} className="rounded-2xl border border-line bg-white p-6 shadow-sm transition hover:shadow-md">
+              <h3 className="text-base font-bold text-ink">{f.q}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Demo login — the one place on the site that shows sign-in details */}
-      <section id="demo-login" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section id="demo-login" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="mx-auto max-w-xl rounded-3xl border border-line bg-white p-8 shadow-xl">
           <p className="text-xs font-bold tracking-widest text-cyan uppercase">Demo login</p>
           <h2 className="font-display mt-2 text-2xl font-bold text-navy">Try the owner inbox</h2>
@@ -589,6 +670,33 @@ export default function Home() {
             Checking your own enquiry instead?{" "}
             <Link href="/customer" className="font-bold text-navy underline">Open the customer view →</Link>
           </p>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <div className="rounded-3xl bg-navy px-6 py-12 text-center shadow-xl sm:px-12">
+          <h2 className="font-display mx-auto max-w-2xl text-3xl font-bold text-white sm:text-4xl">
+            Never miss another enquiry.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl leading-relaxed text-white/80">
+            Every visitor answered in seconds, qualified, booked, and handed over —
+            while you get on with the work.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link
+              href="#live-example"
+              className="rounded-full bg-cyan px-6 py-3 text-sm font-bold text-navy-deep shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              Try the live chat ↓
+            </Link>
+            <Link
+              href="/admin"
+              className="rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/10"
+            >
+              See the owner inbox
+            </Link>
+          </div>
         </div>
       </section>
 

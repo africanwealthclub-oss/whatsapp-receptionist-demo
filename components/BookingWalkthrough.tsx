@@ -9,7 +9,7 @@
 import { seedEnquiries } from "../lib/store";
 import { transcriptFor, type TranscriptLine } from "../lib/transcript";
 
-const LANE_ACCENTS = ["#29B6E8", "#16324F", "#2E86AB", "#0F766E", "#155E75"];
+const LANE_ACCENTS = ["#29B6E8", "#16324F", "#29B6E8", "#16324F", "#29B6E8"];
 
 function Bubble({ line }: { line: TranscriptLine }) {
   if (line.from === "customer") {
@@ -82,7 +82,7 @@ export default function BookingWalkthrough() {
                     <p className="whitespace-pre-line">{line.text}</p>
                   </div>
                 </div>
-                <p className="mt-1.5 text-right text-xs font-bold text-success">
+                <p className="mt-1.5 text-right text-xs font-bold text-navy">
                   ✓ Approved — booking created, reference CR-2026-0147
                 </p>
               </div>
