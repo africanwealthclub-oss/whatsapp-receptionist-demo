@@ -13,7 +13,7 @@ export default function NotFound() {
           href="/"
           className="mt-6 inline-block rounded-full bg-navy px-6 py-3 text-sm font-bold text-white transition hover:bg-navy-deep"
         >
-          Back to Nosyra Receptionist
+          Back to the home page
         </Link>
       </div>
     </main>

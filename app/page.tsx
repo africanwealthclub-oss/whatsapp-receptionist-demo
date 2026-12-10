@@ -17,6 +17,7 @@ const TRY_IDEAS = [
   "Say “I’ve got a leak” and see how Sarah triages it",
   "Ask how much a flat roof costs — she answers from the price list",
   "Ask how much a chimney repair costs — she won’t guess a price",
+  "Ask for a written quote — Sarah writes it from the price list and James approves it",
   "Book an inspection — pick a day and a time, then confirm it in writing",
   "Type “talk to the team” at any point",
 ];
@@ -86,6 +87,22 @@ const FEATURES = [
   {
     title: "Audit",
     text: "Every reply is checked before it is sent, and every conversation is scored on resolution, accuracy, tone and handover. The owner sees the scores — and any reply that was held.",
+  },
+  {
+    title: "Waiting list",
+    text: "When a booking is cancelled, the freed slot is offered to the waiting list in priority order. First to confirm in writing gets it — dead diary time becomes a booking.",
+  },
+  {
+    title: "Customer memory",
+    text: "Every enquiry builds a customer record. When a regular comes back, Sarah greets them with their own history — last job, last price, last visit — instead of treating them as a stranger.",
+  },
+  {
+    title: "Job loop",
+    text: "After the booking, the receptionist keeps the customer warm: van on the way, job done, then a Google review ask at the right moment. Reviews are what win the next job.",
+  },
+  {
+    title: "Quote builder",
+    text: "Sarah writes a priced quote from the business price list in the chat and sends it for acceptance. The owner approves it before it goes — and work with no price in the list never gets a quote.",
   },
 ];
 
@@ -423,8 +440,8 @@ export default function Home() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="font-display text-3xl font-bold text-navy sm:text-4xl">What the receptionist does, in detail</h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-            Seven jobs, done on every conversation — from the first hello to the
-            follow-up after a quiet quote.
+            Eleven jobs, done on every conversation — from the first hello to the
+            review ask after the job is done.
           </p>
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (

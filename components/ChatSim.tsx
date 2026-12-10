@@ -11,6 +11,7 @@ import {
 } from "../lib/chat";
 import { CONTACT, SERVICES } from "../lib/services";
 import { saveEnquiry } from "../lib/store";
+import { memoryGreeting, saveQuotes, loadQuotes } from "../lib/features";
 import ServiceCard from "./ServiceCard";
 
 function serviceById(id: string) {
@@ -57,10 +58,33 @@ export default function ChatSim({ compact = false }: Props) {
     const userMsg: ChatMessage = { id: uid(), from: "user", text };
     setMessages((m) => [...m, userMsg]);
     setTyping(true);
+    const prevStage = state.stage;
     const result = handleUserMessage(state, text);
     setState(result.state);
     if (result.enquiry) saveEnquiry(result.enquiry);
-    const t = window.setTimeout(() => appendStaggered(result.replies), 900);
+    // Quote Builder: a written quote built in this turn is saved with
+    // the owner's quotes — it starts awaiting his approval.
+    if (result.quote) {
+      saveQuotes([...loadQuotes(), result.quote]);
+    }
+    // Customer Memory: the visitor just gave their name and number. If
+    // they have an earlier enquiry, Sarah greets them with their own
+    // history — last service, area, day, time and reference, all real.
+    let replies = result.replies;
+    if (
+      prevStage === "phone" &&
+      result.state.name &&
+      result.state.phone
+    ) {
+      const greeting = memoryGreeting(result.state.name, result.state.phone);
+      if (greeting) {
+        replies = [
+          { id: uid(), from: "sarah", text: greeting },
+          ...result.replies,
+        ];
+      }
+    }
+    const t = window.setTimeout(() => appendStaggered(replies), 900);
     timersRef.current.push(t);
   };
 

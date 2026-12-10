@@ -8,6 +8,7 @@
 // the confirmation quotes the booking reference the calendar returns.
 
 import { AREAS, CONTACT, ROOF_TYPES, SERVICES, findService, type RoofingService } from "./services";
+import { buildQuote, type Quote } from "./features";
 import { nextBookingReference, type Enquiry } from "./store";
 
 export type Stage =
@@ -15,6 +16,7 @@ export type Stage =
   | "urgency"
   | "roof"
   | "area"
+  | "quote"
   | "day"
   | "time"
   | "name"
@@ -35,6 +37,12 @@ export interface ChatState {
   name: string | null;
   phone: string | null;
   retries: number;
+  // Quote Builder (iteration 8): the customer asked for a written
+  // quote, and whether it was accepted and whether this chat is
+  // quote-only (no inspection booking).
+  quoteOffered: boolean;
+  quoteAccepted: boolean;
+  quoteOnly: boolean;
 }
 
 export interface ChatMessage {
@@ -70,6 +78,9 @@ export function initialState(): ChatState {
     name: null,
     phone: null,
     retries: 0,
+    quoteOffered: false,
+    quoteAccepted: false,
+    quoteOnly: false,
   };
 }
 
@@ -183,6 +194,25 @@ function askDay(): ChatMessage[] {
   return [sarah("Lovely. Which day suits you for the inspection?", { chips: nextDayChips() })];
 }
 
+// Quote Builder (iteration 8): the written quote, built from the price
+// list only — service, from-price, and what it covers. The exact figure
+// is confirmed after inspection, so the quote states the from-price
+// honestly and never a firm total. A service with no price in the list
+// never reaches this stage.
+function presentQuote(s: ChatState): ChatMessage[] {
+  const svc = s.service;
+  if (!svc) return askDay();
+  return [
+    sarah(
+      `Here's your written quote:\n` +
+        `• ${svc.title} — ${svc.priceLabel}\n` +
+        `• ${svc.text}\n\n` +
+        `That's the from-price — James confirms the exact figure after the inspection. Shall I send this quote to you?`,
+      { chips: ["Yes, send me the quote", "Book an inspection"] },
+    ),
+  ];
+}
+
 function askTime(): ChatMessage[] {
   return [sarah("What time suits you?", { chips: TIME_CHIPS })];
 }
@@ -248,6 +278,10 @@ export interface HandleResult {
   state: ChatState;
   replies: ChatMessage[];
   enquiry?: Enquiry;
+  // A written quote built in this turn, if one was — the caller saves
+  // it. It is built from the price list only and starts awaiting the
+  // owner's approval; nothing is sent to the customer before that.
+  quote?: Quote;
 }
 
 export function handleUserMessage(prev: ChatState, rawText: string): HandleResult {
@@ -267,6 +301,20 @@ export function handleUserMessage(prev: ChatState, rawText: string): HandleResul
   // current stage question so the flow continues.
   const direct = answerPrice(text);
   if (direct && s.stage !== "done") {
+    // A price question that names a service and asks for a quote is a
+    // quote enquiry, not just a question. Remember the service and the
+    // intent now: this branch answers first and the stage never
+    // advances, so the issue-stage quote branch below can never see
+    // them later. Without this, "I need a quote for a flat roof" could
+    // never reach the written-quote flow (iteration 8) — the service
+    // would stay unset and the area stage would route to booking.
+    if (s.stage === "issue" && /quote/.test(lower)) {
+      const svc = findService(text);
+      if (svc) {
+        s.issue = "quote";
+        s.service = svc;
+      }
+    }
     const followUp = reAsk(s);
     return { state: s, replies: [direct, ...followUp] };
   }
@@ -384,6 +432,14 @@ export function handleUserMessage(prev: ChatState, rawText: string): HandleResul
       const area = matchArea(text);
       if (area) {
         s.area = area;
+        // Quote enquiries with a priced service get the written quote
+        // first — before the inspection is booked. A service with no
+        // price (chimney work) goes straight to booking, as before.
+        if (s.issue === "quote" && s.service && !s.quoteOffered) {
+          s.quoteOffered = true;
+          s.stage = "quote";
+          return { state: s, replies: presentQuote(s) };
+        }
         s.stage = "day";
         return { state: s, replies: askDay() };
       }
@@ -394,6 +450,35 @@ export function handleUserMessage(prev: ChatState, rawText: string): HandleResul
             chips: AREAS,
           }),
         ],
+      };
+    }
+
+    case "quote": {
+      // The customer takes the written quote, books an inspection
+      // instead, or skips it — the quote is only ever written from the
+      // price list, and it never goes to the customer before James
+      // approves it.
+      if (/send|yes|quote|please/.test(lower)) {
+        s.quoteAccepted = true;
+        s.quoteOnly = true;
+        s.stage = "name";
+        return {
+          state: s,
+          replies: [sarah("Lovely — I'll write it up for you. What's your name, please?")],
+        };
+      }
+      if (/book|inspect/.test(lower)) {
+        s.quoteAccepted = true;
+        s.stage = "day";
+        return { state: s, replies: askDay() };
+      }
+      if (/no|not now|skip|later/.test(lower)) {
+        s.stage = "day";
+        return { state: s, replies: askDay() };
+      }
+      return {
+        state: { ...s, retries: s.retries + 1 },
+        replies: presentQuote(s),
       };
     }
 
@@ -445,6 +530,29 @@ export function handleUserMessage(prev: ChatState, rawText: string): HandleResul
       const phone = parsePhone(text);
       if (phone) {
         s.phone = phone;
+        // Quote-only chat: the customer asked for the written quote and
+        // nothing else. The quote is built now, from the price list,
+        // and starts awaiting the owner's approval — it is not sent
+        // to the customer before James approves it.
+        if (s.quoteOnly && s.service) {
+          const quote = buildQuote({
+            name: s.name ?? "Not given",
+            phone,
+            serviceId: s.service.id,
+          });
+          s.stage = "done";
+          return {
+            state: s,
+            quote: quote ?? undefined,
+            replies: [
+              sarah(
+                `Done — your written quote is with James for approval: ${s.service.title}, ${s.service.priceLabel}. ` +
+                  `I'll send it to you as soon as he approves it. Anything else I can help with?`,
+                { chips: ["Book an inspection", "Talk to the team", "Start over"] },
+              ),
+            ],
+          };
+        }
         s.stage = "confirm";
         return { state: s, replies: askConfirm(s) };
       }
@@ -492,15 +600,37 @@ export function handleUserMessage(prev: ChatState, rawText: string): HandleResul
           `• Inspection: ${s.day} at ${s.time}\n` +
           `• Phone: ${s.phone}\n\n` +
           `Let me bring James in — he'll confirm the inspection time.`;
+        // The customer took the written quote too: build it from the
+        // price list, linked to this booking, awaiting the owner's
+        // approval before it goes.
+        const quote =
+          s.quoteAccepted && s.service
+            ? buildQuote({
+                name: s.name ?? "Not given",
+                phone: s.phone ?? "Not given",
+                serviceId: s.service.id,
+                enquiryId: enquiry.id,
+                reference,
+              })
+            : null;
+        const replies: ChatMessage[] = [
+          sarah(summary, {
+            kind: "summary",
+            chips: ["Book another inspection", "Talk to the team", "Start over"],
+          }),
+        ];
+        if (quote) {
+          replies.push(
+            sarah(
+              `Your written quote is with James for approval — ${quote.service}, ${quote.amountLabel}. I'll send it to you as soon as he approves it.`,
+            ),
+          );
+        }
         return {
           state: s,
           enquiry,
-          replies: [
-            sarah(summary, {
-              kind: "summary",
-              chips: ["Book another inspection", "Talk to the team", "Start over"],
-            }),
-          ],
+          quote: quote ?? undefined,
+          replies,
         };
       }
       return {
@@ -530,6 +660,8 @@ function reAsk(s: ChatState): ChatMessage[] {
       return askRoof();
     case "area":
       return askArea();
+    case "quote":
+      return presentQuote(s);
     case "day":
       return askDay();
     case "time":

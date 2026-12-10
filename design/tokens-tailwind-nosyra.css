@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Nosyra · Light */
+@theme static {
+  --color-navy: #16324F;
+  --color-navy-deep: #0E2233;
+  --color-cyan: #29B6E8;
+  --color-amber: #F59E0B;
+  --color-base: #F7FAFC;
+  --color-ink: #14232E;
+  --color-muted: #5B6B78;
+}

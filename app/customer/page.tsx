@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { findEnquiryByNameAndPhone, loadEnquiries, type Enquiry } from "../../lib/store";
 import { CONTACT, findService } from "../../lib/services";
 import { transcriptFor } from "../../lib/transcript";
+import { customerRecordFor, jobLoopStepFor, reviewAskText, LOOP_STEPS, type JobLoopStep } from "../../lib/features";
 
 const TIMELINE = [
   { key: "received", label: "Enquiry received", text: "Sarah sent your details to the Crown Roofing Co team." },
@@ -16,6 +17,25 @@ function stepReached(status: Enquiry["status"], step: string): boolean {
   if (step === "received") return true;
   if (step === "contacted") return status === "contacted" || status === "inspection";
   return status === "inspection";
+}
+
+// The Job Loop (iteration 8) extends the timeline once the inspection
+// is booked: van on the way → job done → review asked. The review step
+// shows the ask itself — never invented review content.
+function loopTimeline(enquiry: Enquiry, loopStep: JobLoopStep): { key: string; label: string; text: string; done: boolean }[] {
+  if (enquiry.day === "To confirm" || enquiry.time === "To confirm") return [];
+  const index = LOOP_STEPS.findIndex((s) => s.key === loopStep);
+  return LOOP_STEPS.slice(1).map((step, i) => ({
+    key: `loop-${step.key}`,
+    label: step.label,
+    text:
+      step.key === "review"
+        ? index >= 3
+          ? reviewAskText(enquiry.area)
+          : "After the job, the team asks for a Google review."
+        : step.text,
+    done: index >= i + 1,
+  }));
 }
 
 function nextStepText(e: Enquiry): string {
@@ -61,6 +81,21 @@ export default function CustomerPage() {
 
   const service = enquiry ? findService(enquiry.service) : null;
   const transcript = enquiry ? transcriptFor(enquiry) : [];
+  // Job Loop + Customer Memory (iteration 8): the loop step for this
+  // booking, and the customer's own record (visits, last service).
+  const loopStep = enquiry ? jobLoopStepFor(enquiry) : "booked";
+  const record = enquiry ? customerRecordFor(enquiry.name, enquiry.phone) : null;
+  const timeline = enquiry
+    ? [
+        ...TIMELINE.map((step) => ({
+          key: step.key,
+          label: step.label,
+          text: step.text,
+          done: stepReached(enquiry.status, step.key),
+        })),
+        ...loopTimeline(enquiry, loopStep),
+      ]
+    : [];
 
   return (
     <main className="min-h-screen bg-base">
@@ -157,6 +192,11 @@ export default function CustomerPage() {
                 <p className="mt-3 text-sm text-ink">
                   Booked by <span className="font-bold">{enquiry.name}</span> · {enquiry.phone}
                 </p>
+                {record && record.visits > 1 && (
+                  <p className="mt-2 rounded-xl bg-crown-amber/15 px-4 py-2 text-sm font-semibold text-crown-slate">
+                    Welcome back — you&apos;ve had {record.visits} visits with us.
+                  </p>
+                )}
                 <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4 text-sm sm:grid-cols-3">
                   <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Need</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.issue}</dd></div>
                   <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Urgency</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.urgency}</dd></div>
@@ -171,11 +211,11 @@ export default function CustomerPage() {
                 </p>
               </div>
 
-              {/* Timeline */}
+              {/* Timeline — enquiry steps plus the Job Loop steps */}
               <h2 className="mt-8 text-lg font-bold text-navy">Where things stand</h2>
               <ol className="mt-4 space-y-4">
-                {TIMELINE.map((step) => {
-                  const done = stepReached(enquiry.status, step.key);
+                {timeline.map((step) => {
+                  const done = step.done;
                   return (
                     <li key={step.key} className="flex items-start gap-3">
                       <span

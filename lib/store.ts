@@ -54,13 +54,39 @@ export function updateEnquiryStatus(id: string, status: EnquiryStatus): Enquiry[
 }
 
 // Booking references are issued by the calendar write, never made up by
-// the receptionist. Format: CR-<year>-<number>. The number continues from
-// the seeded enquiries (CR-2026-0147 … CR-2026-0150).
+// the receptionist. Format: CR-<year>-<number>. There is ONE issuer for
+// every reference in the product — chat bookings (lib/chat.ts) and
+// waiting-list fills (lib/features.ts) both call this — so the number is
+// the highest reference already issued anywhere (seeded enquiries,
+// stored enquiries, waiting-list bookings) plus one. Counting stored
+// enquiries alone would re-issue a reference the waiting list already
+// used (iteration 8 fix).
 export function nextBookingReference(): string {
   const year = new Date().getFullYear();
-  const count = loadEnquiries().length;
-  const n = 147 + count;
-  return `CR-${year}-${String(n).padStart(4, "0")}`;
+  const nums: number[] = [];
+  const collect = (refs: (string | undefined | null)[]) => {
+    for (const ref of refs) {
+      if (!ref) continue;
+      const m = ref.match(/CR-\d{4}-(\d+)/);
+      if (m) nums.push(parseInt(m[1], 10));
+    }
+  };
+  collect(seedEnquiries().map((e) => e.reference));
+  collect(loadEnquiries().map((e) => e.reference));
+  // Waiting-list fills also issue references (lib/features.ts owns this
+  // key); they count here so a chat booking can never reuse one.
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.localStorage.getItem("nosyra-receptionist-waiting:v1");
+      const parsed: unknown = raw ? JSON.parse(raw) : null;
+      const entries = (parsed as { entries?: { bookedReference?: string }[] } | null)?.entries ?? [];
+      collect(entries.map((e) => e.bookedReference));
+    } catch {
+      // storage unavailable — fall back to the enquiry references above
+    }
+  }
+  const next = (nums.length > 0 ? Math.max(...nums) : 150) + 1;
+  return `CR-${year}-${String(next).padStart(4, "0")}`;
 }
 
 // Seeded enquiries so the owner inbox works before anyone chats.

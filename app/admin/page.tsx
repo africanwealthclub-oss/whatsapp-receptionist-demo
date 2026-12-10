@@ -15,6 +15,28 @@ import { ADMIN_AUTH_KEY } from "../../lib/auth";
 import { AREAS, CONTACT } from "../../lib/services";
 import { conversationSummary, suggestedNextAction, transcriptFor } from "../../lib/transcript";
 import {
+  advanceJobLoop,
+  confirmFreedSlot,
+  customerRecordFor,
+  jobLoopStepFor,
+  loadJobLoop,
+  loadQuotes,
+  loadWaiting,
+  offerFreedSlot,
+  reviewAskText,
+  updateQuoteStatus,
+  waitingOfferText,
+  waitingSinceLabel,
+  LOOP_LABEL,
+  LOOP_STEPS,
+  QUOTE_STATUS_LABEL,
+  type JobLoopState,
+  type JobLoopStep,
+  type Quote,
+  type QuoteStatus,
+  type WaitingState,
+} from "../../lib/features";
+import {
   FIRST_REPLY_SECONDS,
   averageAuditScore,
   averageFirstReplySeconds,
@@ -30,12 +52,14 @@ import {
   CalendarDays,
   ChevronDown,
   Clock,
+  FileText,
   LayoutGrid,
   LogOut,
   Menu,
   MessagesSquare,
   ShieldCheck,
   SlidersHorizontal,
+  Users,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
@@ -135,6 +159,8 @@ const NAV_GROUPS = [
     items: [
       { id: "audit", label: "Audit & QA" },
       { id: "followups", label: "Follow-ups" },
+      { id: "waiting", label: "Waiting list" },
+      { id: "quotes", label: "Quotes" },
     ],
   },
   {
@@ -143,7 +169,7 @@ const NAV_GROUPS = [
   },
 ] as const;
 
-type TabId = "overview" | "conversations" | "bookings" | "activities" | "calendar" | "audit" | "followups" | "settings";
+type TabId = "overview" | "conversations" | "bookings" | "activities" | "calendar" | "audit" | "followups" | "waiting" | "quotes" | "settings";
 
 const TABS: { id: TabId; label: string }[] = NAV_GROUPS.flatMap((g) => [...g.items]);
 
@@ -157,6 +183,8 @@ const NAV_ICONS: Record<TabId | "logout", React.ReactNode> = {
   calendar: <CalendarDays size={14} />,
   audit: <ShieldCheck size={14} />,
   followups: <Clock size={14} />,
+  waiting: <Users size={14} />,
+  quotes: <FileText size={14} />,
   settings: <SlidersHorizontal size={14} />,
   logout: <LogOut size={14} />,
 };
@@ -219,6 +247,38 @@ function AuditPill({ enquiry }: { enquiry: Enquiry }) {
       }`}
     >
       {audit.status === "held" ? "Held for review" : "Passed"}
+    </Badge>
+  );
+}
+
+// Job Loop pill (iteration 8): where a booking is in the loop — booked,
+// van on the way, job done, review asked. Colour is state only.
+function LoopPill({ step }: { step: JobLoopStep }) {
+  const style: Record<JobLoopStep, string> = {
+    booked: "bg-crown-slate/10 text-crown-slate",
+    van: "bg-crown-amber/15 text-amber-700",
+    done: "bg-success/15 text-success",
+    review: "bg-success/15 text-success",
+  };
+  return (
+    <Badge className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shadow-none ${style[step]}`}>
+      {LOOP_LABEL[step]}
+      {step === "review" ? " ✓" : ""}
+    </Badge>
+  );
+}
+
+// Quote status pill (iteration 8): draft, awaiting owner, sent, accepted.
+function QuoteStatusPill({ status }: { status: QuoteStatus }) {
+  const style: Record<QuoteStatus, string> = {
+    draft: "bg-line text-muted",
+    "awaiting-owner": "bg-crown-amber/15 text-amber-700",
+    sent: "bg-crown-slate/10 text-crown-slate",
+    accepted: "bg-success/15 text-success",
+  };
+  return (
+    <Badge className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shadow-none ${style[status]}`}>
+      {QUOTE_STATUS_LABEL[status]}
     </Badge>
   );
 }
@@ -444,14 +504,33 @@ function EnquiryModal({
   onStatus,
   onOpenTab,
   hasFollowUp,
+  hasQuote,
+  loopStep,
+  onAdvanceLoop,
 }: {
   enquiry: Enquiry;
   onClose: () => void;
   onStatus: (id: string, status: EnquiryStatus) => void;
   onOpenTab: (tab: TabId) => void;
   hasFollowUp: boolean;
+  hasQuote: boolean;
+  loopStep: JobLoopStep;
+  onAdvanceLoop: (step: JobLoopStep) => void;
 }) {
   const audit = getAudit(enquiry.id);
+  // Customer Memory (iteration 8): the record this enquiry builds —
+  // visits, last service, last price from the price list, last visit.
+  // All from the customer's own enquiries; never invented history.
+  const record = customerRecordFor(enquiry.name, enquiry.phone);
+  const isBooked = enquiry.day !== "To confirm" && enquiry.time !== "To confirm";
+  const loopIndex = LOOP_STEPS.findIndex((s) => s.key === loopStep);
+  const nextLoopStep: JobLoopStep | null =
+    loopStep === "booked" ? "van" : loopStep === "van" ? "done" : loopStep === "done" ? "review" : null;
+  const nextLoopLabel: Record<Exclude<JobLoopStep, "review">, string> = {
+    booked: "Mark van on the way",
+    van: "Mark job done",
+    done: "Send review ask",
+  };
   return (
     <Dialog
       open
@@ -481,6 +560,77 @@ function EnquiryModal({
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Service</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.service}</dd></div>
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Inspection</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.day} · {enquiry.time}</dd></div>
           </dl>
+          {/* Customer Memory (iteration 8): the customer record — built
+              from this customer's own enquiries only. A repeat visitor
+              is greeted with this history in the live chat. */}
+          {record && (
+            <div className="rounded-lg border border-line bg-crown-base px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-bold tracking-wide text-muted uppercase">Customer record</p>
+                {record.visits > 1 && (
+                  <span className="rounded-full bg-crown-amber/25 px-2 py-0.5 text-[11px] font-extrabold text-crown-slate">
+                    Returning customer
+                  </span>
+                )}
+              </div>
+              <dl className="mt-2 grid gap-x-4 gap-y-1.5 text-[13px] sm:grid-cols-2">
+                <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Visits</dt><dd className="font-semibold text-ink">{record.visits} · first seen {new Date(record.firstSeen).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</dd></div>
+                <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Last service</dt><dd className="font-semibold text-ink">{record.lastService}</dd></div>
+                <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Last price</dt><dd className="font-semibold text-ink">{record.lastPriceLabel ?? "Price to confirm — James"}</dd></div>
+                <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Last visit</dt><dd className="font-semibold text-ink">{record.lastDay} · {record.lastTime} · {record.lastReference}</dd></div>
+              </dl>
+            </div>
+          )}
+          {/* Job Loop (iteration 8): booked → van on the way → job done →
+              review asked. The owner advances it; the review ask is the
+              last step, and no review content is ever invented. */}
+          <div>
+            <p className="text-xs font-bold tracking-wide text-muted uppercase">Job loop</p>
+            {!isBooked ? (
+              <p className="mt-1.5 text-[13px] text-muted">
+                Not booked yet — the loop starts once an inspection is booked.
+              </p>
+            ) : (
+              <>
+                <ul className="mt-2 space-y-2">
+                  {LOOP_STEPS.map((step, i) => (
+                    <li key={step.key} className="flex items-start gap-2.5 text-[13px]">
+                      <span
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                          i < loopIndex
+                            ? "bg-success text-white"
+                            : i === loopIndex
+                              ? "bg-crown-amber text-crown-deep"
+                              : "bg-line text-muted"
+                        }`}
+                      >
+                        {i < loopIndex ? "✓" : i + 1}
+                      </span>
+                      <span>
+                        <span className="font-bold text-ink">{step.label}</span>
+                        <span className="block text-muted">{step.text}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {loopStep === "review" && (
+                  <p className="mt-2 rounded-lg bg-crown-base px-3 py-2 text-[13px] leading-relaxed text-ink">
+                    “{reviewAskText(enquiry.area)}”
+                  </p>
+                )}
+                {nextLoopStep && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => onAdvanceLoop(nextLoopStep)}
+                    className="mt-2.5 rounded-full px-4 text-xs font-bold"
+                  >
+                    {nextLoopLabel[loopStep as Exclude<JobLoopStep, "review">]}
+                  </Button>
+                )}
+              </>
+            )}
+          </div>
           <TranscriptSection enquiry={enquiry} />
           <div>
             <p className="text-xs font-bold tracking-wide text-muted uppercase">Audit scores</p>
@@ -521,6 +671,15 @@ function EnquiryModal({
                 View follow-up →
               </button>
             )}
+            {hasQuote && (
+              <button
+                type="button"
+                onClick={() => onOpenTab("quotes")}
+                className="text-[13px] font-bold text-crown-slate underline"
+              >
+                View quotes →
+              </button>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             {enquiry.status === "new" && (
@@ -545,6 +704,111 @@ function EnquiryModal({
               </Button>
             )}
           </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Quote detail modal (iteration 8): the written quote as the customer
+// would receive it — service, from-price from the price list, what it
+// covers — plus its audit check and the owner's next action. The quote
+// never goes to the customer before the owner approves it.
+function QuoteModal({
+  quote,
+  onClose,
+  onStatus,
+  onOpenTab,
+}: {
+  quote: Quote;
+  onClose: () => void;
+  onStatus: (id: string, status: QuoteStatus) => void;
+  onOpenTab: (tab: TabId) => void;
+}) {
+  const nextAction: { label: string; status: QuoteStatus } | null =
+    quote.status === "draft"
+      ? { label: "Submit for approval", status: "awaiting-owner" }
+      : quote.status === "awaiting-owner"
+        ? { label: "Approve & send", status: "sent" }
+        : quote.status === "sent"
+          ? { label: "Mark accepted", status: "accepted" }
+          : null;
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <div className="flex flex-wrap items-center gap-2 pr-8">
+            <DialogTitle className="font-crown text-base font-bold text-ink">
+              Written quote — {quote.service}
+            </DialogTitle>
+            <QuoteStatusPill status={quote.status} />
+          </div>
+          <DialogDescription className="text-xs text-muted">
+            {quote.id} · {quote.name} · {quote.phone}
+            {quote.reference ? ` · Booking ${quote.reference}` : ""}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="rounded-lg border border-line bg-crown-base px-4 py-3">
+            <p className="text-xs font-bold tracking-wide text-muted uppercase">What the customer receives</p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink">
+              {quote.service} — {quote.amountLabel}. {quote.note} The exact figure is confirmed after inspection.
+            </p>
+            <p className="mt-2 font-crown text-xl font-bold text-crown-slate tabular-nums">{quote.amountLabel}</p>
+          </div>
+          <dl className="grid gap-3 text-[13px] sm:grid-cols-2">
+            <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Customer</dt><dd className="mt-0.5 font-semibold text-ink">{quote.name} · {quote.phone}</dd></div>
+            <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Written</dt><dd className="mt-0.5 font-semibold text-ink">{new Date(quote.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</dd></div>
+            <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Audit</dt><dd className="mt-0.5 font-semibold text-ink">{quote.audit === "passed" ? "Passed — built only from the price list" : "Held for review"}</dd></div>
+            <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Status</dt><dd className="mt-0.5 font-semibold text-ink">{QUOTE_STATUS_LABEL[quote.status]}</dd></div>
+          </dl>
+          {quote.status === "awaiting-owner" && (
+            <p className="rounded-lg bg-crown-amber/15 px-4 py-3 text-[13px] leading-relaxed text-ink">
+              Waiting on James — this quote has not been sent to the customer yet. Approve it below and Sarah sends it.
+            </p>
+          )}
+          {quote.status === "draft" && (
+            <p className="rounded-lg bg-crown-base px-4 py-3 text-[13px] leading-relaxed text-ink">
+              Draft — written while the customer waited. Submit it for approval to send it.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3">
+            {quote.enquiryId && (
+              <button
+                type="button"
+                onClick={() => onOpenTab("conversations")}
+                className="text-[13px] font-bold text-crown-slate underline"
+              >
+                View conversation →
+              </button>
+            )}
+            {quote.reference && (
+              <button
+                type="button"
+                onClick={() => onOpenTab("bookings")}
+                className="text-[13px] font-bold text-crown-slate underline"
+              >
+                View booking →
+              </button>
+            )}
+          </div>
+          {nextAction && (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => onStatus(quote.id, nextAction.status)}
+                className="rounded-full px-4 text-xs font-bold"
+              >
+                {nextAction.label}
+              </Button>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
@@ -846,6 +1110,19 @@ export default function AdminPage() {
   const [auditPage, setAuditPage] = useState(1);
   const [followPage, setFollowPage] = useState(1);
   const [actPage, setActPage] = useState(1);
+  // Iteration 8 — the four unique features: waiting list, quotes, job
+  // loop. Loaded from localStorage (seeded defaults when empty).
+  const [waiting, setWaiting] = useState<WaitingState | null>(null);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [quoteModalId, setQuoteModalId] = useState<string | null>(null);
+  const [waitPage, setWaitPage] = useState(1);
+  const [quotePage, setQuotePage] = useState(1);
+  const [loopStates, setLoopStates] = useState<JobLoopState[]>([]);
+  useEffect(() => {
+    setWaiting(loadWaiting());
+    setQuotes(loadQuotes());
+    setLoopStates(loadJobLoop());
+  }, []);
   // Page size shrinks below the desktop breakpoint (user rule, iteration 7):
   // a 5-row table does not fit a ~640px-tall tablet/phone screen, 3 rows
   // does. At lg and up the tables show 5 rows.
@@ -867,6 +1144,8 @@ export default function AdminPage() {
     setAuditPage(1);
     setFollowPage(1);
     setActPage(1);
+    setWaitPage(1);
+    setQuotePage(1);
   }, [query]);
 
   useEffect(() => {
@@ -897,6 +1176,28 @@ export default function AdminPage() {
 
   const setStatus = (id: string, status: EnquiryStatus) => {
     setEnquiries(updateEnquiryStatus(id, status));
+  };
+
+  // Iteration 8 handlers: the job loop advances one step at a time
+  // (owner-driven); waiting-list offers and quote approvals persist
+  // to localStorage through lib/features.ts.
+  const loopStepFor = (e: Enquiry): JobLoopStep => {
+    const override = loopStates.find((s) => s.enquiryId === e.id);
+    if (override) return override.step;
+    if (e.day === "Today") return "van";
+    return "booked";
+  };
+  const advanceLoop = (id: string, step: JobLoopStep) => {
+    setLoopStates(advanceJobLoop(id, step));
+  };
+  const offerSlot = (slotId: string, entryId: string) => {
+    setWaiting(offerFreedSlot(slotId, entryId));
+  };
+  const confirmSlot = (slotId: string, entryId: string) => {
+    setWaiting(confirmFreedSlot(slotId, entryId));
+  };
+  const changeQuoteStatus = (id: string, status: QuoteStatus) => {
+    setQuotes(updateQuoteStatus(id, status));
   };
 
   const loadSeeded = () => setEnquiries(seedAndStoreEnquiries());
@@ -942,6 +1243,17 @@ export default function AdminPage() {
   const followSafe = Math.min(followPage, pageCountFor(followUps.length, pageSize));
   const actSafe = Math.min(actPage, pageCountFor(filtered.length, pageSize));
   const modalEnquiry = modalId ? list.find((e) => e.id === modalId) ?? null : null;
+  // Iteration 8 derived values: the quote in its modal, waiting-list
+  // pagination, and the freed slots the owner can offer right now.
+  const modalQuote = quoteModalId ? quotes.find((q) => q.id === quoteModalId) ?? null : null;
+  const waitSafe = Math.min(waitPage, pageCountFor(waiting?.entries.length ?? 0, pageSize));
+  const quoteSafe = Math.min(quotePage, pageCountFor(quotes.length, pageSize));
+  const availableSlots = waiting?.slots.filter((s) => s.status === "available") ?? [];
+  const offeredSlots = waiting?.slots.filter((s) => s.status === "offered") ?? [];
+  const topWaiting =
+    waiting?.entries
+      .filter((e) => e.status === "waiting")
+      .sort((a, b) => a.priority - b.priority)[0] ?? null;
 
   // Greeting header (hope / Finexy pattern): time-of-day greeting and the
   // real date, en-GB.
@@ -1292,6 +1604,15 @@ export default function AdminPage() {
                             See follow-ups ({followUps.length}) →
                           </button>
                         )}
+                        {availableSlots.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setTab("waiting")}
+                            className="text-xs font-bold text-crown-slate underline"
+                          >
+                            {availableSlots.length} freed slot{availableSlots.length === 1 ? "" : "s"} to offer →
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -1591,6 +1912,7 @@ export default function AdminPage() {
                               <TableHead className={TH}>Customer</TableHead>
                               <TableHead className={`${TH} hidden md:table-cell`}>Service</TableHead>
                               <TableHead className={TH}>Day &amp; time</TableHead>
+                              <TableHead className={`${TH} hidden lg:table-cell`}>Job loop</TableHead>
                               <TableHead className={`${TH} text-right`}>Audit</TableHead>
                               <TableHead className={TH}>Status</TableHead>
                               <TableHead className={TH} aria-label="View" />
@@ -1636,6 +1958,13 @@ export default function AdminPage() {
                                     {e.day} · {e.time}
                                     {e.day === "To confirm" && (
                                       <span className="block text-xs font-bold text-brick">Time to confirm</span>
+                                    )}
+                                  </TableCell>
+                                  <TableCell className={`${TD} hidden lg:table-cell`}>
+                                    {e.day === "To confirm" ? (
+                                      <span className="text-xs text-muted">Not booked yet</span>
+                                    ) : (
+                                      <LoopPill step={loopStepFor(e)} />
                                     )}
                                   </TableCell>
                                   <TableCell className={TD_NUM}>
@@ -1723,6 +2052,7 @@ export default function AdminPage() {
                                 <TableHead className={TH}>Customer</TableHead>
                                 <TableHead className={`${TH} hidden lg:table-cell`}>Summary</TableHead>
                                 <TableHead className={TH}>Inspection</TableHead>
+                                <TableHead className={`${TH} hidden lg:table-cell`}>Job loop</TableHead>
                                 <TableHead className={TH}>Audit</TableHead>
                                 <TableHead className={TH}>Status</TableHead>
                               </TableRow>
@@ -1749,6 +2079,13 @@ export default function AdminPage() {
                                   </TableCell>
                                   <TableCell className={`${TD} hidden leading-relaxed text-muted lg:table-cell`}><span className="line-clamp-2">{conversationSummary(e)}</span></TableCell>
                                   <TableCell className={`${TD} whitespace-nowrap text-muted`}>{e.day} · {e.time}</TableCell>
+                                  <TableCell className={`${TD} hidden lg:table-cell`}>
+                                    {e.day === "To confirm" ? (
+                                      <span className="text-xs text-muted">Not booked yet</span>
+                                    ) : (
+                                      <LoopPill step={loopStepFor(e)} />
+                                    )}
+                                  </TableCell>
                                   <TableCell className={TD_NUM}><AuditPill enquiry={e} /></TableCell>
                                   <TableCell className={TD}><StatusPill status={e.status} /></TableCell>
                                 </TableRow>
@@ -2034,6 +2371,274 @@ export default function AdminPage() {
                   </section>
                 )}
 
+                {tab === "waiting" && (
+                  <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                    <PageHeader
+                      title="Waiting list"
+                      description="Customers waiting for an earlier slot. When a booking is cancelled, the freed slot is offered in priority order — first to confirm in writing gets it, and the calendar write returns the reference."
+                    />
+                    {/* Freed slots (Gap Filler): what is free, who it was
+                        offered to, and the completed example — one slot
+                        already filled this week. */}
+                    <div className="mt-3 shrink-0 space-y-2">
+                      {(waiting?.slots ?? []).map((slot) => {
+                        const offeredEntry = slot.offeredTo
+                          ? waiting?.entries.find((e) => e.id === slot.offeredTo) ?? null
+                          : null;
+                        return (
+                          <div
+                            key={slot.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 py-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-[13px] font-bold text-ink">
+                                {slot.day} at {slot.time}
+                                <span className="ml-2 font-normal text-muted">· {slot.reason}</span>
+                              </p>
+                              <p className="mt-0.5 line-clamp-1 text-xs text-muted">
+                                {slot.status === "filled" && offeredEntry
+                                  ? `Offered to ${offeredEntry.name} — confirmed in writing — calendar write ${slot.filledReference}.`
+                                  : slot.status === "offered" && offeredEntry
+                                    ? `Offered to ${offeredEntry.name} — waiting for their confirmation. Audit: Passed — built only from the freed slot and their own service.`
+                                    : "Free slot — offer it to the next customer in line."}
+                              </p>
+                              {slot.status === "offered" && offeredEntry && (
+                                <p className="mt-1 line-clamp-1 text-xs italic text-muted">
+                                  “{waitingOfferText(offeredEntry, slot)}”
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                              {slot.status === "available" && topWaiting ? (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() => offerSlot(slot.id, topWaiting.id)}
+                                  className="rounded-full px-4 text-xs font-bold whitespace-nowrap"
+                                >
+                                  Offer to {topWaiting.name.split(" ")[0]} →
+                                </Button>
+                              ) : slot.status === "offered" && offeredEntry ? (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() => confirmSlot(slot.id, offeredEntry.id)}
+                                  className="rounded-full px-4 text-xs font-bold whitespace-nowrap"
+                                >
+                                  Record confirmation
+                                </Button>
+                              ) : slot.status === "filled" ? (
+                                <span className="rounded-full bg-success/15 px-3 py-1 text-xs font-bold whitespace-nowrap text-success">
+                                  Filled · {slot.filledReference}
+                                </span>
+                              ) : (
+                                <span className="rounded-full bg-line px-3 py-1 text-xs font-bold whitespace-nowrap text-muted">
+                                  No one waiting
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {(waiting?.entries.length ?? 0) === 0 ? (
+                      <EmptyState
+                        title="Waiting list is empty"
+                        body="When a customer asks for an earlier slot than the next free one, they join the waiting list here — and the next freed slot is offered to them first."
+                      />
+                    ) : (
+                      <>
+                        <TableShell>
+                          <TableHeader>
+                            <TableRow className="border-b border-line hover:bg-transparent">
+                              <TableHead className={TH}>Customer</TableHead>
+                              <TableHead className={`${TH} hidden md:table-cell`}>Service</TableHead>
+                              <TableHead className={`${TH} text-right`}>Priority</TableHead>
+                              <TableHead className={`${TH} hidden lg:table-cell`}>Waiting since</TableHead>
+                              <TableHead className={TH}>Status</TableHead>
+                              <TableHead className={TH} aria-label="Actions" />
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {pageSlice(waiting?.entries ?? [], waitSafe, pageSize).map((entry) => {
+                              const offeredSlot = offeredSlots.find((s) => s.offeredTo === entry.id);
+                              return (
+                                <TableRow key={entry.id} className="border-b border-line transition last:border-0 hover:bg-crown-base">
+                                  <TableCell className={`${TD} font-semibold text-ink whitespace-nowrap`}>
+                                    {entry.name}
+                                    <span className="block text-xs font-normal text-muted">{entry.phone} · {entry.area}</span>
+                                  </TableCell>
+                                  <TableCell className={`${TD} hidden text-muted md:table-cell`}>{entry.service}</TableCell>
+                                  <TableCell className={`${TD_NUM} font-bold text-ink`}>#{entry.priority}</TableCell>
+                                  <TableCell className={`${TD} hidden whitespace-nowrap text-muted lg:table-cell`}>
+                                    {waitingSinceLabel(entry)}
+                                  </TableCell>
+                                  <TableCell className={TD}>
+                                    {entry.status === "waiting" && (
+                                      <Badge className="rounded-full bg-crown-slate/10 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-crown-slate shadow-none">
+                                        Waiting
+                                      </Badge>
+                                    )}
+                                    {entry.status === "offered" && (
+                                      <Badge className="rounded-full bg-crown-amber/15 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-amber-700 shadow-none">
+                                        Offered
+                                      </Badge>
+                                    )}
+                                    {entry.status === "booked" && (
+                                      <Badge className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-success shadow-none">
+                                        Booked · {entry.bookedReference}
+                                      </Badge>
+                                    )}
+                                  </TableCell>
+                                  <TableCell className={TD}>
+                                    {entry.status === "waiting" && availableSlots.length > 0 && (
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={() => offerSlot(availableSlots[0].id, entry.id)}
+                                        className="rounded-full px-4 text-xs font-bold whitespace-nowrap"
+                                      >
+                                        Offer freed slot
+                                      </Button>
+                                    )}
+                                    {entry.status === "offered" && offeredSlot && (
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={() => confirmSlot(offeredSlot.id, entry.id)}
+                                        className="rounded-full px-4 text-xs font-bold whitespace-nowrap"
+                                      >
+                                        Record confirmation
+                                      </Button>
+                                    )}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </TableShell>
+                        <Pager page={waitSafe} total={waiting?.entries.length ?? 0} onPage={setWaitPage} label="waiting customers" size={pageSize} />
+                      </>
+                    )}
+                  </section>
+                )}
+
+                {tab === "quotes" && (
+                  <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                    <PageHeader
+                      title="Quotes"
+                      description="Written quotes built from the business price list. Every quote is audit-checked, and none goes to the customer before the owner approves it."
+                    />
+                    {quotes.length === 0 ? (
+                      <EmptyState
+                        title="No quotes yet"
+                        body="When a visitor asks for a written quote in the live chat, Sarah builds it from the price list and it appears here for the owner to approve."
+                        action={
+                          <Link
+                            href="/#live-example"
+                            className="inline-block rounded-full bg-crown-slate px-4 py-2 text-[13px] font-bold text-white transition hover:bg-crown-deep"
+                          >
+                            Open the live chat →
+                          </Link>
+                        }
+                      />
+                    ) : (
+                      <>
+                        <TableShell>
+                          <TableHeader>
+                            <TableRow className="border-b border-line hover:bg-transparent">
+                              <TableHead className={TH}>Quote</TableHead>
+                              <TableHead className={TH}>Customer</TableHead>
+                              <TableHead className={`${TH} hidden md:table-cell`}>Service</TableHead>
+                              <TableHead className={`${TH} text-right`}>Amount</TableHead>
+                              <TableHead className={TH}>Audit</TableHead>
+                              <TableHead className={TH}>Status</TableHead>
+                              <TableHead className={TH} aria-label="Actions" />
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {pageSlice(quotes, quoteSafe, pageSize).map((q) => {
+                              const nextAction: { label: string; status: QuoteStatus } | null =
+                                q.status === "draft"
+                                  ? { label: "Submit for approval", status: "awaiting-owner" }
+                                  : q.status === "awaiting-owner"
+                                    ? { label: "Approve & send", status: "sent" }
+                                    : q.status === "sent"
+                                      ? { label: "Mark accepted", status: "accepted" }
+                                      : null;
+                              return (
+                                <TableRow
+                                  key={q.id}
+                                  onClick={() => setQuoteModalId(q.id)}
+                                  className="cursor-pointer border-b border-line transition last:border-0 hover:bg-crown-base"
+                                >
+                                  <TableCell className={`${TD} font-bold whitespace-nowrap tabular-nums`}>
+                                    <button
+                                      type="button"
+                                      onClick={(ev) => {
+                                        ev.stopPropagation();
+                                        setQuoteModalId(q.id);
+                                      }}
+                                      className="text-crown-slate hover:underline"
+                                    >
+                                      {q.id}
+                                    </button>
+                                  </TableCell>
+                                  <TableCell className={`${TD} font-semibold text-ink whitespace-nowrap`}>
+                                    <button
+                                      type="button"
+                                      onClick={(ev) => {
+                                        ev.stopPropagation();
+                                        setQuoteModalId(q.id);
+                                      }}
+                                      className="text-left text-crown-slate hover:underline"
+                                    >
+                                      {q.name}
+                                    </button>
+                                    <span className="block text-xs font-normal text-muted">
+                                      {q.phone}
+                                      {q.reference ? ` · ${q.reference}` : " · No booking yet"}
+                                    </span>
+                                  </TableCell>
+                                  <TableCell className={`${TD} hidden text-muted md:table-cell`}>{q.service}</TableCell>
+                                  <TableCell className={`${TD_NUM} font-bold text-ink`}>{q.amountLabel}</TableCell>
+                                  <TableCell className={TD}>
+                                    <Badge className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-success shadow-none">
+                                      Passed
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell className={TD}><QuoteStatusPill status={q.status} /></TableCell>
+                                  <TableCell className={TD}>
+                                    {nextAction ? (
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={(ev) => {
+                                          ev.stopPropagation();
+                                          changeQuoteStatus(q.id, nextAction.status);
+                                        }}
+                                        className="rounded-full px-4 text-xs font-bold whitespace-nowrap"
+                                      >
+                                        {nextAction.label}
+                                      </Button>
+                                    ) : (
+                                      <span className="text-xs font-bold whitespace-nowrap text-success">Accepted ✓</span>
+                                    )}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </TableShell>
+                        <Pager page={quoteSafe} total={quotes.length} onPage={setQuotePage} label="quotes" size={pageSize} />
+                        <p className="mt-4 text-[13px] text-muted">
+                          Amounts are from the business price list — the exact figure is confirmed after inspection. Work with no price in the list, like chimney repairs, can never get a quote.
+                        </p>
+                      </>
+                    )}
+                  </section>
+                )}
+
                 {tab === "settings" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
                     <PageHeader
@@ -2124,6 +2729,20 @@ export default function AdminPage() {
                     setTab(t);
                   }}
                   hasFollowUp={followUps.some((f) => f.enquiry.id === modalEnquiry.id)}
+                  hasQuote={quotes.some((q) => q.enquiryId === modalEnquiry.id)}
+                  loopStep={loopStepFor(modalEnquiry)}
+                  onAdvanceLoop={(step) => advanceLoop(modalEnquiry.id, step)}
+                />
+              )}
+              {modalQuote && (
+                <QuoteModal
+                  quote={modalQuote}
+                  onClose={() => setQuoteModalId(null)}
+                  onStatus={changeQuoteStatus}
+                  onOpenTab={(t) => {
+                    setQuoteModalId(null);
+                    setTab(t);
+                  }}
                 />
               )}
             </div>

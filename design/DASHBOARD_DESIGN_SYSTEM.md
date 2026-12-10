@@ -276,3 +276,44 @@ Never copy their numbers, names, or prices — only layout and patterns.
 - [ ] Links everywhere: row names, KPI cards, summary links, modal cross-links, Settings rows
 - [ ] Sidebar is a plain list with small icons
 - [ ] Seeded data intact (names, refs, KPIs)
+- [ ] New features obey the strict workflow: nothing invented, nothing
+  sent without written confirmation, every customer-facing reply
+  audit-checked; feature state is localStorage-persisted and seeded
+  on first load
+
+## 14. The four unique features (iteration 8)
+
+These are the product — the receptionist does what every competitor's
+answering service stops at. Each feature lives inside the strict
+workflow (§12) and inside the dashboard rules above; none of them adds
+a scroll, a paragraph, or a new colour.
+
+- **Waiting List + Gap Filler** — `lib/features.ts` (waiting state,
+  `crown-receptionist-waiting:v1`). Admin tab "Waiting list" in the
+  Work group. Freed-slot cards on top (available / offered / filled
+  with the booking reference), paginated waiting table below
+  (Customer, Service, Priority, Waiting since, Status, action).
+  Offer goes to the next customer in priority order; first to confirm
+  in writing gets it; the calendar write returns the reference.
+  Overview AI summary links to it when a slot is available.
+- **Customer Memory** — `customerRecordFor(name, phone)` in
+  `lib/features.ts`, built from the seeded enquiries' real data only
+  — never invented history. The live chat greets a returning visitor
+  with their history after the phone stage; the detail modal shows the
+  record; the customer portal shows the visits line when visits > 1.
+- **The Job Loop** — states Booked → Van on the way → Job done →
+  Review asked (`jobLoopStepFor`, `advanceJobLoop`,
+  `crown-receptionist-job-loop:v1`). Shown as a LoopPill column in
+  Bookings and Activities, as an advance-able section in the detail
+  modal (advance buttons only ever move forward; "Job done" reveals
+  the review ask itself — never invented review content), and as
+  extra timeline steps in the customer portal.
+- **Quote Builder** — `"quote"` stage in `lib/chat.ts`, built from the
+  real price list (`buildQuote`, `crown-receptionist-quotes:v1`).
+  A quote is never sent without the owner's approval (held for
+  approval, audit-checked like the held reply). Admin tab "Quotes"
+  in the Work group: paginated table with status pills and the
+  draft → Submit for approval → awaiting-owner → Approve & send →
+  sent → Mark accepted → accepted chain; row opens `QuoteModal`
+  (items, total, exact wording, audit note, "View conversation →").
+  A service with no price in the list can never get a quote.
