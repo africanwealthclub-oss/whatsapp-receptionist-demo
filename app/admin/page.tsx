@@ -50,6 +50,7 @@ import {
   Activity,
   CalendarCheck,
   CalendarDays,
+  CheckCircle2,
   ChevronDown,
   Clock,
   FileText,
@@ -57,8 +58,10 @@ import {
   LogOut,
   Menu,
   MessagesSquare,
+  Percent,
   ShieldCheck,
   SlidersHorizontal,
+  TriangleAlert,
   Users,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
@@ -134,11 +137,11 @@ const STATUS_LABEL: Record<EnquiryStatus, string> = {
 };
 
 // Colour is reserved for state and meaning only (AdminLTE / Vercel pattern):
-// amber = needs action, crown-slate = in progress, green = booked.
+// brick red = needs action / held, crown-slate = in progress / booked / passed.
 const STATUS_STYLE: Record<EnquiryStatus, string> = {
-  new: "bg-crown-amber/15 text-amber-700",
+  new: "bg-brick/15 text-brick",
   contacted: "bg-crown-slate/10 text-crown-slate",
-  inspection: "bg-success/15 text-success",
+  inspection: "bg-crown-slate/10 text-crown-slate",
 };
 
 // Sidebar groups (Zendenta pattern): nav grouped by what it is for, not
@@ -210,9 +213,11 @@ function EmptyState({
   );
 }
 
-function StatusPill({ status }: { status: EnquiryStatus }) {
+// On the dark Today rail card the pill is white-on-slate instead of a
+// tinted pill — a brick/slate tint would be unreadable on dark slate.
+function StatusPill({ status, dark }: { status: EnquiryStatus; dark?: boolean }) {
   return (
-    <Badge className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shadow-none ${STATUS_STYLE[status]}`}>
+    <Badge className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shadow-none ${dark ? "bg-white/15 text-white" : STATUS_STYLE[status]}`}>
       {STATUS_LABEL[status]}
     </Badge>
   );
@@ -223,7 +228,7 @@ function AuditPill({ enquiry }: { enquiry: Enquiry }) {
   return (
     <Badge
       className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shadow-none ${
-        audit.status === "held" ? "bg-brick/15 text-brick" : "bg-success/15 text-success"
+        audit.status === "held" ? "bg-brick/15 text-brick" : "bg-crown-slate/10 text-crown-slate"
       }`}
     >
       {audit.status === "held" ? "Held for review" : "Passed"}
@@ -236,9 +241,9 @@ function AuditPill({ enquiry }: { enquiry: Enquiry }) {
 function LoopPill({ step }: { step: JobLoopStep }) {
   const style: Record<JobLoopStep, string> = {
     booked: "bg-crown-slate/10 text-crown-slate",
-    van: "bg-crown-amber/15 text-amber-700",
-    done: "bg-success/15 text-success",
-    review: "bg-success/15 text-success",
+    van: "bg-brick/15 text-brick",
+    done: "bg-crown-slate/10 text-crown-slate",
+    review: "bg-crown-slate/10 text-crown-slate",
   };
   return (
     <Badge className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shadow-none ${style[step]}`}>
@@ -252,9 +257,9 @@ function LoopPill({ step }: { step: JobLoopStep }) {
 function QuoteStatusPill({ status }: { status: QuoteStatus }) {
   const style: Record<QuoteStatus, string> = {
     draft: "bg-line text-muted",
-    "awaiting-owner": "bg-crown-amber/15 text-amber-700",
+    "awaiting-owner": "bg-brick/15 text-brick",
     sent: "bg-crown-slate/10 text-crown-slate",
-    accepted: "bg-success/15 text-success",
+    accepted: "bg-crown-slate/10 text-crown-slate",
   };
   return (
     <Badge className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shadow-none ${style[status]}`}>
@@ -268,7 +273,7 @@ function QuoteStatusPill({ status }: { status: QuoteStatus }) {
 // underneath it for the owner to drill into.
 function AiSummaryBlock({ enquiry }: { enquiry: Enquiry }) {
   return (
-    <div className="rounded-lg border-l-4 border-crown-amber bg-crown-base px-4 py-3">
+    <div className="rounded-lg border-l-4 border-brick bg-crown-base px-4 py-3">
       <p className="text-[9px] font-bold tracking-wide text-crown-slate uppercase">AI summary</p>
       <p className="mt-1 text-xs leading-relaxed text-ink">{conversationSummary(enquiry)}</p>
       <p className="mt-2 text-xs leading-relaxed text-ink">
@@ -298,8 +303,11 @@ function BrandMark({ dark }: { dark?: boolean }) {
 }
 
 function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // Demo details pre-filled (iteration 10, user request): opening /admin
+  // directly shows the demo sign-in already filled in — the visitor only
+  // taps "Sign in". The values are the documented demo credentials.
+  const [email, setEmail] = useState(OWNER_EMAIL);
+  const [password, setPassword] = useState(OWNER_PASSWORD);
   const [error, setError] = useState("");
 
   const submit = (e: React.FormEvent) => {
@@ -317,6 +325,7 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
       <p className="font-crown text-base font-bold text-crown-slate">Owner inbox — sign in</p>
       <p className="mt-2 text-xs leading-relaxed text-muted">
         Sign in to see the enquiries the receptionist has qualified for Crown Roofing Co.
+        The demo details are already filled in — just tap Sign in.
       </p>
       <form onSubmit={submit}>
         <label htmlFor="owner-email" className="mt-4 block text-xs font-bold tracking-wide text-muted uppercase">Email</label>
@@ -339,7 +348,7 @@ function OwnerSignIn({ onEnter }: { onEnter: () => void }) {
           autoComplete="current-password"
           className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-crown-slate md:text-xs"
         />
-        {error && <p className="mt-3 text-xs font-semibold text-red-700">{error}</p>}
+        {error && <p className="mt-3 text-xs font-semibold text-brick">{error}</p>}
         <Button
           type="submit"
           className="mt-4 h-auto w-full rounded-full py-3 text-xs font-bold"
@@ -467,7 +476,7 @@ function TimelineSection({ enquiry }: { enquiry: Enquiry }) {
       <ul className="mt-2 space-y-2.5">
         {events.map((ev) => (
           <li key={ev.label} className="flex items-start gap-2.5 text-xs">
-            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-crown-amber" />
+            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brick" />
             <span>
               <span className="font-bold text-ink">{ev.label}</span>
               <span className="block text-muted">{ev.detail}</span>
@@ -549,7 +558,7 @@ function EnquiryModal({
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xs font-bold tracking-wide text-muted uppercase">Customer record</p>
                 {record.visits > 1 && (
-                  <span className="rounded-full bg-crown-amber/25 px-2 py-0.5 text-[11px] font-extrabold text-crown-slate">
+                  <span className="rounded-full bg-brick/15 px-2 py-0.5 text-[11px] font-extrabold text-brick">
                     Returning customer
                   </span>
                 )}
@@ -579,9 +588,9 @@ function EnquiryModal({
                       <span
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                           i < loopIndex
-                            ? "bg-success text-white"
+                            ? "bg-crown-slate text-white"
                             : i === loopIndex
-                              ? "bg-crown-amber text-crown-deep"
+                              ? "bg-brick text-white"
                               : "bg-line text-muted"
                         }`}
                       >
@@ -749,7 +758,7 @@ function QuoteModal({
             <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Status</dt><dd className="mt-0.5 font-semibold text-ink">{QUOTE_STATUS_LABEL[quote.status]}</dd></div>
           </dl>
           {quote.status === "awaiting-owner" && (
-            <p className="rounded-lg bg-crown-amber/15 px-4 py-3 text-xs leading-relaxed text-ink">
+            <p className="rounded-lg bg-brick/15 px-4 py-3 text-xs leading-relaxed text-ink">
               Waiting on James — this quote has not been sent to the customer yet. Approve it below and Sarah sends it.
             </p>
           )}
@@ -912,24 +921,73 @@ const TD_NUM = "px-3 py-2.5 align-top text-right tabular-nums whitespace-nowrap"
 
 // --- Iteration 4 (user-sent SaaS references) helpers ---
 
-// KPI card (Tremor Card + Metric + Text): icon + big stat + tiny label
-// only — no sublines, no sparklines (user rule, iteration 7). The card
-// itself is the drill-down — a div with button semantics, keyboard-operable.
+// Mini spark bars (hope / Niond pattern, iteration 10): a tiny visual
+// trace of the numbers behind a stat — per-day totals for the week, or
+// one bar per enquiry in created order. The values are the real data
+// only; a zero value draws no bar. Decorative: the numbers already live
+// in the card, and the iteration-7 "no sparklines" rule is superseded
+// here by the iteration-10 brief (sparklines are visuals, not text).
+function SparkBars({ values, color }: { values: number[]; color: string }) {
+  const max = Math.max(1, ...values);
+  return (
+    <div aria-hidden="true" data-spark="true" className="mt-1.5 flex h-3 items-end gap-[3px]">
+      {values.map((v, i) => (
+        <span
+          key={i}
+          className="min-w-0 flex-1 rounded-t-sm"
+          style={{ height: `${(v / max) * 100}%`, minHeight: v > 0 ? 3 : 0, backgroundColor: color }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// KPI card (Tremor Card + Metric + Text): icon + big stat + tiny label,
+// plus a mini spark bar row (iteration 10) and a "View all →" drill-down
+// when onOpen is given. Without onOpen the card is static (Audit tab) —
+// same look, no dead click target. `pair` is the ShopWave paired number:
+// a second, smaller figure beside the big value (e.g. "3" + "of 4") —
+// same line, zero extra height, both figures from the same seeded data.
 function KpiCard({
   tint,
   label,
   value,
+  pair,
   icon,
+  spark,
+  sparkColor,
   onOpen,
   openLabel,
 }: {
   tint: string;
   label: string;
   value: string;
+  pair?: string;
   icon: React.ReactNode;
-  onOpen: () => void;
-  openLabel: string;
+  spark?: number[];
+  sparkColor?: string;
+  onOpen?: () => void;
+  openLabel?: string;
 }) {
+  const body = (
+    <>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-baseline gap-1">
+          <Metric className="font-crown text-lg font-bold whitespace-nowrap text-crown-slate tabular-nums">{value}</Metric>
+          {pair && <span className="hidden shrink-0 text-[11px] font-bold whitespace-nowrap text-muted tabular-nums sm:inline">{pair}</span>}
+        </div>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/70 text-crown-slate sm:h-8 sm:w-8">
+          {icon}
+        </span>
+      </div>
+      {spark && sparkColor && <SparkBars values={spark} color={sparkColor} />}
+      <Text className="mt-1 text-[9px] font-bold tracking-wide text-crown-slate/70 uppercase sm:text-[11px]">{label}</Text>
+      {onOpen && openLabel && <Text className="mt-1 hidden text-xs font-bold text-crown-slate sm:block">{openLabel} →</Text>}
+    </>
+  );
+  if (!onOpen) {
+    return <TremorCard className={`rounded-xl ${tint} p-2.5 text-left`}>{body}</TremorCard>;
+  }
   return (
     <TremorCard
       onClick={onOpen}
@@ -943,14 +1001,7 @@ function KpiCard({
       tabIndex={0}
       className={`cursor-pointer rounded-xl ${tint} p-2.5 text-left transition hover:-translate-y-0.5 hover:shadow-sm`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">{value}</Metric>
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/70 text-crown-slate sm:h-8 sm:w-8">
-          {icon}
-        </span>
-      </div>
-      <Text className="mt-1 text-[9px] font-bold tracking-wide text-crown-slate/70 uppercase sm:text-[11px]">{label}</Text>
-      <Text className="mt-1 text-xs font-bold text-crown-slate">{openLabel} →</Text>
+      {body}
     </TremorCard>
   );
 }
@@ -1035,7 +1086,7 @@ function CalendarPanel({ enquiries }: { enquiries: Enquiry[] }) {
                 className={`h-1.5 w-1.5 rounded-full sm:mt-0.5 ${
                   inspectionDays.some((d) => d.getDate() === day)
                     ? sameDay(new Date(year, month, day), now)
-                      ? "bg-crown-amber"
+                      ? "bg-white"
                       : "bg-crown-slate"
                     : "bg-transparent"
                 }`}
@@ -1077,6 +1128,9 @@ export default function AdminPage() {
   const [savedNote, setSavedNote] = useState("");
   const [modalId, setModalId] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
+  // Iteration 10 — one Today-rail row expanded at a time (Zendenta
+  // expandable rows, in the diary rail). The name still opens the modal.
+  const [todayExpandedId, setTodayExpandedId] = useState<string | null>(null);
   // Sidebar groups are collapsible dropdowns (user rule, iteration 7):
   // one group open at a time, so the sidebar never overflows. The group
   // holding the current tab is always opened for you.
@@ -1086,6 +1140,10 @@ export default function AdminPage() {
     if (group) setOpenGroup(group.label);
   }, [tab]);
   const [query, setQuery] = useState("");
+  // Taskly status filter (iteration 10): the Conversations table filters
+  // by enquiry status as well as by the search box. Counts come from the
+  // search-filtered list, so the pills never promise rows that are not there.
+  const [statusFilter, setStatusFilter] = useState<"all" | EnquiryStatus>("all");
   const [convPage, setConvPage] = useState(1);
   const [bookPage, setBookPage] = useState(1);
   const [auditPage, setAuditPage] = useState(1);
@@ -1217,8 +1275,46 @@ export default function AdminPage() {
   const held = list.filter((e) => getAudit(e.id).status === "held");
   const passed = list.filter((e) => getAudit(e.id).status !== "held");
   const followUps = followUpQueue(list);
+  // Iteration 10 — spark series for the KPI cards and the Audit stat
+  // cards: the real numbers behind each stat, in created order (oldest
+  // first). Weekly series come from the 7-day chart data; per-enquiry
+  // series are one bar per enquiry, so the bars always agree with the
+  // card's own number. Nothing invented.
+  const byCreated = [...list].sort(
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+  );
+  const auditAvgFor = (e: Enquiry) => {
+    const a = getAudit(e.id);
+    return Math.round(((a.resolution + a.accuracy + a.tone + a.handover) / 4) * 10) / 10;
+  };
+  const weeklyConvSpark = weekly.map((d) => d.conversations);
+  const weeklyBookSpark = weekly.map((d) => d.bookings);
+  const replySpark = byCreated.map((e) => FIRST_REPLY_SECONDS[e.id] ?? 15);
+  // Paired numbers (ShopWave pattern): the fastest first reply this week,
+  // from the same per-enquiry seconds as the reply spark.
+  const fastestReply = replySpark.length > 0 ? Math.min(...replySpark) : 0;
+  const auditSpark = byCreated.map(auditAvgFor);
+  const passedSpark = byCreated.map((e) => (getAudit(e.id).status === "passed" ? 1 : 0));
+  const heldSpark = byCreated.map((e) => (getAudit(e.id).status === "held" ? 1 : 0));
+  // Running pass rate after each enquiry (oldest first): 0%, 50%, 67%,
+  // 75% for the seeded week — a real cumulative series, not a flat number.
+  const passRateSpark = byCreated.map((_, i) => {
+    const seen = byCreated.slice(0, i + 1);
+    const passedCount = seen.filter((e) => getAudit(e.id).status === "passed").length;
+    return Math.round((passedCount / seen.length) * 100);
+  });
   const filtered = query.trim() ? list.filter((e) => matchesQuery(e, query)) : list;
-  const convSafe = Math.min(convPage, pageCountFor(filtered.length, pageSize));
+  // Conversations only: the search-filtered list narrowed by the status
+  // pills. Bookings and Activities keep sharing `filtered` unchanged.
+  const convFiltered = statusFilter === "all" ? filtered : filtered.filter((e) => e.status === statusFilter);
+  // Enquiries by area (ShopWave tile grid, adapted): the areas in this
+  // week's enquiries, with counts. Clicking a tile searches that area.
+  const areaCounts = list.reduce<Record<string, number>>((acc, e) => {
+    acc[e.area] = (acc[e.area] ?? 0) + 1;
+    return acc;
+  }, {});
+  const areaTiles = Object.entries(areaCounts).sort((a, b) => b[1] - a[1]);
+  const convSafe = Math.min(convPage, pageCountFor(convFiltered.length, pageSize));
   const bookSafe = Math.min(bookPage, pageCountFor(filtered.length, pageSize));
   const auditSafe = Math.min(auditPage, pageCountFor(list.length, pageSize));
   const followSafe = Math.min(followPage, pageCountFor(followUps.length, pageSize));
@@ -1235,6 +1331,12 @@ export default function AdminPage() {
     waiting?.entries
       .filter((e) => e.status === "waiting")
       .sort((a, b) => a.priority - b.priority)[0] ?? null;
+  // The rail's Freed-slot card mirrors the Waiting tab's offered state:
+  // who the currently offered slot is waiting on, if anyone.
+  const railOfferedEntry =
+    offeredSlots.length > 0 && offeredSlots[0].offeredTo
+      ? waiting?.entries.find((e) => e.id === offeredSlots[0].offeredTo) ?? null
+      : null;
 
   // Greeting header (hope / Finexy pattern): time-of-day greeting and the
   // real date, en-GB.
@@ -1266,6 +1368,20 @@ export default function AdminPage() {
     if (!da || !db) return 0;
     return da.getTime() - db.getTime();
   });
+
+  // Iteration 10 — the diary rail: today's jobs, and the next job after
+  // today, from the booked inspections in date order. Nothing invented —
+  // a day with no booking shows the next job instead.
+  const todayJobs = bookedSorted.filter((e) => {
+    const d = inspectionDate(e);
+    return d !== null && sameDay(d, now);
+  });
+  const upNextJob =
+    bookedSorted.find((e) => {
+      const d = inspectionDate(e);
+      return d !== null && !sameDay(d, now);
+    }) ?? null;
+  const todayLabel = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
   const exportConversations = () => {
     downloadCsv(
@@ -1421,12 +1537,12 @@ export default function AdminPage() {
                                     tab === t.id ? "bg-white/15 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
                                   }`}
                                 >
-                                  <span className={`shrink-0 ${tab === t.id ? "text-crown-amber" : "text-white/50"}`}>
+                                  <span className={`shrink-0 ${tab === t.id ? "text-white" : "text-white/50"}`}>
                                     {NAV_ICONS[t.id]}
                                   </span>
                                   {t.label}
                                   {t.id === "followups" && followUps.length > 0 && (
-                                    <span className="ml-2 rounded-full bg-crown-amber px-2 py-0.5 text-[11px] font-extrabold text-crown-deep">
+                                    <span className="ml-2 rounded-full bg-brick px-2 py-0.5 text-[11px] font-extrabold text-white">
                                       {followUps.length}
                                     </span>
                                   )}
@@ -1443,7 +1559,7 @@ export default function AdminPage() {
                       text under a divider, not a card — the sidebar stays
                       a clean list. No prices, no upgrade. */}
                   <div className="border-t border-white/10 px-1 pt-3">
-                    <p className="text-[9px] font-bold tracking-wider text-crown-amber uppercase">How Sarah is doing</p>
+                    <p className="text-[9px] font-bold tracking-wider text-white uppercase">How Sarah is doing</p>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-white/85">
                       Sarah answered {totalConversations} enquir{totalConversations === 1 ? "y" : "ies"} this week
                       {held.length > 0
@@ -1454,14 +1570,14 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => setTab("audit")}
-                        className="mt-2 text-xs font-bold text-crown-amber underline hover:text-white"
+                        className="mt-2 text-xs font-bold text-white underline hover:text-white/80"
                       >
                         Review the held reply →
                       </button>
                     )}
                   </div>
                   <div className="mt-4 flex items-center gap-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-crown-amber text-xs font-extrabold text-crown-deep">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs font-extrabold text-white">
                       J
                     </span>
                     <div>
@@ -1510,7 +1626,7 @@ export default function AdminPage() {
                       </p>
                     </div>
                     <div className="hidden items-center gap-2 sm:flex">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-crown-amber text-xs font-extrabold text-crown-deep">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-crown-slate text-xs font-extrabold text-white">
                         J
                       </span>
                       <span className="leading-tight">
@@ -1532,7 +1648,7 @@ export default function AdminPage() {
                       >
                         {t.label}
                         {t.id === "followups" && followUps.length > 0 && (
-                          <span className="ml-1.5 rounded-full bg-crown-amber px-1.5 py-0.5 text-[9px] font-extrabold text-crown-deep">
+                          <span className="ml-1.5 rounded-full bg-brick px-1.5 py-0.5 text-[9px] font-extrabold text-white">
                             {followUps.length}
                           </span>
                         )}
@@ -1542,182 +1658,347 @@ export default function AdminPage() {
                 </div>
                 {tab === "overview" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    {/* Pastel KPI cards (Niond), each with mini bars (hope).
-                        Bookings made stays the north star — first, crown-slate tint. */}
-                    <div className="mt-2.5 grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
-                      <KpiCard
-                        tint="bg-tint-slate"
-                        label="Bookings made"
-                        value={`${totalBookings}`}
-                        icon={<CalendarCheck size={16} />}
-                        onOpen={() => setTab("bookings")}
-                        openLabel="View all"
-                      />
-                      <KpiCard
-                        tint="bg-tint-amber"
-                        label="Conversations answered"
-                        value={`${totalConversations}`}
-                        icon={<MessagesSquare size={16} />}
-                        onOpen={() => setTab("conversations")}
-                        openLabel="View all"
-                      />
-                      <KpiCard
-                        tint="bg-tint-brick"
-                        label="Avg first reply"
-                        value={avgReply > 0 ? `${avgReply} sec` : "—"}
-                        icon={<Clock size={16} />}
-                        onOpen={() => setTab("conversations")}
-                        openLabel="View all"
-                      />
-                      <KpiCard
-                        tint="bg-tint-green"
-                        label="Average audit score"
-                        value={avgAudit > 0 ? `${avgAudit} / 5` : "—"}
-                        icon={<ShieldCheck size={16} />}
-                        onOpen={() => setTab("audit")}
-                        openLabel="View all"
-                      />
-                    </div>
-
-                    {/* AI summary — one short line only (user rule,
-                        iteration 7): the suggested next action, no
-                        paragraph. The numbers already live in the KPIs. */}
-                    <div className="mt-2.5 shrink-0 rounded-xl border-l-4 border-crown-amber bg-white px-4 py-1.5 sm:py-2">
-                      <p className="text-[9px] font-bold tracking-wide text-crown-slate uppercase">AI summary — last 7 days</p>
-                      <p className="mt-1 line-clamp-1 text-xs leading-relaxed text-ink">
-                        <span className="font-bold text-crown-slate">Next: </span>
-                        {summaryNextAction}
-                      </p>
-                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
-                        <button
-                          type="button"
-                          onClick={() => setTab("conversations")}
-                          className="text-xs font-bold text-crown-slate underline"
-                        >
-                          View all conversations →
-                        </button>
-                        {held.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setTab("audit")}
-                            className="text-xs font-bold text-brick underline"
-                          >
-                            Review the held reply →
-                          </button>
-                        )}
-                        {followUps.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setTab("followups")}
-                            className="text-xs font-bold text-crown-slate underline"
-                          >
-                            See follow-ups ({followUps.length}) →
-                          </button>
-                        )}
-                        {availableSlots.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setTab("waiting")}
-                            className="text-xs font-bold text-crown-slate underline"
-                          >
-                            {availableSlots.length} freed slot{availableSlots.length === 1 ? "" : "s"} to offer →
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Summary tables (user rule, iteration 7): a few compact
-                        tables — numbers and status pills, no paragraphs.
-                        Hidden on phones, where the detail lives on the tabs. */}
-                    <div className="mt-2.5 hidden shrink-0 gap-3 lg:grid lg:grid-cols-2">
-                      <div className="rounded-2xl border border-line bg-white shadow-sm p-2.5">
-                        <div className="flex items-center justify-between gap-3">
-                          <h2 className="text-xs font-bold text-ink">Latest conversations</h2>
-                          <button
-                            type="button"
-                            onClick={() => setTab("conversations")}
-                            className="text-xs font-bold text-crown-slate underline"
-                          >
-                            View all →
-                          </button>
+                    {/* Iteration 10 — diary-first Overview. The left column
+                        holds the numbers (pastel KPI cards with spark bars,
+                        AI summary, compact tables, chart); the right rail IS
+                        the diary — Today, the freed slot, and follow-ups due.
+                        The rail is the signature: summary only, never detail,
+                        and it hides below lg like the tables do. */}
+                    <div className="mt-2.5 grid min-h-0 w-full min-w-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_260px] xl:grid-cols-[minmax(0,1fr)_280px]">
+                      {/* Left column */}
+                      <div className="flex min-h-0 min-w-0 flex-col gap-2.5">
+                        {/* Pastel KPI cards (Niond), each with mini spark
+                            bars (hope). Bookings made stays the north star
+                            — first, crown-slate tint. */}
+                        <div className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4">
+                          <KpiCard
+                            tint="bg-tint-slate"
+                            label="Bookings made"
+                            value={`${totalBookings}`}
+                            pair={`of ${totalConversations}`}
+                            icon={<CalendarCheck size={16} />}
+                            spark={weeklyBookSpark}
+                            sparkColor="#22262B"
+                            onOpen={() => setTab("bookings")}
+                            openLabel="View all"
+                          />
+                          <KpiCard
+                            tint="bg-tint-brick"
+                            label="Conversations answered"
+                            value={`${totalConversations}`}
+                            pair={`· ${held.length} held`}
+                            icon={<MessagesSquare size={16} />}
+                            spark={weeklyConvSpark}
+                            sparkColor="#B3402A"
+                            onOpen={() => setTab("conversations")}
+                            openLabel="View all"
+                          />
+                          <KpiCard
+                            tint="bg-tint-slate-soft"
+                            label="Avg first reply"
+                            value={avgReply > 0 ? `${avgReply} sec` : "—"}
+                            pair={fastestReply > 0 ? `· fastest ${fastestReply}s` : undefined}
+                            icon={<Clock size={16} />}
+                            spark={replySpark}
+                            sparkColor="rgba(34,38,43,0.55)"
+                            onOpen={() => setTab("conversations")}
+                            openLabel="View all"
+                          />
+                          <KpiCard
+                            tint="bg-tint-brick-soft"
+                            label="Average audit score"
+                            value={avgAudit > 0 ? `${avgAudit} / 5` : "—"}
+                            pair={`· ${passed.length} passed`}
+                            icon={<ShieldCheck size={16} />}
+                            spark={auditSpark}
+                            sparkColor="rgba(179,64,42,0.55)"
+                            onOpen={() => setTab("audit")}
+                            openLabel="View all"
+                          />
                         </div>
-                        <table className="mt-1 w-full text-xs">
-                          <tbody>
-                            {[...list].reverse().slice(0, 3).map((e, i) => (
-                              <tr key={e.id} className={i === 2 ? "hidden xl:table-row" : ""}>
-                                <td className="py-1 pr-2">
+
+                        {/* AI summary — one short line only (user rule,
+                            iteration 7): the suggested next action, no
+                            paragraph. The numbers already live in the KPIs. */}
+                        <div className="shrink-0 rounded-xl border-l-4 border-brick bg-white px-4 py-1.5 sm:py-2">
+                          <p className="text-[9px] font-bold tracking-wide text-crown-slate uppercase">AI summary — last 7 days</p>
+                          <p className="mt-1 line-clamp-1 text-xs leading-relaxed text-ink">
+                            <span className="font-bold text-crown-slate">Next: </span>
+                            {summaryNextAction}
+                          </p>
+                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                            <button
+                              type="button"
+                              onClick={() => setTab("conversations")}
+                              className="text-xs font-bold text-crown-slate underline"
+                            >
+                              View conversations →
+                            </button>
+                            {held.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setTab("audit")}
+                                className="text-xs font-bold text-brick underline"
+                              >
+                                Review the held reply →
+                              </button>
+                            )}
+                            {followUps.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setTab("followups")}
+                                className="text-xs font-bold text-crown-slate underline"
+                              >
+                                See follow-ups ({followUps.length}) →
+                              </button>
+                            )}
+                            {availableSlots.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setTab("waiting")}
+                                className="text-xs font-bold text-crown-slate underline"
+                              >
+                                {availableSlots.length} freed slot{availableSlots.length === 1 ? "" : "s"} to offer →
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Summary tables (user rule, iteration 7): a few
+                            compact tables — numbers and status pills, no
+                            paragraphs. Desktop-wide only now (xl): at lg the
+                            rail already carries the diary, and the tables
+                            would push the column past one screen height. */}
+                        <div className="hidden shrink-0 gap-3 xl:grid xl:grid-cols-2">
+                          <div className="rounded-2xl border border-line bg-white shadow-sm p-2.5">
+                            <div className="flex items-center justify-between gap-3">
+                              <h2 className="text-xs font-bold text-ink">Latest conversations</h2>
+                              <button
+                                type="button"
+                                onClick={() => setTab("conversations")}
+                                className="text-xs font-bold text-crown-slate underline"
+                              >
+                                View all →
+                              </button>
+                            </div>
+                            <table className="mt-1 w-full text-xs">
+                              <tbody>
+                                {[...list].reverse().slice(0, 3).map((e, i) => (
+                                  <tr key={e.id} className={i === 2 ? "hidden xl:table-row" : ""}>
+                                    <td className="py-1 pr-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => openConversation(e.id)}
+                                        className="font-bold whitespace-nowrap text-crown-slate hover:underline"
+                                      >
+                                        {e.name}
+                                      </button>
+                                    </td>
+                                    <td className="py-1 pr-2 whitespace-nowrap text-muted">{e.service}</td>
+                                    <td className="py-1 text-right"><StatusPill status={e.status} /></td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                          <div className="rounded-2xl border border-line bg-white shadow-sm p-2.5">
+                            <div className="flex items-center justify-between gap-3">
+                              <h2 className="text-xs font-bold text-ink">Next inspections</h2>
+                              <button
+                                type="button"
+                                onClick={() => setTab("bookings")}
+                                className="text-xs font-bold text-crown-slate underline"
+                              >
+                                View all →
+                              </button>
+                            </div>
+                            <table className="mt-1 w-full text-xs">
+                              <tbody>
+                                {bookedSorted.slice(0, 3).map((e, i) => (
+                                  <tr key={e.id} className={i === 2 ? "hidden xl:table-row" : ""}>
+                                    <td className="py-1 pr-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => openConversation(e.id)}
+                                        className="font-bold whitespace-nowrap text-crown-slate hover:underline"
+                                      >
+                                        {e.name}
+                                      </button>
+                                    </td>
+                                    <td className="py-1 pr-2 whitespace-nowrap text-muted">{e.day} · {e.time}</td>
+                                    <td className="py-1 text-right font-bold whitespace-nowrap text-crown-slate tabular-nums">{e.reference}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+
+                        {/* The one chart on Overview (summary only). Detail lives
+                            on the Activities page — "View all" links out. */}
+                        <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-line bg-white shadow-sm p-2.5 sm:p-3">
+                          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+                            <h2 className="text-xs font-bold text-ink">Activity — last 7 days</h2>
+                            <div className="flex flex-wrap items-center gap-3">
+                              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                                <span className="inline-block h-2.5 w-2.5 rounded-sm bg-crown-slate" /><span className="hidden sm:inline">Conversations answered</span><span className="sm:hidden">Conversations</span>
+                              </span>
+                              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+                                <span className="inline-block h-2.5 w-2.5 rounded-sm bg-brick" /><span className="hidden sm:inline">Bookings made</span><span className="sm:hidden">Bookings</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setTab("activities")}
+                                className="text-xs font-bold text-crown-slate underline"
+                              >
+                                View all →
+                              </button>
+                            </div>
+                          </div>
+                          <div className="mx-auto mt-2 flex min-h-0 w-full min-w-0 max-w-3xl flex-1">
+                            <WeeklyChart days={weekly} className="h-full min-h-[72px] w-full" />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right rail — the diary (Niond / hope right-rail
+                          pattern). Three summary cards, nothing more: what
+                          is happening today, the freed slot, and what is
+                          still waiting to be chased. */}
+                      <aside className="hidden min-h-0 flex-col gap-2.5 lg:flex" aria-label="Today">
+                        {/* Today — the diary hero: a dark slate card, the
+                            one surface on the dashboard that is dark, so the
+                            diary reads as the day's anchor. Today's jobs
+                            first, then the next job after today. Rows expand
+                            (Zendenta) to one clipped detail line; the name
+                            still opens the full modal. */}
+                        <div className="shrink-0 rounded-2xl bg-crown-slate p-2 text-white shadow-sm">
+                          <div className="flex items-center justify-between gap-2">
+                            <h2 className="font-crown text-xs font-bold tracking-wide uppercase">Today</h2>
+                            <span className="text-[11px] font-semibold text-white/70">{todayLabel}</span>
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-white/70">
+                            {todayJobs.length === 0 && "No inspections today"}
+                          </p>
+                          <ul className="mt-2 space-y-2">
+                            {todayJobs.map((e) => (
+                              <li key={e.id} className="rounded-xl bg-white/10">
+                                <div className="flex items-center gap-2 px-2.5 py-1">
+                                  <span className="shrink-0 text-xs font-extrabold whitespace-nowrap text-[#f3b7a5] tabular-nums">{e.time}</span>
+                                  <button type="button" onClick={() => openConversation(e.id)} className="min-w-0 flex-1 text-left">
+                                    <span className="block truncate text-xs font-bold text-white hover:underline">{e.name}</span>
+                                    <span className="block truncate text-[11px] text-white/70">{e.service}</span>
+                                  </button>
+                                  <StatusPill status={e.status} dark />
                                   <button
                                     type="button"
-                                    onClick={() => openConversation(e.id)}
-                                    className="font-bold text-crown-slate hover:underline"
+                                    onClick={() => setTodayExpandedId(todayExpandedId === e.id ? null : e.id)}
+                                    aria-expanded={todayExpandedId === e.id}
+                                    aria-label={`${todayExpandedId === e.id ? "Hide" : "Show"} details for ${e.name}`}
+                                    className="shrink-0 rounded-full p-1 text-white/70 hover:bg-white/10 hover:text-white"
                                   >
-                                    {e.name}
+                                    <ChevronDown size={12} aria-hidden="true" className={`transition-transform ${todayExpandedId === e.id ? "rotate-180" : ""}`} />
                                   </button>
-                                </td>
-                                <td className="py-1 pr-2 whitespace-nowrap text-muted">{e.service}</td>
-                                <td className="py-1 text-right"><StatusPill status={e.status} /></td>
-                              </tr>
+                                </div>
+                                {todayExpandedId === e.id && (
+                                  <div className="border-t border-white/10 px-2.5 py-1">
+                                    <p className="truncate text-[11px] text-white/80">
+                                      {e.area} · Ref {e.reference} · {LOOP_LABEL[loopStepFor(e)]}
+                                    </p>
+                                  </div>
+                                )}
+                              </li>
                             ))}
-                          </tbody>
-                        </table>
-                      </div>
-                      <div className="rounded-2xl border border-line bg-white shadow-sm p-2.5">
-                        <div className="flex items-center justify-between gap-3">
-                          <h2 className="text-xs font-bold text-ink">Next inspections</h2>
-                          <button
-                            type="button"
-                            onClick={() => setTab("bookings")}
-                            className="text-xs font-bold text-crown-slate underline"
-                          >
-                            View all →
-                          </button>
+                            {upNextJob && (
+                              <li className="rounded-xl border border-white/15 px-2.5 py-1">
+                                <p className="text-[9px] font-bold tracking-wider text-[#f3b7a5] uppercase">Up next</p>
+                                <button type="button" onClick={() => openConversation(upNextJob.id)} className="mt-0.5 block w-full truncate text-left text-xs text-white hover:underline">
+                                  <span className="font-bold">{upNextJob.name}</span> — {upNextJob.service} · {upNextJob.day} {upNextJob.time}
+                                </button>
+                              </li>
+                            )}
+                          </ul>
                         </div>
-                        <table className="mt-1 w-full text-xs">
-                          <tbody>
-                            {bookedSorted.slice(0, 3).map((e, i) => (
-                              <tr key={e.id} className={i === 2 ? "hidden xl:table-row" : ""}>
-                                <td className="py-1 pr-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => openConversation(e.id)}
-                                    className="font-bold text-crown-slate hover:underline"
-                                  >
-                                    {e.name}
-                                  </button>
-                                </td>
-                                <td className="py-1 pr-2 whitespace-nowrap text-muted">{e.day} · {e.time}</td>
-                                <td className="py-1 text-right font-bold whitespace-nowrap text-crown-slate tabular-nums">{e.reference}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
 
-                    {/* The one chart on Overview (summary only). Detail lives
-                        on the Activities page — "View all" links out. */}
-                    <div className="mt-2.5 flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-white shadow-sm p-2.5 sm:p-3">
-                      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
-                        <h2 className="text-xs font-bold text-ink">Activity — last 7 days</h2>
-                        <div className="flex flex-wrap items-center gap-3">
-                          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
-                            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-crown-slate" /> Conversations answered
-                          </span>
-                          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-muted">
-                            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-crown-amber" /> Bookings made
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setTab("activities")}
-                            className="text-xs font-bold text-crown-slate underline"
-                          >
-                            View all →
+                        {/* Freed slot — Gap Filler at a glance. */}
+                        <div className="shrink-0 rounded-2xl border border-line bg-white shadow-sm p-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <h2 className="text-xs font-bold text-ink">Freed slot</h2>
+                            {availableSlots.length > 0 ? (
+                              <span className="rounded-full bg-brick/15 px-2 py-0.5 text-[11px] font-bold text-brick">Available</span>
+                            ) : offeredSlots.length > 0 ? (
+                              <span className="rounded-full bg-brick/15 px-2 py-0.5 text-[11px] font-bold text-brick">Offered</span>
+                            ) : (
+                              <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-bold text-muted">None free</span>
+                            )}
+                          </div>
+                          {availableSlots.length > 0 ? (
+                            <>
+                              <p className="mt-1.5 text-xs font-bold text-crown-slate">{availableSlots[0].day} at {availableSlots[0].time}</p>
+                              {topWaiting && (
+                                <p className="mt-0.5 line-clamp-1 text-xs text-muted">
+                                  Next in line: <span className="font-bold text-ink">{topWaiting.name}</span> — {topWaiting.service}
+                                </p>
+                              )}
+                              {topWaiting && (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={() => offerSlot(availableSlots[0].id, topWaiting.id)}
+                                  className="mt-2 rounded-full px-4 text-xs font-bold whitespace-nowrap"
+                                >
+                                  Offer to {topWaiting.name.split(" ")[0]} →
+                                </Button>
+                              )}
+                            </>
+                          ) : offeredSlots.length > 0 && railOfferedEntry ? (
+                            <>
+                              <p className="mt-1.5 text-xs font-bold text-crown-slate">
+                                Offered to {railOfferedEntry.name} — waiting for their confirmation
+                              </p>
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => confirmSlot(offeredSlots[0].id, railOfferedEntry.id)}
+                                className="mt-2 rounded-full px-4 text-xs font-bold whitespace-nowrap"
+                              >
+                                Record confirmation
+                              </Button>
+                            </>
+                          ) : (
+                            <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                              No freed slots right now — {(waiting?.entries.filter((w) => w.status === "waiting").length ?? 0)} waiting.
+                            </p>
+                          )}
+                          <button type="button" onClick={() => setTab("waiting")} className="mt-2 block text-xs font-bold text-crown-slate underline">
+                            See waiting list →
                           </button>
                         </div>
-                      </div>
-                      <div className="mx-auto mt-2 flex min-h-0 w-full max-w-3xl flex-1">
-                        <WeeklyChart days={weekly} className="h-full min-h-[100px] w-full" />
-                      </div>
+
+                        {/* Follow-ups due — CloseCRM progress, adapted: the
+                            share of this week's enquiries already chased. */}
+                        <div className="shrink-0 rounded-2xl border border-line bg-white shadow-sm p-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <h2 className="text-xs font-bold text-ink">Follow-ups due</h2>
+                            <span className="text-xs font-bold text-crown-slate tabular-nums">{followUps.length} of {totalConversations}</span>
+                          </div>
+                          <div className="mt-2">
+                            <UsageBar label="Chased" done={totalConversations - followUps.length} total={totalConversations} barColor="#B3402A" />
+                          </div>
+                          {followUps.length > 0 && (
+                            <ul className="mt-2 space-y-1">
+                              {followUps.slice(0, 2).map((f) => (
+                                <li key={f.enquiry.id}>
+                                  <button type="button" onClick={() => openConversation(f.enquiry.id)} className="block w-full truncate text-left text-xs text-crown-slate hover:underline">
+                                    <span className="font-bold">{f.enquiry.name}</span>
+                                    <span className="text-muted"> — due {f.due}</span>
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </aside>
                     </div>
                   </section>
                 )}
@@ -1755,13 +2036,48 @@ export default function AdminPage() {
                         Export CSV
                       </Button>
                     </div>
-                    {enquiries === null || filtered.length === 0 ? (
+                    {/* Status filter pills (Taskly pattern): All / New /
+                        Contacted / Inspection booked, with counts from the
+                        search-filtered list. Choosing one resets the page. */}
+                    <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
+                      {([
+                        ["all", "All"],
+                        ["new", "New"],
+                        ["contacted", "Contacted"],
+                        ["inspection", "Inspection booked"],
+                      ] as const).map(([value, label]) => {
+                        const count = value === "all" ? filtered.length : filtered.filter((e) => e.status === value).length;
+                        const active = statusFilter === value;
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => { setStatusFilter(value); setConvPage(1); }}
+                            aria-pressed={active}
+                            className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+                              active ? "bg-crown-slate text-white" : "bg-white text-muted hover:text-ink"
+                            }`}
+                          >
+                            {label} · {count}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {enquiries === null || convFiltered.length === 0 ? (
                       <EmptyState
-                        title={query.trim() ? `No conversations match “${query.trim()}”` : "No enquiries yet"}
+                        title={
+                          query.trim()
+                            ? `No conversations match “${query.trim()}”`
+                            : statusFilter !== "all"
+                              ? `No ${STATUS_LABEL[statusFilter].toLowerCase()} conversations`
+                              : "No enquiries yet"
+                        }
                         body={
                           query.trim()
                             ? "Try a different name, reference, service or area — or clear the search to see every conversation."
-                            : "When the receptionist answers an enquiry, it will appear here with its summary, audit scores and next action. Book an inspection in the live chat on the home page, or load them with the Load enquiries button above."
+                            : statusFilter !== "all"
+                              ? "Try a different status — or clear the filter to see every conversation."
+                              : "When the receptionist answers an enquiry, it will appear here with its summary, audit scores and next action. Book an inspection in the live chat on the home page, or load them with the Load enquiries button above."
                         }
                         action={
                           query.trim() ? (
@@ -1771,6 +2087,14 @@ export default function AdminPage() {
                               className="rounded-full px-4 py-2 text-xs font-bold"
                             >
                               Clear search
+                            </Button>
+                          ) : statusFilter !== "all" ? (
+                            <Button
+                              type="button"
+                              onClick={() => { setStatusFilter("all"); setConvPage(1); }}
+                              className="rounded-full px-4 py-2 text-xs font-bold"
+                            >
+                              Clear filter
                             </Button>
                           ) : (
                             <Link
@@ -1797,7 +2121,7 @@ export default function AdminPage() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {pageSlice(filtered, convSafe, pageSize).map((e) => {
+                          {pageSlice(convFiltered, convSafe, pageSize).map((e) => {
                             const audit = getAudit(e.id);
                             const avg = Math.round(((audit.resolution + audit.accuracy + audit.tone + audit.handover) / 4) * 10) / 10;
                             return (
@@ -1854,7 +2178,7 @@ export default function AdminPage() {
                           })}
                         </TableBody>
                       </TableShell>
-                      <Pager page={convSafe} total={filtered.length} onPage={setConvPage} label="conversations" size={pageSize} />
+                      <Pager page={convSafe} total={convFiltered.length} onPage={setConvPage} label="conversations" size={pageSize} />
                       </>
                     )}
                   </section>
@@ -1883,6 +2207,31 @@ export default function AdminPage() {
                         Export CSV
                       </Button>
                     </div>
+                    {/* Enquiries by area (ShopWave "Sales by Country" tile
+                        grid, adapted): one tile per area in this week's
+                        enquiries. Clicking a tile searches that area —
+                        clicking it again clears the search. */}
+                    {areaTiles.length > 0 && (
+                      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Filter by area">
+                        {areaTiles.map(([area, count]) => {
+                          const active = query.trim().toLowerCase() === area.toLowerCase();
+                          return (
+                            <button
+                              key={area}
+                              type="button"
+                              onClick={() => setQuery(active ? "" : area)}
+                              aria-pressed={active}
+                              className={`rounded-xl border border-line px-3 py-2 text-left shadow-sm transition ${
+                                active ? "bg-crown-slate text-white" : "bg-white hover:bg-crown-base"
+                              }`}
+                            >
+                              <span className={`block text-base font-bold tabular-nums ${active ? "text-white" : "text-crown-slate"}`}>{count}</span>
+                              <span className={`block truncate text-[11px] font-bold ${active ? "text-white/80" : "text-muted"}`}>{area}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                     {filtered.length === 0 ? (
                       <EmptyState
                         title={query.trim() ? `No bookings match “${query.trim()}”` : "No bookings yet"}
@@ -2040,8 +2389,8 @@ export default function AdminPage() {
                       <p className="mt-0.5 text-xs text-muted">Shares of the {totalConversations} enquiries this week.</p>
                       <div className="mt-3 grid grid-cols-3 gap-3">
                         <UsageBar label="Answered" done={totalConversations} total={totalConversations} barColor="#22262B" />
-                        <UsageBar label="Booked" done={totalBookings} total={totalConversations} barColor="#E9A426" />
-                        <UsageBar label="Passed audit" done={passed.length} total={totalConversations} barColor="#1E7A4C" />
+                        <UsageBar label="Booked" done={totalBookings} total={totalConversations} barColor="#B3402A" />
+                        <UsageBar label="Passed audit" done={passed.length} total={totalConversations} barColor="#22262B" />
                       </div>
                     </div>
                     {enquiries === null || filtered.length === 0 ? (
@@ -2122,7 +2471,7 @@ export default function AdminPage() {
                                 <button
                                   type="button"
                                   onClick={() => openConversation(e.id)}
-                                  className="flex w-full items-center justify-between gap-3 rounded-lg bg-crown-base px-3.5 py-1.5 text-left transition hover:bg-tint-amber"
+                                  className="flex w-full items-center justify-between gap-3 rounded-lg bg-crown-base px-3.5 py-1.5 text-left transition hover:bg-tint-brick"
                                 >
                                   <span>
                                     <span className="block text-xs font-bold text-ink">{e.name}</span>
@@ -2149,25 +2498,47 @@ export default function AdminPage() {
 
 {tab === "audit" && (
                   <section className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                    {/* Stat cards — same KPI-card look as Overview
+                        (iteration 10): pastel tint, icon, spark bars from
+                        the real per-enquiry numbers. Static here: this IS
+                        the Audit tab, so there is nowhere to drill to. */}
                     <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                      <TremorCard className="rounded-xl bg-tint-slate p-2.5 sm:p-3">
-                        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">{avgAudit > 0 ? `${avgAudit} / 5` : "—"}</Metric>
-                        <Text className="mt-1 text-xs font-bold tracking-wide text-crown-slate/70 uppercase">Average score</Text>
-                      </TremorCard>
-                      <TremorCard className="rounded-xl bg-tint-green p-2.5 sm:p-3">
-                        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">{passed.length}</Metric>
-                        <Text className="mt-1 text-xs font-bold tracking-wide text-crown-slate/70 uppercase">Replies passed</Text>
-                      </TremorCard>
-                      <TremorCard className="rounded-xl bg-tint-brick p-2.5 sm:p-3">
-                        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">{held.length}</Metric>
-                        <Text className="mt-1 text-xs font-bold tracking-wide text-crown-slate/70 uppercase">Held for review</Text>
-                      </TremorCard>
-                      <TremorCard className="rounded-xl bg-tint-amber p-2.5 sm:p-3">
-                        <Metric className="font-crown text-lg font-bold text-crown-slate tabular-nums">
-                          {list.length > 0 ? `${Math.round((passed.length / list.length) * 100)}%` : "—"}
-                        </Metric>
-                        <Text className="mt-1 text-xs font-bold tracking-wide text-crown-slate/70 uppercase">Pass rate</Text>
-                      </TremorCard>
+                      <KpiCard
+                        tint="bg-tint-slate"
+                        label="Average score"
+                        value={avgAudit > 0 ? `${avgAudit} / 5` : "—"}
+                        pair={`· ${passed.length} passed`}
+                        icon={<ShieldCheck size={16} />}
+                        spark={auditSpark}
+                        sparkColor="#22262B"
+                      />
+                      <KpiCard
+                        tint="bg-tint-brick-soft"
+                        label="Replies passed"
+                        value={`${passed.length}`}
+                        pair={`of ${totalConversations}`}
+                        icon={<CheckCircle2 size={16} />}
+                        spark={passedSpark}
+                        sparkColor="rgba(179,64,42,0.55)"
+                      />
+                      <KpiCard
+                        tint="bg-tint-brick"
+                        label="Held for review"
+                        value={`${held.length}`}
+                        pair={`· ${list.length > 0 ? Math.round((held.length / list.length) * 100) : 0}%`}
+                        icon={<TriangleAlert size={16} />}
+                        spark={heldSpark}
+                        sparkColor="#B3402A"
+                      />
+                      <KpiCard
+                        tint="bg-tint-slate-soft"
+                        label="Pass rate"
+                        value={list.length > 0 ? `${Math.round((passed.length / list.length) * 100)}%` : "—"}
+                        pair={`· ${passed.length} of ${list.length}`}
+                        icon={<Percent size={16} />}
+                        spark={passRateSpark}
+                        sparkColor="rgba(34,38,43,0.55)"
+                      />
                     </div>
                     {list.length === 0 ? (
                       <EmptyState
@@ -2274,7 +2645,7 @@ export default function AdminPage() {
                       </div>
                       <ProgressBar
                         value={totalConversations > 0 ? Math.round((followUps.length / totalConversations) * 100) : 0}
-                        color={"#E9A426" as unknown as Color}
+                        color={"#B3402A" as unknown as Color}
                         className="mt-2 h-2.5"
                       />
                       <p className="mt-2 text-xs text-muted">
@@ -2283,6 +2654,41 @@ export default function AdminPage() {
                           : "Each quiet quote gets one polite follow-up. Nothing is chased twice."}
                       </p>
                     </div>
+                    {/* Alerts (MeetCraft pattern, adapted): the two things
+                        that need a human now — a held reply and a freed
+                        slot. Wide screens only; the same actions live on
+                        the Audit and Waiting tabs. */}
+                    {(held.length > 0 || availableSlots.length > 0) && (
+                      <div className="mt-2.5 hidden rounded-2xl border border-line bg-white p-2.5 shadow-sm lg:block">
+                        <h2 className="text-xs font-bold text-ink">Alerts</h2>
+                        <ul className="mt-1.5 space-y-1.5">
+                          {held.length > 0 && (
+                            <li className="flex items-center gap-2.5">
+                              <span className="h-2 w-2 shrink-0 rounded-full bg-brick" />
+                              <p className="min-w-0 flex-1 truncate text-xs">
+                                <span className="font-bold text-ink">Held reply — {held[0].name}</span>
+                                <span className="text-muted"> · draft held, never sent</span>
+                              </p>
+                              <button type="button" onClick={() => setTab("audit")} className="shrink-0 text-xs font-bold text-crown-slate underline">
+                                Review →
+                              </button>
+                            </li>
+                          )}
+                          {availableSlots.length > 0 && topWaiting && (
+                            <li className="flex items-center gap-2.5">
+                              <span className="h-2 w-2 shrink-0 rounded-full bg-brick" />
+                              <p className="min-w-0 flex-1 truncate text-xs">
+                                <span className="font-bold text-ink">Freed slot — {availableSlots[0].day} at {availableSlots[0].time}</span>
+                                <span className="text-muted"> · {topWaiting.name} is next in line</span>
+                              </p>
+                              <button type="button" onClick={() => setTab("waiting")} className="shrink-0 text-xs font-bold text-crown-slate underline">
+                                Offer →
+                              </button>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    )}
                     {followUps.length === 0 ? (
                       <EmptyState
                         title="Follow-up queue is clear"
@@ -2418,7 +2824,7 @@ export default function AdminPage() {
                                   Record confirmation
                                 </Button>
                               ) : slot.status === "filled" ? (
-                                <span className="rounded-full bg-success/15 px-3 py-1 text-xs font-bold whitespace-nowrap text-success">
+                                <span className="rounded-full bg-crown-slate/10 px-3 py-1 text-xs font-bold whitespace-nowrap text-crown-slate">
                                   Filled · {slot.filledReference}
                                 </span>
                               ) : (
@@ -2470,12 +2876,12 @@ export default function AdminPage() {
                                       </Badge>
                                     )}
                                     {entry.status === "offered" && (
-                                      <Badge className="rounded-full bg-crown-amber/15 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-amber-700 shadow-none">
+                                      <Badge className="rounded-full bg-brick/15 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-brick shadow-none">
                                         Offered
                                       </Badge>
                                     )}
                                     {entry.status === "booked" && (
-                                      <Badge className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-success shadow-none">
+                                      <Badge className="rounded-full bg-crown-slate/10 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-crown-slate shadow-none">
                                         Booked · {entry.bookedReference}
                                       </Badge>
                                     )}
@@ -2589,7 +2995,7 @@ export default function AdminPage() {
                                   <TableCell className={`${TD} hidden text-muted md:table-cell`}>{q.service}</TableCell>
                                   <TableCell className={`${TD_NUM} font-bold text-ink`}>{q.amountLabel}</TableCell>
                                   <TableCell className={TD}>
-                                    <Badge className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-success shadow-none">
+                                    <Badge className="rounded-full bg-crown-slate/10 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-crown-slate shadow-none">
                                       Passed
                                     </Badge>
                                   </TableCell>
@@ -2608,7 +3014,7 @@ export default function AdminPage() {
                                         {nextAction.label}
                                       </Button>
                                     ) : (
-                                      <span className="text-xs font-bold whitespace-nowrap text-success">Accepted ✓</span>
+                                      <span className="text-xs font-bold whitespace-nowrap text-crown-slate">Accepted ✓</span>
                                     )}
                                   </TableCell>
                                 </TableRow>
@@ -2630,12 +3036,12 @@ export default function AdminPage() {
                     {/* Live chat status (CloseCRM plan card, adapted —
                         no prices, no plan tiers): is Sarah answering, and
                         how is she doing this week. */}
-                    <div className="mt-2.5 grid shrink-0 grid-cols-2 gap-3">
+                    <div className="mt-2 grid shrink-0 grid-cols-2 gap-3">
                       <div className="rounded-2xl border border-line bg-white shadow-sm p-2 sm:p-2.5">
                       <div className="flex items-center justify-between gap-3">
                         <h2 className="text-xs font-bold text-ink"><span className="sm:hidden">Status</span><span className="hidden sm:inline">Live chat status</span></h2>
-                        <span className="inline-flex items-center gap-2 rounded-full bg-success/15 px-3 py-1 text-xs font-bold text-success">
-                          <span className="h-2 w-2 rounded-full bg-success" /> Online<span className="hidden sm:inline"> — answering now</span>
+                        <span className="inline-flex items-center gap-2 rounded-full bg-crown-slate/10 px-3 py-1 text-xs font-bold text-crown-slate">
+                          <span className="h-2 w-2 rounded-full bg-crown-slate" /> Online<span className="hidden sm:inline"> — answering now</span>
                         </span>
                       </div>
                       <div className="mt-2 space-y-1 text-xs">
@@ -2656,7 +3062,7 @@ export default function AdminPage() {
                       </dl>
                     </div>
                     </div>
-                    <form onSubmit={saveSettings} className="mt-2.5 max-w-xl shrink-0 rounded-2xl border border-line bg-white shadow-sm p-2 sm:p-2.5">
+                    <form onSubmit={saveSettings} className="mt-2 max-w-xl shrink-0 rounded-2xl border border-line bg-white shadow-sm p-2 sm:p-2.5">
                       <label htmlFor="set-business" className="block text-xs font-bold tracking-wide text-muted uppercase">Business name</label>
                       <Input
                         id="set-business"
@@ -2665,7 +3071,7 @@ export default function AdminPage() {
                         onChange={(e) => setSettings({ ...settings, businessName: e.target.value })}
                         className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-xs text-ink focus:border-crown-slate md:text-xs"
                       />
-                      <label htmlFor="set-areas" className="mt-1.5 block text-xs font-bold tracking-wide text-muted uppercase">Areas covered</label>
+                      <label htmlFor="set-areas" className="mt-1 block text-xs font-bold tracking-wide text-muted uppercase">Areas covered</label>
                       <Input
                         id="set-areas"
                         type="text"
@@ -2674,7 +3080,7 @@ export default function AdminPage() {
                         className="mt-1 h-auto w-full rounded-lg border-line bg-crown-base px-3 py-2 text-xs text-ink focus:border-crown-slate md:text-xs"
                       />
                       <p className="mt-0.5 text-xs text-muted">Separate areas with commas.</p>
-                      <label htmlFor="set-style" className="mt-1.5 block text-xs font-bold tracking-wide text-muted uppercase">Reply style</label>
+                      <label htmlFor="set-style" className="mt-1 block text-xs font-bold tracking-wide text-muted uppercase">Reply style</label>
                       <select
                         id="set-style"
                         value={settings.replyStyle}
@@ -2692,11 +3098,11 @@ export default function AdminPage() {
                       </p>
                       <Button
                         type="submit"
-                        className="mt-1.5 rounded-full px-4 py-2 text-xs font-bold"
+                        className="mt-1 rounded-full px-4 py-2 text-xs font-bold"
                       >
                         Save settings
                       </Button>
-                      {savedNote && <p className="mt-3 text-xs font-semibold text-success">{savedNote}</p>}
+                      {savedNote && <p className="mt-2 text-xs font-semibold text-crown-slate">{savedNote}</p>}
                     </form>
                   </section>
                 )}

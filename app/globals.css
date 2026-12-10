@@ -10,16 +10,16 @@
   --color-navy-deep: #0e2233;
   --color-cyan: #29b6e8;
   --color-amber: #f59e0b;
-  --color-base: #f7fafc;
-  --color-canvas: #edf0f3;
+  --color-base: #f7f8f9;
+  --color-canvas: #eceeef;
   /* Pastel KPI tints (Niond pattern): one soft tint per card */
   --color-tint-navy: #e8eff7;
   --color-tint-cyan: #e3f5fd;
   --color-tint-amber: #fdf3df;
   --color-tint-green: #e6f4ec;
-  --color-ink: #14232e;
-  --color-muted: #5b6b78;
-  --color-line: #e2e8f0;
+  --color-ink: #1e2124;
+  --color-muted: #5f6367;
+  --color-line: #e4e6e7;
   --color-success: #1e7a4c;
   /* Crown Roofing Co — example brand only, never product chrome */
   --color-crown-slate: #22262b;
@@ -36,6 +36,8 @@
   --color-crown-deep: #17191c;
   --color-tint-slate: #e9ebed;
   --color-tint-brick: #f9e9e3;
+  --color-tint-slate-soft: #eef0f1;
+  --color-tint-brick-soft: #fbeeea;
 
   /* shadcn/ui theme vars (Crown values — shadcn components are used
      only in /admin). Names that would collide with existing tokens
@@ -56,7 +58,7 @@
   --color-destructive: #b3402a;
   --color-destructive-foreground: #ffffff;
   --color-input: #e2e8f0;
-  --color-ring: #e9a426;
+  --color-ring: #b3402a;
   --color-muted-foreground: #6b7280;
   --radius-lg: 0.5rem;
   --radius-md: calc(0.5rem - 2px);
@@ -64,11 +66,11 @@
 
   /* Tremor theme tokens (Tailwind v4 CSS-first equivalent of Tremor's
      v3 tailwind.config). Brand scale is mapped to the Crown palette:
-     DEFAULT slate, subtle amber — so Tremor's default brand colour is
+     DEFAULT slate, subtle brick red — so Tremor's default brand colour is
      the client brand, not Tremor blue. */
   --color-tremor-brand-faint: #f7f4ef;
   --color-tremor-brand-muted: #d9dee2;
-  --color-tremor-brand-subtle: #e9a426;
+  --color-tremor-brand-subtle: #b3402a;
   --color-tremor-brand: #22262b;
   --color-tremor-brand-emphasis: #17191c;
   --color-tremor-brand-inverted: #ffffff;
@@ -86,7 +88,7 @@
   --color-dark-tremor-brand-faint: #17191c;
   --color-dark-tremor-brand-muted: #22262b;
   --color-dark-tremor-brand-subtle: #3a3f45;
-  --color-dark-tremor-brand: #e9a426;
+  --color-dark-tremor-brand: #b3402a;
   --color-dark-tremor-brand-emphasis: #f7f4ef;
   --color-dark-tremor-brand-inverted: #17191c;
   --color-dark-tremor-background-muted: #17191c;

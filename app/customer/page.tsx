@@ -2,6 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+  CalendarCheck,
+  CheckCircle2,
+  FileText,
+  Mail,
+  MessagesSquare,
+  Phone,
+  User,
+  Wrench,
+} from "lucide-react";
 import { findEnquiryByNameAndPhone, loadEnquiries, type Enquiry } from "../../lib/store";
 import { CONTACT, findService } from "../../lib/services";
 import { transcriptFor } from "../../lib/transcript";
@@ -51,11 +61,46 @@ function nextStepText(e: Enquiry): string {
   return "James will call you shortly to confirm your inspection time. If you need to change anything, call the team on the number below.";
 }
 
+function statusLabel(status: Enquiry["status"]): string {
+  if (status === "inspection") return "Inspection booked";
+  if (status === "contacted") return "Contacted";
+  return "New";
+}
+
+// Mini-dashboard KPI card (iteration 10): the owner Overview's KPI
+// pattern, smaller — icon + value + tiny label, no drill-down.
+function CustKpi({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="min-w-0 rounded-xl border border-line bg-white p-2.5 shadow-sm">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate text-sm font-bold text-crown-slate tabular-nums">{value}</span>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-crown-base text-crown-slate">
+          {icon}
+        </span>
+      </div>
+      <p className="mt-1 truncate text-[9px] font-bold tracking-wide text-muted uppercase">{label}</p>
+    </div>
+  );
+}
+
+type CustSection = "booking" | "messages" | "timeline";
+
+const SECTIONS: { id: CustSection; label: string }[] = [
+  { id: "booking", label: "My booking" },
+  { id: "messages", label: "Messages" },
+  { id: "timeline", label: "Timeline" },
+];
+
 export default function CustomerPage() {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  // Demo details pre-filled (iteration 10, user request): opening
+  // /customer directly shows Hannah Whitfield's demo sign-in already
+  // filled in — the visitor only taps "View my enquiry". The values are
+  // the documented demo credentials in SIGNIN.md.
+  const [name, setName] = useState("Hannah Whitfield");
+  const [phone, setPhone] = useState("07700 900123");
   const [error, setError] = useState("");
   const [enquiry, setEnquiry] = useState<Enquiry | null | undefined>(undefined);
+  const [section, setSection] = useState<CustSection>("booking");
 
   useEffect(() => {
     document.title = "Crown Roofing Co.";
@@ -84,6 +129,7 @@ export default function CustomerPage() {
   // Job Loop + Customer Memory (iteration 8): the loop step for this
   // booking, and the customer's own record (visits, last service).
   const loopStep = enquiry ? jobLoopStepFor(enquiry) : "booked";
+  const loopIndex = LOOP_STEPS.findIndex((s) => s.key === loopStep);
   const record = enquiry ? customerRecordFor(enquiry.name, enquiry.phone) : null;
   const timeline = enquiry
     ? [
@@ -97,25 +143,77 @@ export default function CustomerPage() {
       ]
     : [];
 
+  // Greeting header, same pattern as the owner dashboard: time-of-day
+  // greeting + date, first name only.
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const dateLine = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const firstName = enquiry ? enquiry.name.split(" ")[0] : "";
+
   return (
-    <main className="min-h-screen bg-crown-base">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brick font-crown text-base font-bold text-white">
-            C
-          </span>
-          <span className="font-crown text-base font-bold text-crown-slate">Crown Roofing Co.</span>
-        </Link>
-        <Link href="/" className="text-xs font-semibold text-ink hover:text-crown-slate">← Back to the site</Link>
+    <main className="flex h-dvh flex-col overflow-hidden bg-crown-base">
+      {/* Shared header pattern (iteration 10): "C" monogram + Crown
+          Roofing Co., greeting + date, slim section nav. No "Receptionist"
+          text, no SVG logo, two colours only (slate + brick red). */}
+      <header className="shrink-0 border-b border-line bg-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-3 pt-2 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brick font-crown text-base font-bold text-white">
+              C
+            </span>
+            <span className="font-crown text-base font-bold text-crown-slate">Crown Roofing Co.</span>
+          </Link>
+          <div className="flex items-center gap-3">
+            <Link href="/" className="hidden text-xs font-semibold text-ink hover:text-crown-slate sm:block">← Back to the site</Link>
+            {enquiry && (
+              <button
+                type="button"
+                onClick={() => setEnquiry(undefined)}
+                className="rounded-full border border-crown-slate px-3 py-1.5 text-xs font-bold text-crown-slate transition hover:bg-crown-slate hover:text-white"
+              >
+                Sign out
+              </button>
+            )}
+          </div>
+        </div>
+        {enquiry && (
+          <div className="mx-auto max-w-5xl px-3 pb-2 sm:px-6">
+            <h1 className="mt-1 truncate font-crown text-base font-bold text-crown-slate">
+              {greeting}, {firstName} <span className="font-body text-xs font-normal text-muted">· {dateLine}</span>
+            </h1>
+            <nav aria-label="Sections" className="scrollbar-none mt-1.5 flex gap-1 overflow-x-auto">
+              {SECTIONS.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSection(s.id)}
+                  aria-current={section === s.id ? "page" : undefined}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
+                    section === s.id ? "bg-crown-slate text-white" : "text-muted hover:bg-crown-base hover:text-ink"
+                  }`}
+                >
+                  {s.label}
+                  {s.id === "messages" && transcript.length > 0 && (
+                    <span className="ml-1.5 rounded-full bg-brick px-1.5 py-0.5 text-[9px] font-extrabold text-white">
+                      {transcript.length}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </nav>
+          </div>
+        )}
       </header>
 
       {enquiry === undefined ? (
-        <div className="px-4 pt-6 pb-6 sm:pt-10 sm:pb-16">
-          <div className="mx-auto max-w-md rounded-3xl border border-line bg-white p-6 shadow-xl sm:p-8">
+        <div className="flex min-h-0 flex-1 items-start justify-center overflow-hidden px-4 pt-6 pb-6 sm:pt-10">
+          <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-xl sm:p-8">
             <p className="font-crown text-xl font-bold text-crown-slate">My enquiry — sign in</p>
             <p className="mt-2 text-xs leading-relaxed text-muted">
               Enter the name and mobile number you used when booking, to see your
-              inspection and what happens next.
+              inspection and what happens next. The demo details are already
+              filled in — just tap View my enquiry.
             </p>
             <form onSubmit={submit}>
               <label htmlFor="cust-name" className="mt-6 block text-xs font-bold tracking-wide text-muted uppercase">Your name</label>
@@ -138,7 +236,7 @@ export default function CustomerPage() {
                 autoComplete="tel"
                 className="mt-1 w-full rounded-lg border border-line bg-crown-base px-3 py-2.5 text-xs text-ink outline-none placeholder:text-muted focus:border-crown-slate"
               />
-              {error && <p className="mt-3 text-xs font-semibold text-red-700">{error}</p>}
+              {error && <p className="mt-3 text-xs font-semibold text-brick">{error}</p>}
               <button
                 type="submit"
                 className="mt-6 w-full rounded-full bg-crown-slate px-5 py-3 text-xs font-bold text-white transition hover:bg-crown-deep"
@@ -155,117 +253,108 @@ export default function CustomerPage() {
             </button>
           </div>
         </div>
-      ) : (
-        <div className="mx-auto max-w-2xl px-4 pt-6 pb-6 sm:px-6 sm:pb-16">
-          <h1 className="font-crown text-xl font-bold text-crown-slate">My enquiry</h1>
-          {enquiry === null ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-line bg-white p-8 text-center">
-              <p className="font-bold text-ink">No enquiry yet</p>
-              <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted">
-                Book an inspection in the live chat and it will show up here.
-              </p>
-              <div className="mt-5 flex flex-wrap justify-center gap-3">
-                <Link
-                  href="/#live-example"
-                  className="rounded-full bg-crown-slate px-5 py-2.5 text-xs font-bold text-white transition hover:bg-crown-deep"
-                >
-                  Open the live chat →
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setEnquiry(undefined)}
-                  className="rounded-full border border-crown-slate px-5 py-2.5 text-xs font-bold text-crown-slate transition hover:bg-crown-slate hover:text-white"
-                >
-                  Try different details
-                </button>
-              </div>
+      ) : enquiry === null ? (
+        <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 pb-6 sm:px-6">
+          <div className="w-full rounded-2xl border border-dashed border-line bg-white p-8 text-center">
+            <p className="font-bold text-ink">No enquiry yet</p>
+            <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted">
+              Book an inspection in the live chat and it will show up here.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/#live-example"
+                className="rounded-full bg-crown-slate px-5 py-2.5 text-xs font-bold text-white transition hover:bg-crown-deep"
+              >
+                Open the live chat →
+              </Link>
+              <button
+                type="button"
+                onClick={() => setEnquiry(undefined)}
+                className="rounded-full border border-crown-slate px-5 py-2.5 text-xs font-bold text-crown-slate transition hover:bg-crown-slate hover:text-white"
+              >
+                Try different details
+              </button>
             </div>
-          ) : (
-            <>
-              {/* Booking details */}
-              <div className="mt-6 rounded-2xl border border-line bg-white p-6 shadow-sm">
-                <p className="text-xs font-bold tracking-wide text-muted uppercase">Inspection confirmation</p>
-                <p className="font-crown mt-2 text-xl font-bold text-crown-slate">{enquiry.service} — {enquiry.roofType} roof, {enquiry.area}</p>
-                <p className="mt-1 text-xs text-muted">
-                  {enquiry.day} at {enquiry.time} · {enquiry.area} · Reference {enquiry.reference}
-                </p>
-                <p className="mt-3 text-xs text-ink">
-                  Booked by <span className="font-bold">{enquiry.name}</span> · {enquiry.phone}
-                </p>
-                {record && record.visits > 1 && (
-                  <p className="mt-2 rounded-xl bg-crown-amber/15 px-4 py-2 text-xs font-semibold text-crown-slate">
-                    Welcome back — you&apos;ve had {record.visits} visits with us.
-                  </p>
-                )}
-                <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4 text-xs sm:grid-cols-3">
-                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Need</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.issue}</dd></div>
-                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Urgency</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.urgency}</dd></div>
-                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Roof type</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.roofType}</dd></div>
-                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Area</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.area}</dd></div>
-                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Service</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.service}</dd></div>
-                  <div><dt className="text-xs font-bold tracking-wide text-muted uppercase">Reference</dt><dd className="mt-0.5 font-semibold text-ink">{enquiry.reference}</dd></div>
-                </dl>
-                <p className="mt-4 rounded-xl bg-crown-base px-4 py-3 text-xs leading-relaxed text-muted">
-                  James from Crown Roofing Co will confirm the inspection time. If the
-                  weather turns, the team will call to rearrange.
-                </p>
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-3 py-2.5 sm:px-6 sm:py-4">
+          {section === "booking" && (
+            <section className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
+              {/* Summary cards — booking reference, next inspection,
+                  service, status. Seeded Hannah Whitfield data only. */}
+              <div className="grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <CustKpi icon={<FileText size={14} />} label="Booking reference" value={enquiry.reference} />
+                <CustKpi
+                  icon={<CalendarCheck size={14} />}
+                  label="Next inspection"
+                  value={enquiry.day === "To confirm" || enquiry.time === "To confirm" ? "To confirm" : `${enquiry.day} ${enquiry.time}`}
+                />
+                <CustKpi icon={<Wrench size={14} />} label="Service" value={enquiry.service} />
+                <CustKpi icon={<CheckCircle2 size={14} />} label="Status" value={statusLabel(enquiry.status)} />
               </div>
-
-              {/* Timeline — enquiry steps plus the Job Loop steps */}
-              <h2 className="mt-8 text-base font-bold text-crown-slate">Where things stand</h2>
-              <ol className="mt-4 space-y-4">
-                {timeline.map((step) => {
-                  const done = step.done;
-                  return (
-                    <li key={step.key} className="flex items-start gap-3">
-                      <span
-                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                          done ? "bg-success text-white" : "bg-line text-muted"
-                        }`}
-                      >
-                        {done ? "✓" : "·"}
-                      </span>
-                      <div>
-                        <p className={`text-xs font-bold ${done ? "text-ink" : "text-muted"}`}>{step.label}</p>
-                        <p className="text-xs text-muted">{step.text}</p>
+              {/* Customer record (iteration 8): only when this customer
+                  has more than one visit — Hannah's first visit hides it. */}
+              {record && record.visits > 1 && (
+                <p className="shrink-0 rounded-xl bg-brick/15 px-4 py-2 text-xs font-semibold text-crown-slate">
+                  Welcome back — you&apos;ve had {record.visits} visits with us.
+                </p>
+              )}
+              {/* Job Loop progress tracker — Booked → Van on the way →
+                  Job done → Review asked, current step marked. */}
+              <div className="shrink-0 rounded-2xl border border-line bg-white p-3 shadow-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-xs font-bold text-ink">Where your job stands</h2>
+                  <span className="text-xs font-bold text-brick">{LOOP_STEPS[loopIndex].label}</span>
+                </div>
+                <div className="relative mt-2.5">
+                  <div aria-hidden="true" className="absolute top-3 right-8 left-8 h-px bg-line" />
+                  <div className="relative flex items-start">
+                    {LOOP_STEPS.map((step, i) => (
+                      <div key={step.key} className="flex min-w-0 flex-1 flex-col items-center text-center">
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                            i < loopIndex
+                              ? "bg-crown-slate text-white"
+                              : i === loopIndex
+                                ? "bg-brick text-white"
+                                : "bg-line text-muted"
+                          }`}
+                        >
+                          {i < loopIndex ? "✓" : i + 1}
+                        </span>
+                        <span className={`mt-1 text-[10px] leading-tight font-bold ${i <= loopIndex ? "text-ink" : "text-muted"}`}>
+                          {step.label}
+                        </span>
                       </div>
-                    </li>
-                  );
-                })}
-              </ol>
-
-              {/* What happens next */}
-              <div className="mt-8 rounded-2xl border border-line bg-white p-6 shadow-sm">
-                <h2 className="text-base font-bold text-crown-slate">What happens next</h2>
-                <p className="mt-2 text-xs leading-relaxed text-muted">{nextStepText(enquiry)}</p>
-                <ol className="mt-4 list-decimal space-y-2 pl-5 text-xs leading-relaxed text-muted">
-                  <li>James confirms the inspection time and calls you if anything changes.</li>
-                  <li>The team visits, looks at the roof, and talks you through what they find.</li>
-                  <li>You get the exact price for the work — confirmed by James, never guessed.</li>
-                </ol>
+                    ))}
+                  </div>
+                </div>
+                <p className="mt-2 line-clamp-1 text-xs text-muted">{LOOP_STEPS[loopIndex].text}</p>
               </div>
-
-              {/* Service details */}
-              <div className="mt-8 rounded-2xl border border-line bg-white p-6 shadow-sm">
-                <h2 className="text-base font-bold text-crown-slate">Your service</h2>
+              {/* Service details, full width. "What happens next" lives
+                  on the Timeline tab, so this tab fits one screen at
+                  390×640 — the two cards stacked did not. */}
+              <div className="min-h-0 flex-1 rounded-2xl border border-line bg-white p-3 shadow-sm">
+                <h2 className="text-xs font-bold text-ink">Your service</h2>
                 {service ? (
                   <>
-                    <div className="mt-3 flex items-baseline justify-between gap-2">
-                      <p className="font-bold text-ink">{service.title}</p>
-                      <span className="shrink-0 rounded-full bg-crown-amber/25 px-2.5 py-1 text-xs font-extrabold text-crown-slate">
+                    <div className="mt-2 flex items-baseline justify-between gap-2">
+                      <p className="min-w-0 truncate font-bold text-ink">{service.title}</p>
+                      <span className="shrink-0 rounded-full bg-brick/15 px-2.5 py-1 text-xs font-extrabold whitespace-nowrap text-brick">
                         {service.priceLabel}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted">{service.text}</p>
-                    <p className="mt-3 text-xs leading-relaxed text-muted">
+                    <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted">{service.text}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-muted">
                       Prices are from the business price list — the exact figure depends on the
                       roof, so the inspection is how it gets confirmed.
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="mt-3 font-bold text-ink">{enquiry.service}</p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                    <p className="mt-2 font-bold text-ink">{enquiry.service}</p>
+                    <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted">
                       This work has no price in the business price list, so Sarah did not guess
                       one. James will confirm the exact figure with you — that is why your
                       inspection day and time are still to confirm.
@@ -273,24 +362,29 @@ export default function CustomerPage() {
                   </>
                 )}
               </div>
+            </section>
+          )}
 
-              {/* Message history */}
-              <div className="mt-8 rounded-2xl border border-line bg-white p-6 shadow-sm">
-                <h2 className="text-base font-bold text-crown-slate">Your messages with Sarah</h2>
-                <p className="mt-1 text-xs text-muted">
-                  The conversation that booked your enquiry, as it happened in the live chat.
-                </p>
-                <div className="mt-4 space-y-2.5">
+          {section === "messages" && (
+            <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-white shadow-sm">
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-2.5">
+                  <h2 className="text-xs font-bold text-ink">Your messages with Sarah</h2>
+                  <span className="text-xs font-bold text-muted tabular-nums">{transcript.length} messages</span>
+                </div>
+                {/* The transcript scrolls inside its own card — the page
+                    itself never scrolls. Same pattern as the live chat. */}
+                <div className="scrollbar-none min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 py-3">
                   {transcript.map((line, i) =>
                     line.from === "customer" ? (
                       <div key={i} className="flex justify-end">
-                        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-crown-slate px-3.5 py-2.5 text-xs leading-relaxed text-white">
+                        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-crown-slate px-3 py-2 text-xs leading-relaxed text-white">
                           <p className="whitespace-pre-line">{line.text}</p>
                         </div>
                       </div>
                     ) : (
                       <div key={i} className="flex justify-start">
-                        <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-crown-base px-3.5 py-2.5 text-xs leading-relaxed text-ink">
+                        <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-crown-base px-3 py-2 text-xs leading-relaxed text-ink">
                           <p className="text-[11px] font-bold tracking-wide text-muted uppercase">Sarah</p>
                           <p className="mt-0.5 whitespace-pre-line">{line.text}</p>
                         </div>
@@ -299,27 +393,50 @@ export default function CustomerPage() {
                   )}
                 </div>
               </div>
+            </section>
+          )}
 
-              {/* Contact card */}
-              <div className="mt-8 rounded-2xl bg-crown-deep p-6 text-white">
-                <h2 className="text-base font-bold">Contact {CONTACT.name}</h2>
-                <p className="mt-1 text-xs text-white/75">{CONTACT.tagline} {CONTACT.city}.</p>
-                <dl className="mt-4 space-y-2 text-xs">
-                  <div className="flex justify-between gap-4"><dt className="text-white/60">Phone</dt><dd className="font-semibold">{CONTACT.phone}</dd></div>
-                  <div className="flex justify-between gap-4"><dt className="text-white/60">Email</dt><dd className="font-semibold">{CONTACT.email}</dd></div>
-                  <div className="flex justify-between gap-4"><dt className="text-white/60">Owner</dt><dd className="font-semibold">{CONTACT.owner} — he confirms every inspection</dd></div>
-                  <div className="flex justify-between gap-4"><dt className="text-white/60">Live chat</dt><dd className="font-semibold">{CONTACT.receptionist} — Sarah answers the live chat</dd></div>
-                </dl>
+          {section === "timeline" && (
+            <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="min-h-0 rounded-2xl border border-line bg-white p-3 shadow-sm">
+                  <h2 className="text-xs font-bold text-ink">Timeline</h2>
+                  <ol className="mt-2 space-y-2">
+                    {timeline.map((step) => (
+                      <li key={step.key} className="flex items-start gap-2.5">
+                        <span
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                            step.done ? "bg-crown-slate text-white" : "bg-line text-muted"
+                          }`}
+                        >
+                          {step.done ? "✓" : "·"}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-ink">{step.label}</p>
+                          <p className="line-clamp-1 text-xs text-muted">{step.text}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <div className="flex min-h-0 flex-col gap-2.5">
+                  <div className="shrink-0 rounded-2xl border border-line bg-white p-3 shadow-sm">
+                    <h2 className="text-xs font-bold text-ink">What happens next</h2>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">{nextStepText(enquiry)}</p>
+                  </div>
+                  <div className="min-h-0 flex-1 rounded-2xl bg-crown-deep p-3 text-white shadow-sm">
+                    <h2 className="text-xs font-bold">Contact {CONTACT.name}</h2>
+                    <p className="mt-0.5 text-xs text-white/75">{CONTACT.tagline} {CONTACT.city}.</p>
+                    <dl className="mt-2 space-y-1.5 text-xs">
+                      <div className="flex justify-between gap-4"><dt className="flex items-center gap-1.5 text-white/60"><Phone size={12} /> Phone</dt><dd className="font-semibold">{CONTACT.phone}</dd></div>
+                      <div className="flex justify-between gap-4"><dt className="flex items-center gap-1.5 text-white/60"><Mail size={12} /> Email</dt><dd className="min-w-0 truncate font-semibold">{CONTACT.email}</dd></div>
+                      <div className="flex justify-between gap-4"><dt className="flex items-center gap-1.5 text-white/60"><User size={12} /> Owner</dt><dd className="font-semibold">{CONTACT.owner} — confirms every inspection</dd></div>
+                      <div className="flex justify-between gap-4"><dt className="flex items-center gap-1.5 text-white/60"><MessagesSquare size={12} /> Live chat</dt><dd className="font-semibold">{CONTACT.receptionist} — answers the live chat</dd></div>
+                    </dl>
+                  </div>
+                </div>
               </div>
-
-              <button
-                type="button"
-                onClick={() => setEnquiry(undefined)}
-                className="mt-8 rounded-full border border-crown-slate px-5 py-2.5 text-xs font-bold text-crown-slate transition hover:bg-crown-slate hover:text-white"
-              >
-                Sign out
-              </button>
-            </>
+            </section>
           )}
         </div>
       )}

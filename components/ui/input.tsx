@@ -1,5 +1,5 @@
 // shadcn/ui Input (copied pattern). Border and ring use the explicit
-// project tokens — `border-line` and the client amber `ring` — instead of
+// project tokens — `border-line` and the client brick-red `ring` — instead of
 // shadcn's `border-input`, which shares a name with nothing here.
 import * as React from "react";
 
